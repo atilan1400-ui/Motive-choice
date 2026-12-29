@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>موضع انتخاب | دستیار اجرای آتیلا</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            surface: '#121929',
+            surfaceLight: '#1a2338',
+            borderSubtle: '#1e293b',
+            amberBrand: '#f59e0b',
+            emeraldBrand: '#10b981',
+            roseBrand: '#ef4444',
+            skyBrand: '#38bdf8',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #090d16;
+      color: #f3f4f6;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    .luxury-card {
+      background: #121929;
+      border: 1px solid #1e293b;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 0.45rem;
+      border: 2px solid #475569;
+      background-color: #090d16;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .custom-check:checked {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .custom-check:checked::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #090d16;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .sigh-orb {
+      transition-property: transform, box-shadow, background-color, border-color;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+    .fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .safe-bottom {
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+    .tab-bar-safe {
+      padding-bottom: calc(0.55rem + env(safe-area-inset-bottom));
+    }
+    .chip-active {
+      background-color: rgba(239, 68, 68, 0.2) !important;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+    }
+    .power-locked-buy {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), #121929);
+      border-color: rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.14);
+    }
+    .power-locked-sell {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), #121929);
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-gray-100 selection:bg-amber-500/30">
+
+  <!-- کانتینر اصلی موبایل (حداکثر ۴۴۰ پیکسل، وسط‌چین) -->
+  <div class="max-w-[440px] mx-auto min-h-screen flex flex-col relative bg-obsidian border-x border-borderSubtle/60 shadow-2xl">
+
+    <!-- بنر حالت تست سریع -->
+    <div id="fast-test-banner" class="hidden sticky top-0 z-40 bg-amberBrand text-obsidian text-[11px] font-extrabold text-center py-1.5 px-3 shadow-md">
+      ⚡ حالت تست سریع روشن است (تنفس: ۱ دور | فیلم: ۱۰ث | مکث سود: ۱۰ث | قفل استاپ: ۱۰ث)
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- بدنه اصلی ۴ تب                                                        -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 px-4 pt-4 safe-bottom">
+
+      <!-- =================================================================== -->
+      <!-- تب ۱: 🎯 اجرا (ویزارد ۶ مرحله‌ایِ کاملاً تک‌صفحه‌ای)                  -->
+      <!-- =================================================================== -->
+      <div id="tab-exec" class="tab-panel space-y-4">
+
+        <!-- هدر اختصاصی تب اجرا -->
+        <header class="space-y-3">
+          <!-- ردیف عنوان + نقطه سبز درخشان + دکمه صدا -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emeraldBrand shadow-[0_0_12px_#10b981] animate-pulse"></span>
+              <h1 class="text-sm font-extrabold text-amberBrand tracking-tight">موضع انتخاب | دستیار اجرای آتیلا</h1>
+            </div>
+            <button onclick="toggleSound()" id="btn-sound" title="صدای زنگ" class="w-9 h-9 rounded-2xl bg-surface border border-borderSubtle flex items-center justify-center text-sm text-slate-200 active:scale-95 transition">
+              🔊
+            </button>
+          </div>
+
+          <!-- نوار ۴ شاخص زنده -->
+          <div class="grid grid-cols-4 gap-1 bg-surface border border-borderSubtle rounded-2xl py-2.5 px-1.5 text-center">
+            <div>
+              <div class="text-[10px] text-slate-400">موجودی زنده</div>
+              <div id="hdr-bal" class="text-xs font-black text-white mt-0.5 font-mono" dir="ltr">$899.40</div>
+              <div id="hdr-buf" class="text-[9px] font-bold text-amberBrand mt-0.5" dir="ltr">سپر: $19.40</div>
+            </div>
+            <div class="border-r border-borderSubtle flex flex-col justify-center">
+              <div class="text-[10px] text-slate-400">حجم قفل</div>
+              <div id="hdr-lot" class="text-xs font-black text-skyBrand mt-0.5 font-mono" dir="ltr">0.01</div>
+            </div>
+            <div class="border-r border-borderSubtle flex flex-col justify-center">
+              <div class="text-[10px] text-slate-400">استاپ امروز</div>
+              <div id="hdr-stops" class="text-xs font-black text-white mt-0.5">۰ از ۲</div>
+            </div>
+            <div class="border-r border-borderSubtle flex flex-col justify-center">
+              <div class="text-[10px] text-slate-400">معاملات</div>
+              <div id="hdr-trades" class="text-xs font-black text-amberBrand mt-0.5">۰ از ۵</div>
+            </div>
+          </div>
+
+          <!-- استپر افقی ۶ مرحله‌ای -->
+          <div class="grid grid-cols-6 gap-1 pt-0.5">
+            <div id="stp-1" class="text-center">
+              <div class="h-1.5 rounded-full bg-amberBrand mb-1.5 transition-all"></div>
+              <span class="text-[9px] font-extrabold text-amberBrand block truncate">۱. حالت سرد</span>
+            </div>
+            <div id="stp-2" class="text-center">
+              <div class="h-1.5 rounded-full bg-slate-800 mb-1.5 transition-all"></div>
+              <span class="text-[9px] text-slate-500 block truncate">۲. تنفس</span>
+            </div>
+            <div id="stp-3" class="text-center">
+              <div class="h-1.5 rounded-full bg-slate-800 mb-1.5 transition-all"></div>
+              <span class="text-[9px] text-slate-500 block truncate">۳. فیلم ذهنی</span>
+            </div>
+            <div id="stp-4" class="text-center">
+              <div class="h-1.5 rounded-full bg-slate-800 mb-1.5 transition-all"></div>
+              <span class="text-[9px] text-slate-500 block truncate">۴. دروازه</span>
+            </div>
+            <div id="stp-5" class="text-center">
+              <div class="h-1.5 rounded-full bg-slate-800 mb-1.5 transition-all"></div>
+              <span class="text-[9px] text-slate-500 block truncate">۵. معامله</span>
+            </div>
+            <div id="stp-6" class="text-center">
+              <div class="h-1.5 rounded-full bg-slate-800 mb-1.5 transition-all"></div>
+              <span class="text-[9px] text-slate-500 block truncate">۶. پایان</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- نوار دائمی و قفل‌شده‌ی «قدرت دست کیه؟» (فقط در گام ۴ و گام ۵)      -->
+        <!-- ================================================================= -->
+        <div id="power-banner-wrap" class="hidden fade-in">
+          <div id="power-banner" class="luxury-card rounded-2xl p-3.5 transition-all space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-300">قدرت دست کیه؟ (تا اثبات عکسش قفل می‌ماند)</span>
+              <button id="pb-switch-btn" onclick="openOppositeModal()" class="hidden shrink-0 px-2.5 py-1 rounded-xl bg-obsidian border border-amber-500/40 text-[10px] font-extrabold text-amberBrand active:scale-95 transition">
+                🔄 عکسش ثابت شد
+              </button>
+            </div>
+
+            <!-- حالت باز (انتخاب بایر یا سلر) -->
+            <div id="pb-unlocked" class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="lockMarketPower('buy')" class="py-3 rounded-xl border-2 border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-extrabold text-xs active:scale-95 transition">
+                🟢 بایر (BUYER)
+              </button>
+              <button type="button" onclick="lockMarketPower('sell')" class="py-3 rounded-xl border-2 border-rose-500/50 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-extrabold text-xs active:scale-95 transition">
+                🔴 سلر (SELLER)
+              </button>
+            </div>
+
+            <!-- حالت قفل‌شده -->
+            <div id="pb-locked" class="hidden flex items-center gap-2 text-xs font-extrabold">
+              <span id="pb-locked-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- گام ۱ از ۶: آماده‌سازی و حالت سرد (کاملاً تک‌مرحله‌ای و خلوت)      -->
+        <!-- ================================================================= -->
+        <section id="step-1" class="wiz-step hidden fade-in">
+          <div class="luxury-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold text-skyBrand">گام ۱ از ۶</div>
+                <h2 class="text-base font-extrabold text-white mt-0.5">آماده‌سازی و حالت سرد</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold">
+                قبل از متاتریدر
+              </span>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-obsidian/80 border border-borderSubtle cursor-pointer hover:border-slate-600 transition">
+                <input type="checkbox" id="s1-c1" onchange="updateStep1CTA()" class="custom-check mt-0.5" />
+                <span class="text-xs leading-6 text-slate-200">
+                  اعلام صلاحیت محیط: دور از شلوغی و پنهان‌کاری هستم و کار نیمه‌تمام قبلی را بستم (جلوگیری از باقی‌مانده‌ی توجه).
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-obsidian/80 border border-borderSubtle cursor-pointer hover:border-slate-600 transition">
+                <input type="checkbox" id="s1-c2" onchange="updateStep1CTA()" class="custom-check mt-0.5" />
+                <span id="s1-c2-text" class="text-xs leading-6 text-slate-200">
+                  نقطه‌ی صفر ذهنم را ریست کردم (<strong class="text-amberBrand font-mono" dir="ltr">$899.40</strong> نه <span dir="ltr">$1,000</span>) و اعداد را فقط امتیاز بازی می‌بینم.
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-obsidian/80 border border-borderSubtle cursor-pointer hover:border-slate-600 transition">
+                <input type="checkbox" id="s1-c3" onchange="updateStep1CTA()" class="custom-check mt-0.5" />
+                <span class="text-xs leading-6 text-slate-200">
+                  فضای احتمالاتی ۵۰/۵۰ را پذیرفتم؛ هیچ استراتژی‌ای وین‌ریت ۱۰۰٪ ندارد.
+                </span>
+              </label>
+            </div>
+
+            <button id="btn-s1-next" onclick="goStep(2)" disabled class="w-full py-4 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed">
+              🔒 ابتدا هر ۳ تیک بالا را بزن
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- گام ۲ از ۶: آه فیزیولوژیک — تنظیم سیستم عصبی                     -->
+        <!-- ================================================================= -->
+        <section id="step-2" class="wiz-step hidden fade-in">
+          <div class="luxury-card rounded-3xl p-5 space-y-5 text-center">
+            <div class="flex items-start justify-between text-right">
+              <div>
+                <div class="text-[11px] font-bold text-skyBrand">گام ۲ از ۶</div>
+                <h2 class="text-base font-extrabold text-white mt-0.5">آه فیزیولوژیک — تنظیم سیستم عصبی</h2>
+              </div>
+              <span id="s2-round-badge" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/35 text-skyBrand text-[10px] font-extrabold">
+                دور ۰ از ۳
+              </span>
+            </div>
+
+            <p class="text-[11px] text-slate-400 leading-5">
+              ۲ ثانیه دم عمیق از بینی ← ۱ ثانیه دم دومِ یهویی ← ۶ ثانیه بازدم آرام و طولانی از دهان
+            </p>
+
+            <!-- گوی تعاملی تنفس -->
+            <div class="py-4 flex flex-col items-center justify-center">
+              <div class="w-40 h-40 flex items-center justify-center relative">
+                <div class="absolute inset-0 rounded-full border border-sky-500/15"></div>
+                <div class="absolute inset-4 rounded-full border border-sky-500/20"></div>
+                <div id="s2-orb" class="sigh-orb w-32 h-32 rounded-full bg-sky-500/20 border-2 border-skyBrand shadow-[0_0_30px_rgba(56,189,248,0.2)] flex items-center justify-center" style="transform: scale(0.5);">
+                  <span id="s2-sec" class="text-lg font-black text-white">شروع</span>
+                </div>
+              </div>
+              <div id="s2-phase" class="text-xs font-extrabold text-sky-300 mt-4 min-h-[1.5rem]">
+                برای شروع آه فیزیولوژیک دکمه زیر را لمس کن
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button id="btn-s2-toggle" onclick="toggleSighMain()" class="w-full py-3.5 rounded-2xl bg-skyBrand hover:bg-sky-300 text-obsidian font-extrabold text-sm active:scale-95 transition">
+                شروع تنفس
+              </button>
+              <button id="btn-s2-next" onclick="goStep(3)" disabled class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed">
+                🔒 ابتدا تنفس را کامل کن
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- گام ۳ از ۶: فیلم ذهنی ۶۰ ثانیه‌ای                                  -->
+        <!-- ================================================================= -->
+        <section id="step-3" class="wiz-step hidden fade-in">
+          <div class="luxury-card rounded-3xl p-5 space-y-5 text-center">
+            <div class="flex items-start justify-between text-right">
+              <div>
+                <div class="text-[11px] font-bold text-amberBrand">گام ۳ از ۶</div>
+                <h2 class="text-base font-extrabold text-white mt-0.5">فیلم ذهنی ۶۰ ثانیه‌ای</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amberBrand text-[10px] font-extrabold">
+                تمرین اجرا
+              </span>
+            </div>
+
+            <!-- تایمر دایره‌ای -->
+            <div class="flex justify-center py-2">
+              <div class="relative w-36 h-36 flex items-center justify-center">
+                <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" stroke="#1e293b" stroke-width="8" fill="none" />
+                  <circle id="s3-ring" cx="60" cy="60" r="52" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" class="transition-all duration-1000" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="s3-timer" class="text-3xl font-black font-mono text-white">01:00</span>
+                  <span class="text-[10px] text-slate-400 mt-0.5">تجسم اجرا</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- کارت هدایت تجسم -->
+            <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-4 text-right text-xs leading-6 text-slate-200">
+              چشمت را ببند و فیلم اجرای تمیزت را پخش کن: صبر برای ۵۰٪ لگ، زدن حجم قفل‌شده، ست کردن SL/TP، و خونسرد زدن تایمر ۱۰ دقیقه‌ای اپل‌واچ بعد از استاپ.
+            </div>
+
+            <div class="space-y-2.5">
+              <button id="btn-s3-toggle" onclick="toggleMovieTimer()" class="w-full py-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amberBrand font-extrabold text-sm active:scale-95 transition">
+                ▶ شروع پخش فیلم ذهنی
+              </button>
+              <button id="btn-s3-next" onclick="goStep(4)" disabled class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed">
+                🔒 تا پایان فیلم ذهنی صبر کن
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- گام ۴ از ۶: دروازه ورود — چک‌لیست قبل معامله                      -->
+        <!-- ================================================================= -->
+        <section id="step-4" class="wiz-step hidden fade-in">
+          <div class="luxury-card rounded-3xl p-4 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold text-amberBrand">گام ۴ از ۶</div>
+                <h2 class="text-base font-extrabold text-white mt-0.5">دروازه ورود — چک‌لیست قبل معامله</h2>
+              </div>
+              <button onclick="goStep(6)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-obsidian border border-borderSubtle text-[10px] font-bold text-slate-300 hover:text-white active:scale-95">
+                اتمام سشن امروز
+              </button>
+            </div>
+
+            <!-- بخش الف: کجای مارکت هستم؟ -->
+            <div class="space-y-2">
+              <label class="text-xs font-extrabold text-slate-200 block">بخش الف — کجای مارکت هستم؟</label>
+              <div class="grid grid-cols-2 gap-2" id="s4-loc-grid">
+                <button type="button" onclick="selectLocation('edge')" data-loc="edge" class="loc-btn p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[11px] font-bold text-right leading-5 transition">
+                  🎯 لبه‌ی ورود (۵۰٪ لگ هم‌جهت)
+                </button>
+                <button type="button" onclick="selectLocation('mid')" data-loc="mid" class="loc-btn p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[11px] font-bold text-right leading-5 transition">
+                  ⚡ ابتدا / میانه‌ی حرکت هم‌جهت
+                </button>
+                <button type="button" onclick="selectLocation('range')" data-loc="range" class="loc-btn p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[11px] font-bold text-right leading-5 transition">
+                  🌫️ محدوده‌ی رنج و خفه
+                </button>
+                <button type="button" onclick="selectLocation('exhausted')" data-loc="exhausted" class="loc-btn p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[11px] font-bold text-right leading-5 transition">
+                  🏁 نزدیک تارگت اصلی / سقف و کف اشباع
+                </button>
+              </div>
+
+              <!-- هشدار رنج / سقف و کف اشباع -->
+              <div id="s4-loc-warn-range" class="hidden bg-amber-500/15 border border-amber-500/45 rounded-xl p-2.5 text-[11px] font-bold text-amber-200 fade-in">
+                ⚠️ هشدار: رنج خفه = تله‌ی استاپ‌های پیاپی!
+              </div>
+              <div id="s4-loc-warn-exhausted" class="hidden bg-rose-500/15 border border-rose-500/45 rounded-xl p-2.5 text-[11px] font-bold text-rose-200 fade-in">
+                ⚠️ هشدار: پریدن روی سقف/کف = تله‌ی فومو!
+              </div>
+
+              <input id="s4-loc-note" type="text" placeholder="سطح قیمت یا توضیح کوتاه (اختیاری)..." class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-skyBrand" />
+            </div>
+
+            <!-- بخش ب: آیا میتیگیشن زده شده؟ -->
+            <div class="space-y-2">
+              <label class="text-xs font-extrabold text-slate-200 block">بخش ب — آیا میتیگیشن (Mitigation) زده شده؟</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="s4-mit-yes" onclick="selectMitigation('yes')" class="p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-xs font-bold transition">
+                  ✅ بله، میتیگیشن زد
+                </button>
+                <button type="button" id="s4-mit-no" onclick="selectMitigation('no')" class="p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-xs font-bold transition">
+                  ⚠️ خیر، بدون میتیگیشن
+                </button>
+              </div>
+              <div id="s4-mit-warn" class="hidden bg-rose-500/15 border border-rose-500/45 rounded-xl p-2.5 text-[11px] font-bold text-rose-200 fade-in">
+                ⚠️ هشدار: ورود بدون میتیگیشن پرریسک و خارج از ستاپ است!
+              </div>
+            </div>
+
+            <!-- بخش ج: چک‌لیست اجباری قبل ورود -->
+            <div class="space-y-2 pt-1">
+              <label class="text-xs font-extrabold text-slate-200 block">بخش ج — چک‌لیست اجباری قبل ورود</label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-obsidian/80 border border-borderSubtle cursor-pointer">
+                <input type="checkbox" id="s4-c1" onchange="updateStep4CTA()" class="custom-check mt-0.5" />
+                <span class="text-[11px] leading-5 text-slate-200">
+                  ۱. طبقِ پلن و روی لبه‌ی ورود (۵۰٪ لگ / حجم قفل‌شده / SL-TP قفل) دارم معامله می‌کنم؟
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-obsidian/80 border border-borderSubtle cursor-pointer">
+                <input type="checkbox" id="s4-c2" onchange="updateStep4CTA()" class="custom-check mt-0.5" />
+                <span class="text-[11px] leading-5 text-slate-200">
+                  ۲. با آگاهیِ کامل و کاملاً جدا از نتیجه‌ی معامله‌ی قبلی (چه ضرر، چه سود) وارد می‌شم؟
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-obsidian/80 border border-borderSubtle cursor-pointer">
+                <input type="checkbox" id="s4-c3" onchange="updateStep4CTA()" class="custom-check mt-0.5" />
+                <span class="text-[11px] leading-5 text-slate-200">
+                  ۳. ورودم کاملاً هم‌جهت با قدرت قفل‌شده‌ی مارکت است.
+                </span>
+              </label>
+            </div>
+
+            <!-- دکمه اصلی ورود -->
+            <button id="btn-s4-enter" onclick="enterTradeStep5()" disabled class="w-full py-4 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed">
+              🔒 ابتدا قدرت، موقعیت، میتیگیشن و ۳ تیک را کامل کن
+            </button>
+
+            <!-- دکمه آژیر سلام جک -->
+            <button type="button" onclick="openJackModal()" class="w-full py-3 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/20 border border-rose-500/40 text-rose-300 font-extrabold text-xs flex items-center justify-between active:scale-95 transition">
+              <span>🚨 آژیر «سلام جک» (وسوسه / فومو دارم)</span>
+              <span class="px-2 py-0.5 rounded-lg bg-rose-500/25 text-white text-[10px]">توقف فوری</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- گام ۵ از ۶: معامله فعال و ثبت نتیجه                                -->
+        <!-- ================================================================= -->
+        <section id="step-5" class="wiz-step hidden fade-in">
+          <div class="luxury-card border-skyBrand/45 rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-skyBrand animate-ping"></span>
+                <div>
+                  <div class="text-[11px] font-bold text-skyBrand">گام ۵ از ۶</div>
+                  <h2 class="text-base font-extrabold text-white">معامله فعال و ثبت نتیجه</h2>
+                </div>
+              </div>
+              <span id="s5-lot-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-skyBrand text-xs font-mono font-extrabold" dir="ltr">0.01</span>
+            </div>
+
+            <!-- خلاصه معامله فعال -->
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+              <span id="s5-pill-power" class="px-2.5 py-1 rounded-xl border"></span>
+              <span id="s5-pill-loc" class="px-2.5 py-1 rounded-xl bg-obsidian border border-borderSubtle text-slate-200"></span>
+              <span id="s5-pill-mit" class="px-2.5 py-1 rounded-xl bg-obsidian border border-borderSubtle"></span>
+            </div>
+
+            <!-- کرنومتر زنده با قانون ۴۰ ثانیه -->
+            <div id="s5-sw-card" class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-5 text-center transition">
+              <div class="text-[11px] text-slate-300 mb-1">زمان سپری‌شده در معامله</div>
+              <div id="s5-stopwatch" class="text-5xl font-black font-mono text-amberBrand tracking-wider">00:00</div>
+              <div id="s5-sw-badge" class="inline-block mt-3 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">
+                ⏳ زیر ۴۰ ثانیه — دست به معامله نزن!
+              </div>
+            </div>
+
+            <!-- ۳ دکمه نتیجه -->
+            <div class="space-y-2.5 pt-1">
+              <button onclick="openOutcomeModal('tp')" class="w-full py-3.5 rounded-2xl bg-emeraldBrand hover:bg-emerald-400 text-obsidian font-extrabold text-sm active:scale-95 transition">
+                🎯 تی‌پی خورد (TP)
+              </button>
+              <button onclick="openOutcomeModal('be')" class="w-full py-3.5 rounded-2xl bg-skyBrand hover:bg-sky-300 text-obsidian font-extrabold text-sm active:scale-95 transition">
+                🛡️ ریسک‌فری / سر‌به‌سر (BE)
+              </button>
+              <button onclick="triggerStopLockdown()" class="w-full py-3.5 rounded-2xl bg-roseBrand hover:bg-rose-400 text-white font-extrabold text-sm active:scale-95 transition">
+                🛑 استاپ خورد (SL)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- گام ۶ از ۶: پایان شیفت و بستن چراغ‌قوه‌ی ذهن                      -->
+        <!-- ================================================================= -->
+        <section id="step-6" class="wiz-step hidden fade-in">
+          <div class="luxury-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-emeraldBrand">گام ۶ از ۶</div>
+                <h2 class="text-base font-extrabold text-white mt-0.5">پایان شیفت و بستن چراغ‌قوه‌ی ذهن</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold">
+                ختم سشن
+              </span>
+            </div>
+
+            <!-- هشدار محافظتی در صورت پر شدن سقف استاپ -->
+            <div id="s6-stop-alert" class="hidden bg-rose-500/15 border border-rose-500/45 rounded-2xl p-3 text-xs font-bold text-rose-200 leading-6">
+              🛑 سقف استاپ روزانه‌ی تو پر شد! متاتریدر را ببند—حفظِ سپرِ حساب امروز بزرگ‌ترین پیروزیِ توست.
+            </div>
+
+            <!-- خلاصه عملکرد امروز -->
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-3">
+                <div class="text-[10px] text-slate-400">نمره انضباط اجرا</div>
+                <div id="s6-score" class="text-lg font-black text-emeraldBrand mt-0.5">۱۰۰٪</div>
+              </div>
+              <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-3">
+                <div class="text-[10px] text-slate-400">سود/زیان خالص امروز</div>
+                <div id="s6-pnl" class="text-lg font-black font-mono text-white mt-0.5" dir="ltr">$0.00</div>
+              </div>
+              <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-2.5">
+                <div class="text-[10px] text-slate-400">معاملات / استاپ امروز</div>
+                <div id="s6-counts" class="text-xs font-extrabold text-white mt-0.5">۰ معامله | ۰ استاپ</div>
+              </div>
+              <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-2.5">
+                <div class="text-[10px] text-slate-400">مهارِ تله‌های جک</div>
+                <div id="s6-jacks" class="text-xs font-extrabold text-amberBrand mt-0.5">🏆 ۰ بار</div>
+              </div>
+            </div>
+
+            <!-- ژورنال مثبت ۲ خطی -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-200 block">امروز کدام قانون را درست اجرا کردی؟ (سند اقتدار برای ناخودآگاه)</label>
+              <textarea id="s6-pos-note" rows="2" placeholder="مثلاً: به حجم قفل پایبند موندم و تایمر ۱۰ دقیقه رو کامل صبر کردم..." class="w-full bg-obsidian border border-borderSubtle rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emeraldBrand"></textarea>
+            </div>
+
+            <!-- چک‌لیست پایان شیفت -->
+            <div class="space-y-2">
+              <label class="flex items-center gap-3 p-3 rounded-xl bg-obsidian/80 border border-borderSubtle cursor-pointer">
+                <input type="checkbox" class="custom-check" />
+                <span class="text-xs text-slate-200">متاتریدر را کامل بستم.</span>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl bg-obsidian/80 border border-borderSubtle cursor-pointer">
+                <input type="checkbox" class="custom-check" />
+                <span class="text-xs text-slate-200">چراغ‌قوه‌ی ذهنم را از روی حساب خاموش کردم و می‌روم سراغ زندگی واقعی.</span>
+              </label>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <button onclick="copyMentorReport()" class="w-full py-3.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-skyBrand font-extrabold text-xs active:scale-95 transition">
+                📋 کپی گزارش کامل روز برای منتور
+              </button>
+              <button onclick="resetForNewDay()" class="w-full py-3.5 rounded-2xl bg-emeraldBrand hover:bg-emerald-400 text-obsidian font-extrabold text-xs active:scale-95 transition">
+                🔄 آماده‌سازی برای سشن روز جدید
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- تب ۲: 📒 ژورنال                                                      -->
+      <!-- =================================================================== -->
+      <div id="tab-journal" class="tab-panel hidden fade-in space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-white">📒 ژورنال و آمار اجرا</h2>
+          <span id="j-hdr-bal" class="text-xs font-mono font-black text-amberBrand bg-surface border border-borderSubtle px-2.5 py-1 rounded-xl" dir="ltr">$899.40</span>
+        </div>
+
+        <!-- کارت آمار کلی -->
+        <div class="luxury-card rounded-3xl p-4 space-y-3">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-2.5">
+              <div class="text-[10px] text-slate-400">نمره انضباط کل</div>
+              <div id="j-score" class="text-base font-black text-emeraldBrand mt-0.5">۱۰۰٪</div>
+            </div>
+            <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-2.5">
+              <div class="text-[10px] text-slate-400">سود/زیان کل</div>
+              <div id="j-net-pnl" class="text-base font-black font-mono text-white mt-0.5" dir="ltr">$0.00</div>
+            </div>
+            <div class="bg-obsidian/80 border border-borderSubtle rounded-2xl p-2.5">
+              <div class="text-[10px] text-slate-400">تعداد کل</div>
+              <div id="j-total" class="text-base font-black text-skyBrand mt-0.5">۰</div>
+            </div>
+          </div>
+
+          <!-- نمودار میله‌ای کوچک پرتکرارترین تله‌های جک -->
+          <div class="bg-rose-500/10 border border-rose-500/25 rounded-2xl p-3 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-rose-300">📊 پرتکرارترین تله‌های جک:</div>
+            <div id="j-traps-chart" class="space-y-1.5 text-[10px] text-slate-300">هنوز استاپِ جک ثبت نشده است.</div>
+          </div>
+        </div>
+
+        <!-- دکمه‌های عملیاتی ژورنال -->
+        <div class="space-y-2">
+          <button onclick="openManualModal(null)" class="w-full py-3.5 rounded-2xl bg-emeraldBrand hover:bg-emerald-400 text-obsidian font-extrabold text-xs active:scale-95 transition">
+            ➕ ثبت معامله دستی / اضافه بر سازمان
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyMentorReport()" class="py-2.5 px-3 rounded-2xl bg-sky-500/15 border border-sky-500/35 text-skyBrand font-extrabold text-[11px] active:scale-95 transition">
+              📋 کپی گزارش منتور
+            </button>
+            <button onclick="openConfirmModal('پاک کردن کل ژورنال و ریست دیتای تست؟', clearAllJournal)" class="py-2.5 px-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-300 font-extrabold text-[11px] active:scale-95 transition">
+              🗑️ پاک کردن کل ژورنال
+            </button>
+          </div>
+        </div>
+
+        <!-- لیست کارت‌های ژورنال -->
+        <div id="j-list" class="space-y-3"></div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- تب ۳: 💎 جملات طلایی                                                -->
+      <!-- =================================================================== -->
+      <div id="tab-quotes" class="tab-panel hidden fade-in space-y-4">
+        <h2 class="text-base font-extrabold text-white">💎 گنجینه‌ی جملات طلایی</h2>
+
+        <div class="luxury-card rounded-3xl p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-amberBrand">➕ افزودن جمله‌ی یادآوری جدید</h3>
+          <textarea id="q-new-text" rows="2" placeholder="جمله‌ی طلایی خودت را بنویس..." class="w-full bg-obsidian border border-borderSubtle rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amberBrand"></textarea>
+          <div class="flex gap-2">
+            <input id="q-new-tag" type="text" placeholder="موضوع (مثلاً: صبر)" class="flex-1 bg-obsidian border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amberBrand" />
+            <button onclick="addCustomQuote()" class="px-4 py-2 rounded-xl bg-amberBrand text-obsidian font-extrabold text-xs active:scale-95">افزودن</button>
+          </div>
+        </div>
+
+        <div id="q-list" class="space-y-3"></div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- تب ۴: ⚙️ تنظیمات                                                    -->
+      <!-- =================================================================== -->
+      <div id="tab-settings" class="tab-panel hidden fade-in space-y-4">
+        <h2 class="text-base font-extrabold text-white">⚙️ تنظیمات سیستم اجرا</h2>
+
+        <!-- انتخاب حالت احیا / عادی -->
+        <div class="luxury-card rounded-3xl p-4 space-y-3">
+          <h3 class="text-xs font-extrabold text-white">حالت عملیاتی حساب</h3>
+          <div class="space-y-2">
+            <button type="button" id="set-mode-rescue" onclick="setAccountMode('rescue')" class="w-full p-3.5 rounded-2xl border text-right text-xs font-extrabold transition">
+              🛡️ حالت احیا (تا $930): حجم 0.01 | سقف ۲ استاپ
+            </button>
+            <button type="button" id="set-mode-normal" onclick="setAccountMode('normal')" class="w-full p-3.5 rounded-2xl border text-right text-xs font-extrabold transition">
+              ⚡ حالت عادی (بالای $930): حجم 0.02 | سقف ۳ استاپ
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">موجودی پایه ($)</label>
+              <input id="set-base-bal" type="text" inputmode="decimal" dir="ltr" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-white text-center focus:outline-none focus:border-amberBrand" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">سقف معاملات روزانه</label>
+              <input id="set-max-trades" type="text" inputmode="numeric" dir="ltr" class="w-full bg-obsidian border border-borderSubtle rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-white text-center focus:outline-none focus:border-amberBrand" />
+            </div>
+          </div>
+
+          <button onclick="saveBaseSettings()" class="w-full py-3 rounded-2xl bg-emeraldBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+            💾 ذخیره تنظیمات پایه
+          </button>
+        </div>
+
+        <!-- حالت تست سریع -->
+        <div class="luxury-card border-amber-500/35 rounded-3xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-amberBrand">⚡ حالت تست سریع (تایمرهای ۱۰ ثانیه‌ای)</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">تست سریع گام ۲، گام ۳، مکث سود و قفل ۱۰ دقیقه‌ای</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="set-fast-test" onchange="toggleFastTest()" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-amberBrand after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- راهنمای Guided Access آیفون و اپل‌واچ -->
+        <div class="luxury-card rounded-3xl overflow-hidden">
+          <button onclick="toggleGuideCard()" class="w-full px-4 py-4 flex items-center justify-between text-xs font-extrabold text-skyBrand">
+            <span>📱 راهنمای قفل واقعی آیفون (Guided Access) و اپل‌واچ</span>
+            <span id="guide-arrow">▼</span>
+          </button>
+          <div id="guide-body" class="hidden px-4 pb-4 pt-1 border-t border-borderSubtle text-[11px] leading-6 text-slate-300 space-y-2">
+            <p><strong>۱. قفل آیفون (Guided Access):</strong> برو به <span dir="ltr" class="text-white font-mono">Settings → Accessibility → Guided Access</span> و روشنش کن. وقت استاپ خوردن، ۳ بار دکمه‌ی پاور را بزن تا گوشی ۱۰ دقیقه روی این صفحه قفل بماند.</p>
+            <p><strong>۲. تایمر اپل‌واچ:</strong> به‌محض استاپ، گوشی را رو به پایین بگذار و تایمر ۱۰ دقیقه‌ای را روی اپل‌واچت بزن تا با ویبره‌ی مچت خبرت کند.</p>
+          </div>
+        </div>
+
+        <!-- ریست کامل داده‌های تست -->
+        <button onclick="openConfirmModal('کل ژورنال، موجودی ($899.40) و مراحل ویزارد کامل ریست شود؟', fullFactoryReset)" class="w-full py-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-extrabold text-xs active:scale-95 transition">
+          🗑️ ریست کامل داده‌های تست
+        </button>
+      </div>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- نوار ناوبری پایین (۴ تب ثابت)                                         -->
+    <!-- ===================================================================== -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-[440px] w-full z-30 bg-surface/95 backdrop-blur-lg border-t border-borderSubtle px-2 pt-2 tab-bar-safe">
+      <div class="grid grid-cols-4 gap-1 text-center">
+        <button onclick="switchTab('exec')" data-tab="exec" class="nav-btn flex flex-col items-center py-1 rounded-xl text-amberBrand transition">
+          <span class="text-lg leading-none mb-1">🎯</span>
+          <span class="text-[10px] font-extrabold">اجرا</span>
+        </button>
+        <button onclick="switchTab('journal')" data-tab="journal" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 transition">
+          <span class="text-lg leading-none mb-1">📒</span>
+          <span class="text-[10px] font-bold">ژورنال</span>
+        </button>
+        <button onclick="switchTab('quotes')" data-tab="quotes" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 transition">
+          <span class="text-lg leading-none mb-1">💎</span>
+          <span class="text-[10px] font-bold">جملات طلایی</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 transition">
+          <span class="text-lg leading-none mb-1">⚙️</span>
+          <span class="text-[10px] font-bold">تنظیمات</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- مودال «🔄 عکسش ثابت شد» (تأیید تغییر قدرت بازار)                          -->
+  <!-- ========================================================================= -->
+  <div id="modal-opposite" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card border-amber-500/45 rounded-3xl max-w-sm w-full p-5 space-y-4 fade-in">
+      <div class="text-center space-y-2">
+        <div class="text-3xl">🔄</div>
+        <h3 class="text-sm font-extrabold text-amberBrand">تأیید تغییر قدرت مارکت</h3>
+        <p class="text-xs leading-6 text-slate-200">
+          آیا واقعاً ساختار چارت و میتیگیشن، تغییر قدرت را ثابت کرد یا فقط حدس/فوموی جک است؟
+        </p>
+      </div>
+
+      <label class="flex items-start gap-3 p-3 rounded-2xl bg-obsidian border border-borderSubtle cursor-pointer">
+        <input type="checkbox" id="opp-confirm-check" onchange="updateOppButtons()" class="custom-check mt-0.5" />
+        <span class="text-[11px] leading-5 text-slate-200">
+          تأیید می‌کنم با دلیل ساختاری (نه حدس و هیجان) عکس جهت ثابت شده است.
+        </span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="opp-btn-buy" onclick="confirmSwitchPower('buy')" disabled class="py-3 rounded-xl border border-slate-700 bg-surfaceLight text-slate-500 font-extrabold text-xs cursor-not-allowed transition">
+          🟢 بایر (BUYER)
+        </button>
+        <button id="opp-btn-sell" onclick="confirmSwitchPower('sell')" disabled class="py-3 rounded-xl border border-slate-700 bg-surfaceLight text-slate-500 font-extrabold text-xs cursor-not-allowed transition">
+          🔴 سلر (SELLER)
+        </button>
+      </div>
+      <button onclick="closeOppositeModal()" class="w-full py-2 text-xs text-slate-400 hover:text-white">انصراف — همان جهت قبلی بماند</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- مودال آژیر «سلام جک»                                                      -->
+  <!-- ========================================================================= -->
+  <div id="modal-jack" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card border-rose-500/45 rounded-3xl max-w-sm w-full p-5 space-y-4 text-center fade-in">
+      <div class="text-3xl">🚨</div>
+      <h3 class="text-base font-extrabold text-roseBrand">سلام جک! دیدمت.</h3>
+      <p class="text-xs leading-6 text-slate-200">
+        بدون من رفت؟ نوش جون بازار. فرصت مثل تاکسیه، یکی دیگه میاد.
+      </p>
+      <button onclick="logJackAvoided()" class="w-full py-3.5 rounded-2xl bg-emeraldBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+        🏆 به جک نه گفتم (+۱ مهار جک)
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- مودال ثبت TP یا BE                                                        -->
+  <!-- ========================================================================= -->
+  <div id="modal-outcome" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm overflow-y-auto p-4 flex items-center justify-center">
+    <div class="luxury-card border-emerald-500/40 rounded-3xl max-w-sm w-full p-5 space-y-3.5 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="mo-title" class="text-sm font-extrabold text-emeraldBrand">🎯 ثبت تی‌پی (TP)</h3>
+        <button onclick="closeOutcomeModal()" class="text-slate-400 px-2">✕</button>
+      </div>
+
+      <div class="bg-obsidian border border-borderSubtle rounded-2xl p-3 space-y-1.5">
+        <div class="flex justify-between text-xs">
+          <label class="font-bold text-slate-200">سود / زیان خالص ($):</label>
+          <span id="mo-bal-preview" class="font-mono font-extrabold text-emeraldBrand text-[11px]" dir="ltr">موجودی: $903.15</span>
+        </div>
+        <input id="mo-pnl" type="text" inputmode="decimal" dir="ltr" oninput="updateOutcomePreview()" class="w-full bg-surface border border-borderSubtle rounded-xl px-3 py-2 text-sm font-mono font-bold text-white text-center focus:outline-none focus:border-emeraldBrand" />
+      </div>
+
+      <div class="bg-obsidian border border-borderSubtle rounded-2xl p-3 space-y-2">
+        <label class="text-xs font-bold text-slate-200 block">📸 عکس چارت (اختیاری):</label>
+        <input id="mo-img-input" type="file" accept="image/*" onchange="handleImageUpload(this, 'mo')" class="block w-full text-[11px] text-slate-400 file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-surfaceLight file:text-skyBrand" />
+        <div id="mo-img-preview-wrap" class="hidden relative">
+          <img id="mo-img-preview" class="w-full max-h-36 object-cover rounded-xl border border-borderSubtle" alt="Chart" />
+          <button onclick="clearImg('mo')" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-roseBrand text-white text-[10px] font-bold">حذف</button>
+        </div>
+      </div>
+
+      <textarea id="mo-note" rows="2" placeholder="یادداشت اختیاری..." class="w-full bg-obsidian border border-borderSubtle rounded-2xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emeraldBrand"></textarea>
+
+      <button onclick="saveOutcome()" class="w-full py-3.5 rounded-2xl bg-emeraldBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+        💾 ثبت و آپدیت موجودی
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- اورلی مکث پاک‌سازی بعد از برد (۴۵ث / ۱۰ث تست)                             -->
+  <!-- ========================================================================= -->
+  <div id="cooldown-overlay" class="hidden fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="luxury-card border-emerald-500/45 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 fade-in">
+      <div class="text-3xl">✨</div>
+      <h3 class="text-sm font-extrabold text-emeraldBrand">مکث پاک‌سازی سرخوشی و ردپای توجه</h3>
+      <div id="cd-timer" class="text-5xl font-black font-mono text-white">00:45</div>
+      <p class="text-xs leading-6 text-slate-300">
+        سود ثبت شد! ۴۵ ثانیه مکث کن تا هیجان برد تخلیه شود و پرونده‌ی این معامله در ذهنت کامل بسته شود.
+      </p>
+      <button id="cd-done-btn" onclick="finishCooldown()" disabled class="w-full py-3.5 rounded-2xl bg-surfaceLight text-slate-500 font-extrabold text-xs cursor-not-allowed">
+        🔒 تا پایان مکث صبر کن...
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- قفل تمام‌صفحه‌ی ۱۰ دقیقه‌ای «موضع انتخاب» (پس از استاپ)                   -->
+  <!-- ========================================================================= -->
+  <div id="lock-overlay" class="hidden fixed inset-0 z-50 bg-obsidian overflow-y-auto">
+    <div class="max-w-[440px] mx-auto min-h-screen px-4 py-5 pb-12 space-y-4">
+
+      <!-- تایمر ۱۰ دقیقه + نوار ۲ کندل M5 -->
+      <div class="luxury-card border-roseBrand/50 rounded-3xl p-5 text-center space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-extrabold">🛑 قفل ۱۰ دقیقه‌ای «موضع انتخاب»</span>
+        <div id="lock-timer" class="text-5xl font-black font-mono text-roseBrand tracking-wider">10:00</div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] font-bold text-slate-400">
+            <span>۲ کندل M5</span>
+            <span id="lock-pct">۰٪</span>
+          </div>
+          <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="lock-bar" class="h-full bg-gradient-to-l from-emeraldBrand to-amberBrand transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3 text-xs leading-6 text-rose-100 font-bold">
+          گوشی را رو به پایین بگذار و تایمر ۱۰ دقیقه‌ای اپل‌واچت را بزن — آتیلا، تا زنگ نخورد هیچ کلیکی نیست.
+        </div>
+      </div>
+
+      <!-- آه فیزیولوژیک فشرده داخل قفل -->
+      <div class="luxury-card rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-14 h-14 flex items-center justify-center shrink-0">
+          <div id="lock-orb" class="sigh-orb w-12 h-12 rounded-full bg-sky-500/20 border-2 border-skyBrand flex items-center justify-center" style="transform: scale(0.5);">
+            <span id="lock-orb-sec" class="text-xs font-black text-white">نفس</span>
+          </div>
+        </div>
+        <div class="flex-1 space-y-1.5">
+          <div class="text-xs font-extrabold text-skyBrand">🌬️ آه فیزیولوژیک فوری</div>
+          <div id="lock-orb-phase" class="text-[10px] text-slate-300">۲ث دم + ۱ث دم سریع + ۶ث بازدم</div>
+          <button id="btn-lock-sigh" onclick="toggleLockSigh()" class="w-full py-1.5 rounded-xl bg-skyBrand text-obsidian font-extrabold text-[11px]">شروع تنفس</button>
+        </div>
+      </div>
+
+      <!-- کارت جمله‌ی طلایی -->
+      <div class="luxury-card border-amber-500/35 rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold text-amberBrand">💎 جمله‌ی طلایی</span>
+          <button onclick="rotateLockQuote()" class="text-[10px] text-slate-400 hover:text-amberBrand">جمله‌ی بعدی ↻</button>
+        </div>
+        <p id="lock-quote" class="text-xs leading-6 text-amber-50"></p>
+      </div>
+
+      <!-- فرم اجباری بررسی استاپ -->
+      <div class="luxury-card rounded-3xl p-4 space-y-3.5">
+        <h3 class="text-xs font-extrabold text-white">📝 ژورنال اجباری استاپ</h3>
+
+        <div class="bg-obsidian border border-borderSubtle rounded-2xl p-3 space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label class="font-bold text-rose-300">ضرر خالص (-$):</label>
+            <span id="lock-bal-preview" class="text-[11px] font-mono font-extrabold text-roseBrand" dir="ltr">موجودی جدید: $896.84</span>
+          </div>
+          <input id="lock-loss" type="text" inputmode="decimal" dir="ltr" value="-2.56" oninput="updateLockPreview()" class="w-full bg-surface border border-borderSubtle rounded-xl px-3 py-2 text-sm font-mono font-bold text-rose-300 text-center focus:outline-none focus:border-roseBrand" />
+        </div>
+
+        <!-- دسته‌بندی ۲ ثانیه‌ای -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-sl-plan" onclick="selectLockClass('sl_plan')" class="p-3 rounded-2xl border border-borderSubtle bg-obsidian text-slate-300 font-bold text-[11px] leading-5 transition">
+            ✅ استاپِ پلن<br><span class="text-[9px] text-emerald-400">(نمره ۲۰/۲۰ — ۵۰/۵۰)</span>
+          </button>
+          <button type="button" id="btn-sl-jack" onclick="selectLockClass('sl_jack')" class="p-3 rounded-2xl border border-borderSubtle bg-obsidian text-slate-300 font-bold text-[11px] leading-5 transition">
+            🔥 استاپِ جک<br><span class="text-[9px] text-rose-400">(خروج از پلن / تله)</span>
+          </button>
+        </div>
+
+        <!-- ۱۲ چیپ تله‌ی جک -->
+        <div id="lock-traps-wrap" class="hidden space-y-2 fade-in">
+          <div class="text-[11px] font-bold text-rose-300">تله‌های جک را انتخاب کن:</div>
+          <div id="lock-traps-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <textarea id="lock-note" rows="2" placeholder="علت دیگر یا حس و فکری که گولت زد (اختیاری)..." class="w-full bg-obsidian border border-borderSubtle rounded-2xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amberBrand"></textarea>
+
+        <div class="bg-obsidian border border-borderSubtle rounded-2xl p-3 space-y-2">
+          <label class="text-[11px] font-bold text-slate-300 block">📸 عکس چارت استاپ (اختیاری):</label>
+          <input id="lock-img-input" type="file" accept="image/*" onchange="handleImageUpload(this, 'lock')" class="block w-full text-[10px] text-slate-400 file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-surfaceLight file:text-skyBrand" />
+          <div id="lock-img-preview-wrap" class="hidden relative">
+            <img id="lock-img-preview" class="w-full max-h-32 object-cover rounded-xl border border-borderSubtle" alt="Stop Chart" />
+            <button onclick="clearImg('lock')" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-roseBrand text-white text-[10px] font-bold">حذف</button>
+          </div>
+        </div>
+
+        <button id="btn-lock-unlock" onclick="unlockAndSaveStop()" disabled class="w-full py-4 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed">
+          🔒 تا پایان تایمر ۱۰ دقیقه‌ای قفل است
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- مودال ثبت دستی / ویرایش معامله                                            -->
+  <!-- ========================================================================= -->
+  <div id="modal-manual" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm overflow-y-auto p-3 flex items-start justify-center">
+    <div class="luxury-card border-borderSubtle rounded-3xl max-w-md w-full p-4 my-4 space-y-3 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="mm-title" class="text-sm font-extrabold text-white">➕ ثبت معامله دستی / اضافه بر سازمان</h3>
+        <button onclick="closeManualModal()" class="text-slate-400 px-2 text-lg">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" onclick="setMmPower('buy')" data-mp="buy" class="mm-p-btn py-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 font-bold">🟢 بایر (BUY)</button>
+        <button type="button" onclick="setMmPower('sell')" data-mp="sell" class="mm-p-btn py-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 font-bold">🔴 سلر (SELL)</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-[11px]">
+        <select id="mm-loc" class="bg-obsidian border border-borderSubtle rounded-xl px-2.5 py-2 text-white font-bold">
+          <option value="edge">🎯 لبه‌ی ورود (۵۰٪ لگ)</option>
+          <option value="mid">⚡ ابتدا / میانه حرکت</option>
+          <option value="range">🌫️ محدوده‌ی رنج و خفه</option>
+          <option value="exhausted">🏁 نزدیک تارگت / اشباع</option>
+        </select>
+        <select id="mm-mit" class="bg-obsidian border border-borderSubtle rounded-xl px-2.5 py-2 text-white font-bold">
+          <option value="yes">✅ میتیگیشن: بله</option>
+          <option value="no">⚠️ میتیگیشن: خیر</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 text-xs">
+        <button type="button" onclick="setMmOutcome('tp')" data-mo="tp" class="mm-o-btn py-2 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 font-bold">🎯 تی‌پی (TP)</button>
+        <button type="button" onclick="setMmOutcome('be')" data-mo="be" class="mm-o-btn py-2 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 font-bold">🛡️ ریسک‌فری (BE)</button>
+        <button type="button" onclick="setMmOutcome('sl_plan')" data-mo="sl_plan" class="mm-o-btn py-2 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 font-bold">✅ استاپ پلن ۲۰/۲۰</button>
+        <button type="button" onclick="setMmOutcome('sl_jack')" data-mo="sl_jack" class="mm-o-btn py-2 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 font-bold">🔥 استاپ جک</button>
+      </div>
+
+      <div class="bg-obsidian border border-borderSubtle rounded-2xl p-2.5 space-y-1">
+        <label class="text-[11px] font-bold text-slate-300 block">سود / زیان خالص ($):</label>
+        <input id="mm-pnl" type="text" inputmode="decimal" dir="ltr" placeholder="مثلاً 3.75 یا -2.56" class="w-full bg-surface border border-borderSubtle rounded-xl px-3 py-2 text-sm font-mono font-bold text-white text-center" />
+      </div>
+
+      <div id="mm-traps-wrap" class="hidden space-y-1.5">
+        <div class="text-[11px] font-bold text-rose-300">تله‌های جک:</div>
+        <div id="mm-traps-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+      </div>
+
+      <textarea id="mm-note" rows="2" placeholder="یادداشت آزاد..." class="w-full bg-obsidian border border-borderSubtle rounded-2xl p-2.5 text-xs text-white placeholder-slate-500"></textarea>
+
+      <div class="bg-obsidian border border-borderSubtle rounded-2xl p-2.5 space-y-1.5">
+        <label class="text-[11px] font-bold text-slate-300 block">📸 عکس چارت:</label>
+        <input id="mm-img-input" type="file" accept="image/*" onchange="handleImageUpload(this, 'mm')" class="block w-full text-[10px] text-slate-400 file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-surfaceLight file:text-skyBrand" />
+        <div id="mm-img-preview-wrap" class="hidden relative">
+          <img id="mm-img-preview" class="w-full max-h-32 object-cover rounded-xl border border-borderSubtle" alt="Chart" />
+          <button type="button" onclick="clearImg('mm')" class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-roseBrand text-white text-[10px] font-bold">حذف</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeManualModal()" class="py-2.5 rounded-xl bg-surfaceLight text-slate-300 font-bold text-xs">انصراف</button>
+        <button type="button" onclick="saveManualTrade()" class="py-2.5 rounded-xl bg-emeraldBrand text-obsidian font-extrabold text-xs active:scale-95">💾 ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- مودال تأیید عمومی (جایگزین confirm)                                       -->
+  <!-- ========================================================================= -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card border-rose-500/40 rounded-3xl max-w-xs w-full p-5 text-center space-y-4 fade-in">
+      <div class="text-2xl">⚠️</div>
+      <p id="confirm-msg" class="text-xs leading-6 text-slate-200 font-bold"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-surfaceLight text-slate-300 font-bold text-xs">لغو</button>
+        <button onclick="runConfirmAction()" class="py-2.5 rounded-xl bg-roseBrand text-white font-extrabold text-xs">تأیید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- لایت‌باکس نمایش تمام‌صفحه‌ی عکس چارت                                      -->
+  <!-- ========================================================================= -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-[65] bg-black/95 flex flex-col justify-between p-4">
+    <div class="flex items-center justify-between">
+      <div id="lb-pnl" class="text-base font-black font-mono" dir="ltr"></div>
+      <button onclick="document.getElementById('modal-lightbox').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-surfaceLight text-white text-xs font-bold">بستن ✕</button>
+    </div>
+    <div class="flex-1 flex items-center justify-center overflow-auto my-3">
+      <img id="lb-img" class="max-w-full max-h-[72vh] rounded-2xl border border-borderSubtle object-contain" alt="Chart Fullscreen" />
+    </div>
+    <div id="lb-note" class="bg-surface border border-borderSubtle rounded-2xl p-3 text-xs text-slate-200 leading-6 max-h-28 overflow-y-auto"></div>
+  </div>
+
+  <!-- پیام Toast -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[70] bg-amberBrand text-obsidian font-extrabold text-xs px-4 py-2.5 rounded-full shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // داده‌ها و ثابت‌های اصلی
+    // =========================================================================
+    const STORAGE_KEY = 'atila_moze_entekhab_v6';
+
+    const LOC_LABELS = {
+      edge: '🎯 لبه‌ی ورود (۵۰٪ لگ هم‌جهت)',
+      mid: '⚡ ابتدا / میانه‌ی حرکت هم‌جهت',
+      range: '🌫️ محدوده‌ی رنج و خفه',
+      exhausted: '🏁 نزدیک تارگت اصلی / سقف و کف اشباع'
+    };
+
+    const JACK_TRAPS = [
+      'فومو / ورود قبل از ۵۰٪ لگ',
+      'ورود روی سقف یا کف / خلاف قدرت',
+      'ترید انتقامی (دومینوی اشتباه اول)',
+      'لات بالاتر از حجم قفل‌شده',
+      'معامله‌ی ناجی A++ / طمع جبران $1000',
+      'باقی‌مانده‌ی توجه از معامله قبل',
+      'ورود در رنج خفه / نقدینگی مرده',
+      'ورود بدون میتیگیشن',
+      'دستکاری SL یا TP وسط معامله',
+      'ترید خارج از ساعت / سر بیکاری',
+      'محیط شلوغ / پنهان‌کاری / خستگی',
+      'توهم پیش‌بینی و قطعیت ۱۰۰٪'
+    ];
+
+    const DEFAULT_QUOTES = [
+      { id: 'q1', text: 'حتی بی‌نقص‌ترین استراتژی و بهترین اجرای دنیا هم استاپ می‌خورد و گاهی دقیقاً بعد از استاپ به تی‌پی می‌رسد؛ معیارِ نمره‌ی من سود شدنِ این یک معامله نیست—این است که آیا روی لبه‌ی ورود و طبقِ پلن شلیک کردم یا نه.', tag: 'فضای احتمالاتی', pinned: true, custom: false },
+      { id: 'q2', text: 'بسته شدنِ معامله روی متاتریدر به معنی بسته شدنش در ذهنِ من نیست—چه استاپ خورده باشم و چه تی‌پی گرفته باشم، تا با یک مکث و دو تیکِ مکتوب پرونده‌ی معامله‌ی قبلی را نبندم، اجازه‌ی کلیکِ بعدی را ندارم.', tag: 'ردپای توجه', pinned: false, custom: false },
+      { id: 'q3', text: 'با فضای باقی‌مانده، جنگیدن با حجم اضافه شجاعت نیست—خودکشیِ حساب است؛ با حجم قفل‌شده‌ی 0.01 و سقف استاپ، اول فقط خونسردی و اجرای قوانین را برمی‌گردانم.', tag: 'حالت احیا', pinned: false, custom: false },
+      { id: 'q4', text: 'حسابِ پراپ فقط ۹۰ دقیقه از روزِ من است، نه تمامِ زندگی‌ام؛ هر ساعتی که بیرون از سشن به پاس کردنش فکر می‌کنم، اضافه‌کاریِ فرساینده‌ای است که باتریِ خونسردیِ فردایم را می‌سوزاند.', tag: 'مرز ۹۰ دقیقه‌ای', pinned: false, custom: false },
+      { id: 'q5', text: 'آگاهی‌ام یک‌باره تغییر کرده، اما اجرای دستم یک عادت است و فقط با تکرارِ یک قدمِ کوچک و پیوسته ساخته می‌شود.', tag: 'باور در برابر عادت', pinned: false, custom: false },
+      { id: 'q6', text: 'اپل‌واچ فقط زنگِ فیزیکیِ موضع انتخاب روی مچمه—استاپ خورد، گوشی قفل می‌شه و تا ویبره‌ی تایمرِ ۱۰ دقیقه‌ای نزنه، هیچ کلیکی وجود نداره.', tag: 'تایمر اپل‌واچ', pinned: false, custom: false },
+      { id: 'q7', text: 'بازار فرمول ریاضی نیست؛ هر معامله مثل اثر انگشت مستقل است و فقط بازی با احتمالات ۵۰/۵۰ روی لبه‌ی ورود است.', tag: 'احتمالات', pinned: false, custom: false },
+      { id: 'q8', text: 'عددهای داخل متاتریدر فقط امتیازِ بازی هستند نه پول؛ نقطه‌ی صفر ذهنم موجودی فعلی است و هیچ بدهی به $1,000 ندارم.', tag: 'امتیاز بازی', pinned: false, custom: false }
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'exec',
+      step: 1, // 1..6
+      marketPower: null, // 'buy' | 'sell' | null
+      marketLoc: null,   // 'edge' | 'mid' | 'range' | 'exhausted' | null
+      locNote: '',
+      mitigation: null,  // 'yes' | 'no' | null
+      dailyStops: 0,
+      dailyTrades: 0,
+      dailyJacksAvoided: 0,
+      activeTradeStart: null,
+      lockUntil: null,
+      lockTotalMs: 600000,
+      entries: [],
+      quotes: DEFAULT_QUOTES,
+      settings: {
+        mode: 'rescue', // 'rescue' | 'normal'
+        baseBalance: 899.40,
+        drawdownFloor: 880.00,
+        maxDailyStops: 2,
+        lotSize: 0.01,
+        maxDailyTrades: 5,
+        fastTestMode: false,
+        soundEnabled: true
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let tempImages = { mo: null, lock: null, mm: null };
+    let pendingOutcome = 'tp';
+    let lockClass = null;
+    let lockQuoteIdx = 0;
+    let confirmCallback = null;
+    let editingId = null;
+    let mmPower = 'buy';
+    let mmOutcome = 'tp';
+
+    // تایمرها
+    let audioCtx = null;
+    let sighMain = { running: false, round: 0, t: null, st: null };
+    let sighLock = { running: false, t: null, st: null };
+    let movieCtrl = { running: false, rem: 60, total: 60, iv: null };
+    let swTimer = null;
+    let cdTimer = null;
+    let lockTimer = null;
+
+    // =========================================================================
+    // توابع کمکی
+    // =========================================================================
+    function fa(n) {
+      return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function parseNum(v, fallback = 0) {
+      if (v === null || v === undefined) return fallback;
+      const s = String(v)
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[٫،,]/g, '.')
+        .replace(/[^\d.\-+]/g, '');
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getLiveBalance() {
+      const sum = state.entries.reduce((acc, e) => acc + (Number(e.pnl) || 0), 0);
+      return Number((state.settings.baseBalance + sum).toFixed(2));
+    }
+
+    function getDisciplineScore(list = state.entries) {
+      if (!list.length) return 100;
+      const good = list.filter(e => e.outcome !== 'sl_jack').length;
+      return Math.round((good / list.length) * 100);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          state = {
+            ...DEFAULT_STATE,
+            ...p,
+            settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) },
+            entries: Array.isArray(p.entries) ? p.entries : [],
+            quotes: (Array.isArray(p.quotes) && p.quotes.length) ? p.quotes : DEFAULT_QUOTES
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        showToast('حافظه مرورگر پر شده؛ چند عکس قدیمی را حذف کن.');
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function playChime(freq = 528, dur = 0.55) {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      saveState();
+      renderExecHeader();
+      showToast(state.settings.soundEnabled ? 'صدای زنگ روشن شد 🔊' : 'صدای زنگ خاموش شد 🔇');
+    }
+
+    // فشرده‌سازی عکس چارت (~700px max width, JPEG 0.72)
+    function handleImageUpload(input, key) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 700;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const url = canvas.toDataURL('image/jpeg', 0.72);
+            tempImages[key] = url;
+            document.getElementById(`${key}-img-preview`).src = url;
+            document.getElementById(`${key}-img-preview-wrap`).classList.remove('hidden');
+          } catch (err) { showToast('خطا در فشرده‌سازی عکس'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImg(key) {
+      tempImages[key] = null;
+      const inp = document.getElementById(`${key}-img-input`);
+      if (inp) inp.value = '';
+      const wrap = document.getElementById(`${key}-img-preview-wrap`);
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    // مودال تأیید عمومی
+    function openConfirmModal(msg, cb) {
+      confirmCallback = cb;
+      document.getElementById('confirm-msg').textContent = msg;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      confirmCallback = null;
+    }
+    function runConfirmAction() {
+      const fn = confirmCallback;
+      closeConfirmModal();
+      if (fn) fn();
+    }
+
+    // =========================================================================
+    // رندر هدر تب اجرا + نوار قدرت بازار
+    // =========================================================================
+    function renderExecHeader() {
+      const bal = getLiveBalance();
+      const buf = Number((bal - state.settings.drawdownFloor).toFixed(2));
+
+      document.getElementById('fast-test-banner').classList.toggle('hidden', !state.settings.fastTestMode);
+      document.getElementById('btn-sound').textContent = state.settings.soundEnabled ? '🔊' : '🔇';
+
+      document.getElementById('hdr-bal').textContent = `$${bal.toFixed(2)}`;
+      const bufEl = document.getElementById('hdr-buf');
+      bufEl.textContent = `سپر: $${buf.toFixed(2)}`;
+      bufEl.className = buf < 25 ? 'text-[9px] font-bold text-roseBrand mt-0.5' : buf >= 50 ? 'text-[9px] font-bold text-emeraldBrand mt-0.5' : 'text-[9px] font-bold text-amberBrand mt-0.5';
+
+      document.getElementById('hdr-lot').textContent = Number(state.settings.lotSize).toFixed(2);
+      const stEl = document.getElementById('hdr-stops');
+      stEl.textContent = `${fa(state.dailyStops)} از ${fa(state.settings.maxDailyStops)}`;
+      stEl.className = state.dailyStops >= state.settings.maxDailyStops ? 'text-xs font-black text-roseBrand mt-0.5' : 'text-xs font-black text-white mt-0.5';
+
+      document.getElementById('hdr-trades').textContent = `${fa(state.dailyTrades)} از ${fa(state.settings.maxDailyTrades)}`;
+      document.getElementById('s1-c2-text').innerHTML = `نقطه‌ی صفر ذهنم را ریست کردم (<strong class="text-amberBrand font-mono" dir="ltr">$${bal.toFixed(2)}</strong> نه <span dir="ltr">$1,000</span>) و اعداد را فقط امتیاز بازی می‌بینم.`;
+
+      renderPowerBanner();
+    }
+
+    function renderPowerBanner() {
+      // فقط در گام ۴ و گام ۵ نمایش داده شود (گام‌های ۱، ۲، ۳ و ۶ کاملاً خلوت)
+      const show = (state.activeTab === 'exec' && (state.step === 4 || state.step === 5));
+      document.getElementById('power-banner-wrap').classList.toggle('hidden', !show);
+      if (!show) return;
+
+      const box = document.getElementById('power-banner');
+      const unlocked = document.getElementById('pb-unlocked');
+      const locked = document.getElementById('pb-locked');
+      const lockedTxt = document.getElementById('pb-locked-text');
+      const swBtn = document.getElementById('pb-switch-btn');
+
+      if (state.marketPower === 'buy') {
+        box.className = 'luxury-card rounded-2xl p-3.5 transition-all space-y-2.5 power-locked-buy';
+        unlocked.classList.add('hidden');
+        locked.classList.remove('hidden');
+        swBtn.classList.remove('hidden');
+        lockedTxt.innerHTML = '🔒 <span class="text-emerald-300">قدرت فعلی مارکت: دست بایرها (فقط هم‌جهت)</span>';
+      } else if (state.marketPower === 'sell') {
+        box.className = 'luxury-card rounded-2xl p-3.5 transition-all space-y-2.5 power-locked-sell';
+        unlocked.classList.add('hidden');
+        locked.classList.remove('hidden');
+        swBtn.classList.remove('hidden');
+        lockedTxt.innerHTML = '🔒 <span class="text-rose-300">قدرت فعلی مارکت: دست سلرها (فقط هم‌جهت)</span>';
+      } else {
+        box.className = 'luxury-card rounded-2xl p-3.5 transition-all space-y-2.5';
+        unlocked.classList.remove('hidden');
+        locked.classList.add('hidden');
+        swBtn.classList.add('hidden');
+      }
+    }
+
+    function lockMarketPower(dir) {
+      state.marketPower = dir;
+      saveState();
+      renderPowerBanner();
+      updateStep4CTA();
+      showToast(dir === 'buy' ? '🟢 قدرت بایرها قفل شد' : '🔴 قدرت سلرها قفل شد');
+    }
+
+    function openOppositeModal() {
+      document.getElementById('opp-confirm-check').checked = false;
+      updateOppButtons();
+      document.getElementById('modal-opposite').classList.remove('hidden');
+    }
+
+    function closeOppositeModal() {
+      document.getElementById('modal-opposite').classList.add('hidden');
+    }
+
+    function updateOppButtons() {
+      const ok = document.getElementById('opp-confirm-check').checked;
+      const bBuy = document.getElementById('opp-btn-buy');
+      const bSell = document.getElementById('opp-btn-sell');
+      bBuy.disabled = !ok;
+      bSell.disabled = !ok;
+      bBuy.className = ok ? 'py-3 rounded-xl border-2 border-emeraldBrand bg-emerald-500/15 text-emerald-300 font-extrabold text-xs active:scale-95 transition' : 'py-3 rounded-xl border border-slate-700 bg-surfaceLight text-slate-500 font-extrabold text-xs cursor-not-allowed transition';
+      bSell.className = ok ? 'py-3 rounded-xl border-2 border-roseBrand bg-rose-500/15 text-rose-300 font-extrabold text-xs active:scale-95 transition' : 'py-3 rounded-xl border border-slate-700 bg-surfaceLight text-slate-500 font-extrabold text-xs cursor-not-allowed transition';
+    }
+
+    function confirmSwitchPower(dir) {
+      state.marketPower = dir;
+      saveState();
+      closeOppositeModal();
+      renderPowerBanner();
+      updateStep4CTA();
+      showToast(dir === 'buy' ? '🔄 جهت به قدرت بایرها تغییر کرد' : '🔄 جهت به قدرت سلرها تغییر کرد');
+    }
+
+    // =========================================================================
+    // ناوبری تب‌ها و ویزارد ۶ مرحله‌ای
+    // =========================================================================
+    function switchTab(tab) {
+      if (state.lockUntil && state.lockUntil > Date.now()) return;
+      state.activeTab = tab;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'nav-btn flex flex-col items-center py-1 rounded-xl text-amberBrand transition'
+          : 'nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 transition';
+      });
+
+      if (tab === 'exec') renderExecHeader();
+      if (tab === 'journal') renderJournal();
+      if (tab === 'quotes') renderQuotes();
+      if (tab === 'settings') renderSettings();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goStep(n) {
+      state.step = n;
+      saveState();
+
+      document.querySelectorAll('.wiz-step').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`step-${n}`).classList.remove('hidden');
+
+      // آپدیت استپر ۶ مرحله‌ای
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById(`stp-${i}`);
+        const bar = el.querySelector('div');
+        const txt = el.querySelector('span');
+        if (i < n) {
+          bar.className = 'h-1.5 rounded-full bg-emeraldBrand mb-1.5 transition-all';
+          txt.className = 'text-[9px] font-bold text-emeraldBrand block truncate';
+        } else if (i === n) {
+          bar.className = 'h-1.5 rounded-full bg-amberBrand shadow-[0_0_10px_#f59e0b] mb-1.5 transition-all';
+          txt.className = 'text-[9px] font-extrabold text-amberBrand block truncate';
+        } else {
+          bar.className = 'h-1.5 rounded-full bg-slate-800 mb-1.5 transition-all';
+          txt.className = 'text-[9px] text-slate-500 block truncate';
+        }
+      }
+
+      renderExecHeader();
+
+      if (n === 1) {
+        updateStep1CTA();
+      } else if (n === 2) {
+        resetSighMainUI();
+      } else if (n === 3) {
+        resetMovieUI();
+      } else if (n === 4) {
+        ['s4-c1', 's4-c2', 's4-c3'].forEach(id => document.getElementById(id).checked = false);
+        renderStep4Selections();
+        updateStep4CTA();
+      } else if (n === 5) {
+        renderStep5UI();
+        startStopwatch();
+      } else if (n === 6) {
+        renderStep6UI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // گام ۱: حالت سرد
+    // =========================================================================
+    function updateStep1CTA() {
+      const ok = document.getElementById('s1-c1').checked &&
+                 document.getElementById('s1-c2').checked &&
+                 document.getElementById('s1-c3').checked;
+      const btn = document.getElementById('btn-s1-next');
+      btn.disabled = !ok;
+      btn.className = ok
+        ? 'w-full py-4 rounded-2xl font-extrabold text-sm transition bg-amberBrand hover:bg-amber-400 text-obsidian shadow-lg active:scale-95'
+        : 'w-full py-4 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed';
+      btn.textContent = ok ? 'ادامه به گام ۲: تنفس فیزیولوژیک ←' : '🔒 ابتدا هر ۳ تیک بالا را بزن';
+    }
+
+    // =========================================================================
+    // گام ۲: آه فیزیولوژیک (۲ث دم + ۱ث دم سریع + ۶ث بازدم)
+    // =========================================================================
+    function resetSighMainUI() {
+      stopSighMain();
+      const totalRounds = state.settings.fastTestMode ? 1 : 3;
+      document.getElementById('s2-round-badge').textContent = `دور ۰ از ${fa(totalRounds)}`;
+      document.getElementById('s2-sec').textContent = 'شروع';
+      document.getElementById('s2-phase').textContent = 'برای شروع آه فیزیولوژیک دکمه زیر را لمس کن';
+      document.getElementById('btn-s2-toggle').textContent = 'شروع تنفس';
+      const nxt = document.getElementById('btn-s2-next');
+      nxt.disabled = true;
+      nxt.className = 'w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed';
+      nxt.textContent = '🔒 ابتدا تنفس را کامل کن';
+    }
+
+    function toggleSighMain() {
+      if (sighMain.running) { stopSighMain(); return; }
+      const totalRounds = state.settings.fastTestMode ? 1 : 3;
+      sighMain.running = true;
+      sighMain.round = 0;
+      document.getElementById('btn-s2-toggle').textContent = 'توقف';
+
+      const runRound = () => {
+        if (!sighMain.running) return;
+        sighMain.round++;
+        document.getElementById('s2-round-badge').textContent = `دور ${fa(sighMain.round)} از ${fa(totalRounds)}`;
+
+        playChime(440, 0.25);
+        runMainPhase('دم اول (عمیق از بینی)', 2, 0.82, 2000, () => {
+          playChime(554, 0.2);
+          runMainPhase('دم دومِ یهویی (پُر کردن کامل ریه)', 1, 1.15, 1000, () => {
+            playChime(392, 0.5);
+            runMainPhase('بازدم آرام و طولانی از دهان', 6, 0.5, 6000, () => {
+              if (!sighMain.running) return;
+              if (sighMain.round < totalRounds) {
+                runRound();
+              } else {
+                sighMain.running = false;
+                playChime(659, 0.7);
+                document.getElementById('s2-phase').textContent = 'سیستم عصبی آرام و آماده شد ✓';
+                document.getElementById('s2-sec').textContent = '✓';
+                document.getElementById('btn-s2-toggle').textContent = 'تکرار تنفس';
+                const nxt = document.getElementById('btn-s2-next');
+                nxt.disabled = false;
+                nxt.className = 'w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-amberBrand hover:bg-amber-400 text-obsidian shadow-lg active:scale-95';
+                nxt.textContent = 'ادامه به گام ۳: فیلم ذهنی ←';
+              }
+            });
+          });
+        });
+      };
+      runRound();
+    }
+
+    function runMainPhase(label, secs, scale, ms, done) {
+      if (!sighMain.running) return;
+      const orb = document.getElementById('s2-orb');
+      const secEl = document.getElementById('s2-sec');
+      document.getElementById('s2-phase').textContent = label;
+      orb.style.transitionDuration = `${ms}ms`;
+      orb.style.transform = `scale(${scale})`;
+      let r = secs;
+      secEl.textContent = fa(r);
+      clearInterval(sighMain.st);
+      sighMain.st = setInterval(() => { r--; if (r > 0) secEl.textContent = fa(r); }, 1000);
+      sighMain.t = setTimeout(() => { clearInterval(sighMain.st); done(); }, ms);
+    }
+
+    function stopSighMain() {
+      sighMain.running = false;
+      clearTimeout(sighMain.t);
+      clearInterval(sighMain.st);
+      const orb = document.getElementById('s2-orb');
+      if (orb) { orb.style.transitionDuration = '350ms'; orb.style.transform = 'scale(0.5)'; }
+      const btn = document.getElementById('btn-s2-toggle');
+      if (btn) btn.textContent = 'شروع تنفس';
+    }
+
+    // =========================================================================
+    // گام ۳: فیلم ذهنی ۶۰ ثانیه‌ای (۱۰ث در حالت تست سریع)
+    // =========================================================================
+    function resetMovieUI() {
+      clearInterval(movieCtrl.iv);
+      const total = state.settings.fastTestMode ? 10 : 60;
+      movieCtrl = { running: false, rem: total, total, iv: null };
+      drawMovieTimer();
+      document.getElementById('btn-s3-toggle').textContent = '▶ شروع پخش فیلم ذهنی';
+      const nxt = document.getElementById('btn-s3-next');
+      nxt.disabled = true;
+      nxt.className = 'w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed';
+      nxt.textContent = '🔒 تا پایان فیلم ذهنی صبر کن';
+    }
+
+    function drawMovieTimer() {
+      const m = String(Math.floor(movieCtrl.rem / 60)).padStart(2, '0');
+      const s = String(movieCtrl.rem % 60).padStart(2, '0');
+      document.getElementById('s3-timer').textContent = `${m}:${s}`;
+      const circ = 326.73;
+      const offset = circ * (1 - movieCtrl.rem / movieCtrl.total);
+      document.getElementById('s3-ring').setAttribute('stroke-dashoffset', String(offset));
+    }
+
+    function toggleMovieTimer() {
+      if (movieCtrl.running) {
+        clearInterval(movieCtrl.iv);
+        movieCtrl.running = false;
+        document.getElementById('btn-s3-toggle').textContent = '▶ ادامه پخش فیلم ذهنی';
+        return;
+      }
+      if (movieCtrl.rem <= 0) movieCtrl.rem = movieCtrl.total;
+      movieCtrl.running = true;
+      document.getElementById('btn-s3-toggle').textContent = '⏸ توقف موقت';
+      movieCtrl.iv = setInterval(() => {
+        movieCtrl.rem--;
+        drawMovieTimer();
+        if (movieCtrl.rem <= 0) {
+          clearInterval(movieCtrl.iv);
+          movieCtrl.running = false;
+          playChime(660, 0.7);
+          document.getElementById('btn-s3-toggle').textContent = '✓ فیلم ذهنی کامل شد';
+          const nxt = document.getElementById('btn-s3-next');
+          nxt.disabled = false;
+          nxt.className = 'w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-amberBrand hover:bg-amber-400 text-obsidian shadow-lg active:scale-95';
+          nxt.textContent = 'ورود به گام ۴: دروازه ورود ←';
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // گام ۴: دروازه ورود
+    // =========================================================================
+    function selectLocation(loc) {
+      state.marketLoc = loc;
+      saveState();
+      renderStep4Selections();
+      updateStep4CTA();
+    }
+
+    function selectMitigation(val) {
+      state.mitigation = val;
+      saveState();
+      renderStep4Selections();
+      updateStep4CTA();
+    }
+
+    function renderStep4Selections() {
+      document.querySelectorAll('.loc-btn').forEach(b => {
+        const active = b.dataset.loc === state.marketLoc;
+        const isWarn = (b.dataset.loc === 'range' || b.dataset.loc === 'exhausted');
+        b.className = active
+          ? (isWarn ? 'loc-btn p-2.5 rounded-xl border-2 border-amberBrand bg-amber-500/15 text-white text-[11px] font-extrabold text-right leading-5 transition' : 'loc-btn p-2.5 rounded-xl border-2 border-emeraldBrand bg-emerald-500/15 text-white text-[11px] font-extrabold text-right leading-5 transition')
+          : 'loc-btn p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[11px] font-bold text-right leading-5 transition';
+      });
+
+      document.getElementById('s4-loc-warn-range').classList.toggle('hidden', state.marketLoc !== 'range');
+      document.getElementById('s4-loc-warn-exhausted').classList.toggle('hidden', state.marketLoc !== 'exhausted');
+
+      const my = document.getElementById('s4-mit-yes');
+      const mn = document.getElementById('s4-mit-no');
+      my.className = state.mitigation === 'yes'
+        ? 'p-2.5 rounded-xl border-2 border-emeraldBrand bg-emerald-500/15 text-emerald-200 text-xs font-extrabold transition'
+        : 'p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-xs font-bold transition';
+      mn.className = state.mitigation === 'no'
+        ? 'p-2.5 rounded-xl border-2 border-roseBrand bg-rose-500/15 text-rose-200 text-xs font-extrabold transition'
+        : 'p-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-xs font-bold transition';
+      document.getElementById('s4-mit-warn').classList.toggle('hidden', state.mitigation !== 'no');
+    }
+
+    function updateStep4CTA() {
+      const checks = document.getElementById('s4-c1').checked &&
+                     document.getElementById('s4-c2').checked &&
+                     document.getElementById('s4-c3').checked;
+      const ready = Boolean(state.marketPower && state.marketLoc && state.mitigation && checks);
+      const btn = document.getElementById('btn-s4-enter');
+      btn.disabled = !ready;
+      if (ready) {
+        btn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm transition bg-emeraldBrand hover:bg-emerald-400 text-obsidian shadow-lg active:scale-95';
+        btn.textContent = '🚀 ورود به معامله (گام ۵)';
+      } else {
+        btn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed';
+        if (!state.marketPower) btn.textContent = '🔒 ابتدا قدرت مارکت (بایر/سلر) را قفل کن';
+        else if (!state.marketLoc) btn.textContent = '🔒 ابتدا مشخص کن کجای مارکت هستی';
+        else if (!state.mitigation) btn.textContent = '🔒 ابتدا وضعیت میتیگیشن را مشخص کن';
+        else btn.textContent = '🔒 ابتدا هر ۳ تیک دروازه ورود را بزن';
+      }
+    }
+
+    function openJackModal() {
+      document.getElementById('modal-jack').classList.remove('hidden');
+    }
+
+    function logJackAvoided() {
+      state.dailyJacksAvoided = (state.dailyJacksAvoided || 0) + 1;
+      saveState();
+      document.getElementById('modal-jack').classList.add('hidden');
+      showToast('آفرین آتیلا! +۱ مهار جک ثبت شد 🏆');
+    }
+
+    function enterTradeStep5() {
+      state.locNote = document.getElementById('s4-loc-note').value.trim();
+      state.activeTradeStart = Date.now();
+      goStep(5);
+    }
+
+    // =========================================================================
+    // گام ۵: معامله فعال و ثبت نتیجه
+    // =========================================================================
+    function renderStep5UI() {
+      document.getElementById('s5-lot-pill').textContent = `${Number(state.settings.lotSize).toFixed(2)} لات`;
+      const pp = document.getElementById('s5-pill-power');
+      if (state.marketPower === 'buy') {
+        pp.textContent = '🟢 بایر (BUY)';
+        pp.className = 'px-2.5 py-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      } else {
+        pp.textContent = '🔴 سلر (SELL)';
+        pp.className = 'px-2.5 py-1 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300';
+      }
+      document.getElementById('s5-pill-loc').textContent = LOC_LABELS[state.marketLoc] || '—';
+      const pm = document.getElementById('s5-pill-mit');
+      pm.textContent = state.mitigation === 'yes' ? '✅ میتیگیشن: بله' : '⚠️ بدون میتیگیشن';
+      pm.className = state.mitigation === 'yes' ? 'px-2.5 py-1 rounded-xl bg-obsidian border border-emerald-500/40 text-emerald-300' : 'px-2.5 py-1 rounded-xl bg-obsidian border border-amber-500/40 text-amber-300';
+    }
+
+    function startStopwatch() {
+      clearInterval(swTimer);
+      if (!state.activeTradeStart) state.activeTradeStart = Date.now();
+      const tick = () => {
+        const sec = Math.floor((Date.now() - state.activeTradeStart) / 1000);
+        document.getElementById('s5-stopwatch').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        const card = document.getElementById('s5-sw-card');
+        const sw = document.getElementById('s5-stopwatch');
+        const bd = document.getElementById('s5-sw-badge');
+        if (sec < 40) {
+          card.className = 'bg-amber-500/10 border border-amber-500/40 rounded-2xl p-5 text-center transition';
+          sw.className = 'text-5xl font-black font-mono text-amberBrand tracking-wider';
+          bd.className = 'inline-block mt-3 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold';
+          bd.textContent = '⏳ زیر ۴۰ ثانیه — دست به معامله نزن!';
+        } else {
+          card.className = 'bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-5 text-center transition';
+          sw.className = 'text-5xl font-black font-mono text-emeraldBrand tracking-wider';
+          bd.className = 'inline-block mt-3 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold';
+          bd.textContent = '✅ بالای ۴۰ ثانیه — سهمیه ایمن شد';
+        }
+      };
+      tick();
+      swTimer = setInterval(tick, 1000);
+    }
+
+    function openOutcomeModal(type) {
+      clearInterval(swTimer);
+      pendingOutcome = type;
+      document.getElementById('mo-title').textContent = type === 'tp' ? '🎯 ثبت تی‌پی (TP)' : '🛡️ ثبت ریسک‌فری / سر‌به‌سر (BE)';
+      document.getElementById('mo-pnl').value = type === 'tp' ? '3.75' : '0.00';
+      document.getElementById('mo-note').value = '';
+      clearImg('mo');
+      updateOutcomePreview();
+      document.getElementById('modal-outcome').classList.remove('hidden');
+    }
+
+    function closeOutcomeModal() {
+      document.getElementById('modal-outcome').classList.add('hidden');
+      if (state.step === 5) startStopwatch();
+    }
+
+    function updateOutcomePreview() {
+      const val = parseNum(document.getElementById('mo-pnl').value, 0);
+      document.getElementById('mo-bal-preview').textContent = `موجودی: $${(getLiveBalance() + val).toFixed(2)}`;
+    }
+
+    function saveOutcome() {
+      let pnl = parseNum(document.getElementById('mo-pnl').value, 0);
+      if (pendingOutcome === 'tp' && pnl < 0) pnl = Math.abs(pnl);
+
+      state.entries.unshift({
+        id: 'tr_' + Date.now(),
+        dateKey: todayKey(),
+        dateFa: new Date().toLocaleDateString('fa-IR'),
+        timeFa: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        power: state.marketPower || 'buy',
+        loc: state.marketLoc || 'edge',
+        locNote: state.locNote || '',
+        mitigation: state.mitigation || 'yes',
+        outcome: pendingOutcome,
+        pnl: Number(pnl.toFixed(2)),
+        traps: [],
+        note: document.getElementById('mo-note').value.trim(),
+        image: tempImages.mo
+      });
+
+      state.dailyTrades++;
+      state.activeTradeStart = null;
+      if (saveState()) {
+        clearImg('mo');
+        document.getElementById('modal-outcome').classList.add('hidden');
+        renderExecHeader();
+        if (pendingOutcome === 'tp') {
+          startPostWinCooldown();
+        } else {
+          showToast('ریسک‌فری (BE) ثبت شد — استاپ امروز تغییر نکرد 🛡️');
+          goStep(4);
+        }
+      }
+    }
+
+    function startPostWinCooldown() {
+      let rem = state.settings.fastTestMode ? 10 : 45;
+      const btn = document.getElementById('cd-done-btn');
+      btn.disabled = true;
+      btn.className = 'w-full py-3.5 rounded-2xl bg-surfaceLight text-slate-500 font-extrabold text-xs cursor-not-allowed';
+      btn.textContent = '🔒 تا پایان مکث صبر کن...';
+      document.getElementById('cooldown-overlay').classList.remove('hidden');
+
+      clearInterval(cdTimer);
+      const tick = () => {
+        document.getElementById('cd-timer').textContent = `00:${String(Math.max(0, rem)).padStart(2, '0')}`;
+        if (rem <= 0) {
+          clearInterval(cdTimer);
+          playChime(587, 0.6);
+          btn.disabled = false;
+          btn.className = 'w-full py-3.5 rounded-2xl bg-emeraldBrand text-obsidian font-extrabold text-xs active:scale-95';
+          btn.textContent = 'بازگشت به دروازه ورود (گام ۴) ←';
+        }
+      };
+      tick();
+      cdTimer = setInterval(() => { rem--; tick(); }, 1000);
+    }
+
+    function finishCooldown() {
+      document.getElementById('cooldown-overlay').classList.add('hidden');
+      goStep(4);
+    }
+
+    // =========================================================================
+    // قفل تمام‌صفحه‌ی ۱۰ دقیقه‌ای موضع انتخاب (پس از استاپ)
+    // =========================================================================
+    function triggerStopLockdown() {
+      clearInterval(swTimer);
+      state.activeTradeStart = null;
+      const ms = state.settings.fastTestMode ? 10 * 1000 : 10 * 60 * 1000;
+      state.lockTotalMs = ms;
+      state.lockUntil = Date.now() + ms;
+      saveState();
+      openLockOverlay();
+    }
+
+    function openLockOverlay() {
+      document.getElementById('bottom-nav').classList.add('hidden');
+      document.getElementById('lock-overlay').classList.remove('hidden');
+
+      lockClass = null;
+      const pinnedIdx = state.quotes.findIndex(q => q.pinned);
+      lockQuoteIdx = pinnedIdx >= 0 ? pinnedIdx : 0;
+      document.getElementById('lock-quote').textContent = `«${state.quotes[lockQuoteIdx].text}»`;
+
+      document.getElementById('lock-loss').value = state.settings.lotSize === 0.02 ? '-5.12' : '-2.56';
+      document.getElementById('lock-note').value = '';
+      clearImg('lock');
+      document.getElementById('lock-traps-wrap').classList.add('hidden');
+      document.getElementById('btn-sl-plan').className = 'p-3 rounded-2xl border border-borderSubtle bg-obsidian text-slate-300 font-bold text-[11px] leading-5 transition';
+      document.getElementById('btn-sl-jack').className = 'p-3 rounded-2xl border border-borderSubtle bg-obsidian text-slate-300 font-bold text-[11px] leading-5 transition';
+
+      document.getElementById('lock-traps-list').innerHTML = JACK_TRAPS.map(t =>
+        `<button type="button" onclick="this.classList.toggle('chip-active')" data-val="${t}" class="px-2.5 py-1.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[10px] text-right transition">${t}</button>`
+      ).join('');
+
+      updateLockPreview();
+      startLockTimer();
+      updateLockUnlockBtn();
+    }
+
+    function rotateLockQuote() {
+      lockQuoteIdx = (lockQuoteIdx + 1) % state.quotes.length;
+      document.getElementById('lock-quote').textContent = `«${state.quotes[lockQuoteIdx].text}»`;
+    }
+
+    function updateLockPreview() {
+      const loss = -Math.abs(parseNum(document.getElementById('lock-loss').value, 0));
+      document.getElementById('lock-bal-preview').textContent = `موجودی جدید: $${(getLiveBalance() + loss).toFixed(2)}`;
+      updateLockUnlockBtn();
+    }
+
+    function selectLockClass(cls) {
+      lockClass = cls;
+      const bp = document.getElementById('btn-sl-plan');
+      const bj = document.getElementById('btn-sl-jack');
+      if (cls === 'sl_plan') {
+        bp.className = 'p-3 rounded-2xl border-2 border-emeraldBrand bg-emerald-500/15 text-emerald-200 font-extrabold text-[11px] leading-5 transition';
+        bj.className = 'p-3 rounded-2xl border border-borderSubtle bg-obsidian text-slate-400 font-bold text-[11px] leading-5 transition';
+        document.getElementById('lock-traps-wrap').classList.add('hidden');
+      } else {
+        bj.className = 'p-3 rounded-2xl border-2 border-roseBrand bg-rose-500/15 text-rose-200 font-extrabold text-[11px] leading-5 transition';
+        bp.className = 'p-3 rounded-2xl border border-borderSubtle bg-obsidian text-slate-400 font-bold text-[11px] leading-5 transition';
+        document.getElementById('lock-traps-wrap').classList.remove('hidden');
+      }
+      updateLockUnlockBtn();
+    }
+
+    function startLockTimer() {
+      clearInterval(lockTimer);
+      const tick = () => {
+        if (!state.lockUntil) return;
+        const remMs = Math.max(0, state.lockUntil - Date.now());
+        const remSec = Math.ceil(remMs / 1000);
+        document.getElementById('lock-timer').textContent = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+        const pct = Math.min(100, Math.round(((state.lockTotalMs - remMs) / state.lockTotalMs) * 100));
+        document.getElementById('lock-bar').style.width = `${pct}%`;
+        document.getElementById('lock-pct').textContent = `${fa(pct)}٪`;
+        if (remMs <= 0) {
+          clearInterval(lockTimer);
+          playChime(660, 1.0);
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+        updateLockUnlockBtn();
+      };
+      tick();
+      lockTimer = setInterval(tick, 1000);
+    }
+
+    function updateLockUnlockBtn() {
+      const done = !state.lockUntil || (state.lockUntil - Date.now()) <= 0;
+      const lossEntered = document.getElementById('lock-loss').value.trim() !== '';
+      const ok = done && lockClass !== null && lossEntered;
+      const btn = document.getElementById('btn-lock-unlock');
+      btn.disabled = !ok;
+      if (ok) {
+        btn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm transition bg-emeraldBrand text-obsidian active:scale-95';
+        btn.textContent = 'ثبت استاپ و باز کردن قفل ←';
+      } else {
+        btn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm transition bg-surfaceLight text-slate-500 border border-borderSubtle cursor-not-allowed';
+        btn.textContent = !done ? '🔒 تا پایان تایمر ۱۰ دقیقه‌ای قفل است' : '🔒 نوع استاپ (پلن یا جک) را انتخاب کن';
+      }
+    }
+
+    function toggleLockSigh() {
+      if (sighLock.running) {
+        sighLock.running = false;
+        clearTimeout(sighLock.t);
+        document.getElementById('btn-lock-sigh').textContent = 'شروع تنفس';
+        document.getElementById('lock-orb').style.transform = 'scale(0.5)';
+        return;
+      }
+      sighLock.running = true;
+      document.getElementById('btn-lock-sigh').textContent = 'توقف';
+      const orb = document.getElementById('lock-orb');
+      const ph = document.getElementById('lock-orb-phase');
+      const sc = document.getElementById('lock-orb-sec');
+
+      orb.style.transitionDuration = '2000ms'; orb.style.transform = 'scale(0.85)';
+      ph.textContent = 'دم اول (۲ ثانیه)'; sc.textContent = '۲';
+      sighLock.t = setTimeout(() => {
+        if (!sighLock.running) return;
+        orb.style.transitionDuration = '1000ms'; orb.style.transform = 'scale(1.12)';
+        ph.textContent = 'دم دوم سریع (۱ ثانیه)'; sc.textContent = '۱';
+        sighLock.t = setTimeout(() => {
+          if (!sighLock.running) return;
+          orb.style.transitionDuration = '6000ms'; orb.style.transform = 'scale(0.5)';
+          ph.textContent = 'بازدم آرام و طولانی (۶ ثانیه)'; sc.textContent = '۶';
+          sighLock.t = setTimeout(() => {
+            sighLock.running = false;
+            ph.textContent = 'یک چرخه کامل شد ✓'; sc.textContent = '✓';
+            document.getElementById('btn-lock-sigh').textContent = 'تکرار تنفس';
+          }, 6000);
+        }, 1000);
+      }, 2000);
+    }
+
+    function unlockAndSaveStop() {
+      clearInterval(lockTimer);
+      const loss = -Math.abs(parseNum(document.getElementById('lock-loss').value, 0));
+      const traps = lockClass === 'sl_jack'
+        ? Array.from(document.querySelectorAll('#lock-traps-list .chip-active')).map(b => b.dataset.val)
+        : [];
+
+      state.entries.unshift({
+        id: 'tr_' + Date.now(),
+        dateKey: todayKey(),
+        dateFa: new Date().toLocaleDateString('fa-IR'),
+        timeFa: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+        power: state.marketPower || 'buy',
+        loc: state.marketLoc || 'edge',
+        locNote: state.locNote || '',
+        mitigation: state.mitigation || 'yes',
+        outcome: lockClass,
+        pnl: Number(loss.toFixed(2)),
+        traps,
+        note: document.getElementById('lock-note').value.trim(),
+        image: tempImages.lock
+      });
+
+      state.dailyStops++;
+      state.dailyTrades++;
+      state.lockUntil = null;
+      if (saveState()) {
+        clearImg('lock');
+        document.getElementById('lock-overlay').classList.add('hidden');
+        document.getElementById('bottom-nav').classList.remove('hidden');
+        renderExecHeader();
+        if (state.dailyStops >= state.settings.maxDailyStops) {
+          goStep(6);
+        } else {
+          goStep(4);
+        }
+      }
+    }
+
+    // =========================================================================
+    // گام ۶: پایان شیفت
+    // =========================================================================
+    function renderStep6UI() {
+      const tk = todayKey();
+      const todayList = state.entries.filter(e => e.dateKey === tk);
+      const todayPnl = todayList.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
+
+      document.getElementById('s6-stop-alert').classList.toggle('hidden', state.dailyStops < state.settings.maxDailyStops);
+      document.getElementById('s6-score').textContent = `${fa(getDisciplineScore(todayList))}٪`;
+      const pnlEl = document.getElementById('s6-pnl');
+      pnlEl.textContent = `${todayPnl >= 0 ? '+' : ''}$${todayPnl.toFixed(2)}`;
+      pnlEl.className = todayPnl > 0 ? 'text-lg font-black font-mono text-emeraldBrand mt-0.5' : todayPnl < 0 ? 'text-lg font-black font-mono text-roseBrand mt-0.5' : 'text-lg font-black font-mono text-white mt-0.5';
+      document.getElementById('s6-counts').textContent = `${fa(state.dailyTrades)} معامله | ${fa(state.dailyStops)} استاپ`;
+      document.getElementById('s6-jacks').textContent = `🏆 ${fa(state.dailyJacksAvoided || 0)} بار`;
+    }
+
+    function resetForNewDay() {
+      state.dailyStops = 0;
+      state.dailyTrades = 0;
+      state.dailyJacksAvoided = 0;
+      state.marketPower = null;
+      state.marketLoc = null;
+      state.mitigation = null;
+      state.locNote = '';
+      ['s1-c1', 's1-c2', 's1-c3'].forEach(id => document.getElementById(id).checked = false);
+      saveState();
+      showToast('آماده‌سازی برای سشن روز جدید انجام شد ☀️');
+      goStep(1);
+    }
+
+    // =========================================================================
+    // تب ۲: ژورنال، ثبت دستی، ویرایش و حذف
+    // =========================================================================
+    function renderJournal() {
+      const bal = getLiveBalance();
+      const net = state.entries.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
+      document.getElementById('j-hdr-bal').textContent = `$${bal.toFixed(2)}`;
+      document.getElementById('j-score').textContent = `${fa(getDisciplineScore())}٪`;
+      const netEl = document.getElementById('j-net-pnl');
+      netEl.textContent = `${net >= 0 ? '+' : ''}$${net.toFixed(2)}`;
+      netEl.className = net > 0 ? 'text-base font-black font-mono text-emeraldBrand mt-0.5' : net < 0 ? 'text-base font-black font-mono text-roseBrand mt-0.5' : 'text-base font-black font-mono text-white mt-0.5';
+      document.getElementById('j-total').textContent = fa(state.entries.length);
+
+      // نمودار میله‌ای تله‌های جک
+      const counts = {};
+      state.entries.filter(e => e.outcome === 'sl_jack').forEach(e => (e.traps || []).forEach(t => counts[t] = (counts[t] || 0) + 1));
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const chart = document.getElementById('j-traps-chart');
+      if (!top.length) {
+        chart.innerHTML = 'هنوز استاپِ جک ثبت نشده است.';
+      } else {
+        const max = top[0][1];
+        chart.innerHTML = top.map(([name, c]) => `
+          <div class="space-y-0.5">
+            <div class="flex justify-between"><span>${name}</span><span class="font-extrabold text-rose-300">${fa(c)} بار</span></div>
+            <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-roseBrand" style="width:${(c / max) * 100}%"></div></div>
+          </div>
+        `).join('');
+      }
+
+      const listEl = document.getElementById('j-list');
+      if (!state.entries.length) {
+        listEl.innerHTML = '<div class="luxury-card rounded-3xl p-6 text-center text-xs text-slate-500">هنوز معامله‌ای در ژورنال ثبت نشده است.</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.entries.map(e => {
+        const outBadge = e.outcome === 'tp' ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">🎯 TP</span>'
+          : e.outcome === 'be' ? '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-skyBrand border border-sky-500/30 text-[10px] font-extrabold">🛡️ BE</span>'
+          : e.outcome === 'sl_plan' ? '<span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">✅ استاپ پلن ۲۰/۲۰</span>'
+          : '<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-extrabold">🔥 استاپ جک</span>';
+
+        const pBadge = e.power === 'sell'
+          ? '<span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 text-[9px] font-extrabold">🔴 سلر</span>'
+          : '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[9px] font-extrabold">🟢 بایر</span>';
+
+        const pnlCls = e.pnl > 0 ? 'text-emeraldBrand' : e.pnl < 0 ? 'text-roseBrand' : 'text-skyBrand';
+
+        return `
+          <div class="luxury-card rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">${pBadge}${outBadge}</div>
+              <span class="text-sm font-black font-mono ${pnlCls}" dir="ltr">${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap text-[9px]">
+              <span class="px-2 py-0.5 rounded-lg bg-obsidian border border-borderSubtle text-slate-300">${LOC_LABELS[e.loc] || '—'}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-obsidian border border-borderSubtle ${e.mitigation === 'yes' ? 'text-emerald-300' : 'text-amber-300'}">میتیگیشن: ${e.mitigation === 'yes' ? 'بله' : 'خیر'}</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>${e.dateFa} — ${e.timeFa}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openManualModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-surfaceLight border border-borderSubtle text-skyBrand font-bold">✏️ ویرایش</button>
+                <button onclick="openConfirmModal('این معامله حذف شود و اثرش از موجودی برگردد؟', () => deleteEntry('${e.id}'))" class="px-2.5 py-1 rounded-lg bg-surfaceLight border border-borderSubtle text-rose-400 font-bold">🗑️ حذف</button>
+              </div>
+            </div>
+            ${(e.traps && e.traps.length) ? `<div class="flex flex-wrap gap-1">${e.traps.map(t => `<span class="px-2 py-0.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-[9px] text-rose-200">${t}</span>`).join('')}</div>` : ''}
+            ${e.note ? `<p class="text-[11px] leading-5 text-slate-200 bg-obsidian/80 p-2.5 rounded-xl border border-borderSubtle">${e.note}</p>` : ''}
+            ${e.image ? `<img onclick="openLightbox('${e.id}')" src="${e.image}" class="w-full h-28 object-cover rounded-2xl border border-borderSubtle cursor-pointer" alt="Chart" />` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      saveState();
+      renderExecHeader();
+      renderJournal();
+      showToast('معامله حذف شد و موجودی آپدیت شد ✓');
+    }
+
+    function clearAllJournal() {
+      state.entries = [];
+      state.dailyStops = 0;
+      state.dailyTrades = 0;
+      saveState();
+      renderExecHeader();
+      renderJournal();
+      showToast('کل ژورنال پاک شد 🗑️');
+    }
+
+    function openManualModal(id) {
+      editingId = id;
+      const e = id ? state.entries.find(x => x.id === id) : null;
+      document.getElementById('mm-title').textContent = e ? '✏️ ویرایش معامله' : '➕ ثبت معامله دستی / اضافه بر سازمان';
+      document.getElementById('mm-loc').value = e ? (e.loc || 'edge') : (state.marketLoc || 'edge');
+      document.getElementById('mm-mit').value = e ? (e.mitigation || 'yes') : (state.mitigation || 'yes');
+      document.getElementById('mm-pnl').value = e ? String(e.pnl) : '';
+      document.getElementById('mm-note').value = e ? (e.note || '') : '';
+
+      const existingTraps = e ? (e.traps || []) : [];
+      document.getElementById('mm-traps-list').innerHTML = JACK_TRAPS.map(t =>
+        `<button type="button" onclick="this.classList.toggle('chip-active')" data-val="${t}" class="${existingTraps.includes(t) ? 'chip-active' : ''} px-2 py-1 rounded-xl border border-borderSubtle bg-obsidian text-slate-300 text-[10px]">${t}</button>`
+      ).join('');
+
+      if (e && e.image) {
+        tempImages.mm = e.image;
+        document.getElementById('mm-img-preview').src = e.image;
+        document.getElementById('mm-img-preview-wrap').classList.remove('hidden');
+      } else {
+        clearImg('mm');
+      }
+
+      setMmPower(e ? (e.power || 'buy') : (state.marketPower || 'buy'));
+      setMmOutcome(e ? e.outcome : 'tp');
+      document.getElementById('modal-manual').classList.remove('hidden');
+    }
+
+    function closeManualModal() {
+      document.getElementById('modal-manual').classList.add('hidden');
+      editingId = null;
+    }
+
+    function setMmPower(p) {
+      mmPower = p;
+      document.querySelectorAll('.mm-p-btn').forEach(b => {
+        b.className = b.dataset.mp === p
+          ? 'mm-p-btn py-2.5 rounded-xl border-2 border-emeraldBrand bg-emerald-500/15 text-white font-extrabold'
+          : 'mm-p-btn py-2.5 rounded-xl border border-borderSubtle bg-obsidian text-slate-400 font-bold';
+      });
+    }
+
+    function setMmOutcome(o) {
+      mmOutcome = o;
+      document.querySelectorAll('.mm-o-btn').forEach(b => {
+        b.className = b.dataset.mo === o
+          ? 'mm-o-btn py-2 rounded-xl border-2 border-skyBrand bg-sky-500/15 text-white font-extrabold'
+          : 'mm-o-btn py-2 rounded-xl border border-borderSubtle bg-obsidian text-slate-400 font-bold';
+      });
+      document.getElementById('mm-traps-wrap').classList.toggle('hidden', o !== 'sl_jack');
+    }
+
+    function saveManualTrade() {
+      let pnl = parseNum(document.getElementById('mm-pnl').value, 0);
+      if ((mmOutcome === 'sl_plan' || mmOutcome === 'sl_jack') && pnl > 0) pnl = -pnl;
+      const traps = mmOutcome === 'sl_jack'
+        ? Array.from(document.querySelectorAll('#mm-traps-list .chip-active')).map(b => b.dataset.val)
+        : [];
+
+      const payload = {
+        power: mmPower,
+        loc: document.getElementById('mm-loc').value,
+        mitigation: document.getElementById('mm-mit').value,
+        outcome: mmOutcome,
+        pnl: Number(pnl.toFixed(2)),
+        traps,
+        note: document.getElementById('mm-note').value.trim(),
+        image: tempImages.mm
+      };
+
+      if (editingId) {
+        const idx = state.entries.findIndex(x => x.id === editingId);
+        if (idx !== -1) state.entries[idx] = { ...state.entries[idx], ...payload };
+      } else {
+        state.entries.unshift({
+          id: 'tr_' + Date.now(),
+          dateKey: todayKey(),
+          dateFa: new Date().toLocaleDateString('fa-IR'),
+          timeFa: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+          ...payload
+        });
+        state.dailyTrades++;
+        if (mmOutcome === 'sl_plan' || mmOutcome === 'sl_jack') state.dailyStops++;
+      }
+
+      if (saveState()) {
+        closeManualModal();
+        renderExecHeader();
+        renderJournal();
+        showToast('ذخیره شد و موجودی زنده آپدیت شد ✅');
+      }
+    }
+
+    function openLightbox(id) {
+      const e = state.entries.find(x => x.id === id);
+      if (!e || !e.image) return;
+      document.getElementById('lb-img').src = e.image;
+      const el = document.getElementById('lb-pnl');
+      el.textContent = `${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}`;
+      el.className = e.pnl > 0 ? 'text-base font-black font-mono text-emeraldBrand' : e.pnl < 0 ? 'text-base font-black font-mono text-roseBrand' : 'text-base font-black font-mono text-skyBrand';
+      document.getElementById('lb-note').textContent = e.note || (e.traps || []).join(' • ') || 'بدون یادداشت';
+      document.getElementById('modal-lightbox').classList.remove('hidden');
+    }
+
+    function copyMentorReport() {
+      const bal = getLiveBalance();
+      const buf = (bal - state.settings.drawdownFloor).toFixed(2);
+      const posNote = document.getElementById('s6-pos-note') ? document.getElementById('s6-pos-note').value.trim() : '';
+      const lines = [
+        `📊 گزارش اجرای روزانه‌ی آتیلا (حساب 3659064)`,
+        `• موجودی زنده: $${bal.toFixed(2)} | سپر تا $${state.settings.drawdownFloor}: $${buf}`,
+        `• نمره انضباط اجرا: ${getDisciplineScore()}% | معاملات امروز: ${state.dailyTrades} | استاپ امروز: ${state.dailyStops}/${state.settings.maxDailyStops} | مهار جک: ${state.dailyJacksAvoided || 0}`,
+        posNote ? `• سند اقتدار امروز: ${posNote}` : '',
+        `---`
+      ].filter(Boolean);
+
+      state.entries.slice(0, 12).forEach((e, i) => {
+        lines.push(`${i + 1}. [${e.power === 'sell' ? 'SELL' : 'BUY'} | ${e.outcome}] ${e.pnl >= 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)} | ${LOC_LABELS[e.loc] || ''} | میتیگیشن: ${e.mitigation === 'yes' ? 'بله' : 'خیر'} ${e.note ? '| ' + e.note : ''}`);
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('گزارش کامل روز برای منتور کپی شد 📋'); }
+      catch (err) { showToast('خطا در کپی کردن گزارش'); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // تب ۳: جملات طلایی
+    // =========================================================================
+    function renderQuotes() {
+      const sorted = [...state.quotes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      document.getElementById('q-list').innerHTML = sorted.map(q => `
+        <div class="luxury-card ${q.pinned ? 'border-amberBrand/60' : ''} rounded-3xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amberBrand text-[10px] font-bold">${q.tag || 'یادآوری'}</span>
+            <div class="flex items-center gap-2.5">
+              <button onclick="togglePinQuote('${q.id}')" class="text-xs ${q.pinned ? 'text-amberBrand font-extrabold' : 'text-slate-400'}">${q.pinned ? '📌 پین شده' : '📌 پین'}</button>
+              ${q.custom ? `<button onclick="deleteQuote('${q.id}')" class="text-xs text-rose-400">🗑️</button>` : ''}
+            </div>
+          </div>
+          <p class="text-xs leading-6 text-slate-200">«${q.text}»</p>
+        </div>
+      `).join('');
+    }
+
+    function addCustomQuote() {
+      const text = document.getElementById('q-new-text').value.trim();
+      if (!text) return;
+      const tag = document.getElementById('q-new-tag').value.trim() || 'شخصی';
+      state.quotes.unshift({ id: 'q_' + Date.now(), text, tag, pinned: false, custom: true });
+      document.getElementById('q-new-text').value = '';
+      document.getElementById('q-new-tag').value = '';
+      saveState();
+      renderQuotes();
+      showToast('جمله‌ی جدید اضافه شد 💎');
+    }
+
+    function togglePinQuote(id) {
+      state.quotes.forEach(q => q.pinned = (q.id === id ? !q.pinned : false));
+      saveState();
+      renderQuotes();
+      showToast('وضعیت پین به‌روزرسانی شد 📌');
+    }
+
+    function deleteQuote(id) {
+      state.quotes = state.quotes.filter(q => q.id !== id);
+      saveState();
+      renderQuotes();
+    }
+
+    // =========================================================================
+    // تب ۴: تنظیمات
+    // =========================================================================
+    function renderSettings() {
+      const s = state.settings;
+      document.getElementById('set-base-bal').value = s.baseBalance;
+      document.getElementById('set-max-trades').value = s.maxDailyTrades;
+      document.getElementById('set-fast-test').checked = s.fastTestMode;
+
+      document.getElementById('set-mode-rescue').className = s.mode === 'rescue'
+        ? 'w-full p-3.5 rounded-2xl border-2 border-amberBrand bg-amber-500/15 text-amber-200 text-right text-xs font-extrabold transition'
+        : 'w-full p-3.5 rounded-2xl border border-borderSubtle bg-obsidian text-slate-400 text-right text-xs font-bold transition';
+
+      document.getElementById('set-mode-normal').className = s.mode === 'normal'
+        ? 'w-full p-3.5 rounded-2xl border-2 border-emeraldBrand bg-emerald-500/15 text-emerald-200 text-right text-xs font-extrabold transition'
+        : 'w-full p-3.5 rounded-2xl border border-borderSubtle bg-obsidian text-slate-400 text-right text-xs font-bold transition';
+    }
+
+    function setAccountMode(m) {
+      state.settings.mode = m;
+      state.settings.lotSize = m === 'rescue' ? 0.01 : 0.02;
+      state.settings.maxDailyStops = m === 'rescue' ? 2 : 3;
+      saveState();
+      renderSettings();
+      renderExecHeader();
+      showToast(m === 'rescue' ? 'حالت احیا فعال شد (0.01 لات | ۲ استاپ)' : 'حالت عادی فعال شد (0.02 لات | ۳ استاپ)');
+    }
+
+    function saveBaseSettings() {
+      state.settings.baseBalance = parseNum(document.getElementById('set-base-bal').value, 899.40);
+      state.settings.maxDailyTrades = Math.max(1, Math.round(parseNum(document.getElementById('set-max-trades').value, 5)));
+      saveState();
+      renderExecHeader();
+      showToast('تنظیمات پایه ذخیره شد ✅');
+    }
+
+    function toggleFastTest() {
+      state.settings.fastTestMode = document.getElementById('set-fast-test').checked;
+      saveState();
+      renderExecHeader();
+      showToast(state.settings.fastTestMode ? 'حالت تست سریع روشن شد ⚡' : 'حالت عادی فعال شد');
+    }
+
+    function toggleGuideCard() {
+      const hidden = document.getElementById('guide-body').classList.toggle('hidden');
+      document.getElementById('guide-arrow').textContent = hidden ? '▼' : '▲';
+    }
+
+    function fullFactoryReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      ['s1-c1', 's1-c2', 's1-c3'].forEach(id => document.getElementById(id).checked = false);
+      saveState();
+      switchTab('exec');
+      goStep(1);
+      showToast('تمام داده‌های تست کامل ریست شد 🔄');
+    }
+
+    // =========================================================================
+    // راه‌اندازی اولیه
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      if (state.lockUntil && state.lockUntil > Date.now()) {
+        switchTab('exec');
+        goStep(5);
+        openLockOverlay();
+      } else {
+        state.lockUntil = null;
+        switchTab(state.activeTab || 'exec');
+        goStep(state.step || 1);
+      }
+    });
+  </script>
+</body>
+</html>
