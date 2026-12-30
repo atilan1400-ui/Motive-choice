@@ -1,14 +1,354 @@
-<!-- ... existing code ... -->
-    .chart-thumb {
-      width: 100%;
-      height: 118px;
-      object-fit: cover;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      cursor: pointer;
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <!-- تگ‌های کامل PWA آیفون و نمایش تمام‌صفحه -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="موضع انتخاب" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>موضع انتخاب | دستیار اجرای آتیلا</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Vazirmatn', 'Tahoma', 'system-ui', 'sans-serif'] },
+            colors: {
+              obsidian: '#090d16',
+              card: '#121929',
+              elevated: '#1a2338',
+              subtle: '#1e293b'
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- ساخت خودکار آیکون اختصاصی iOS (180x180 و 512x512) و Manifest پویا -->
+  <script>
+    (function setupPWA() {
+      try {
+        function drawAppIcon(size) {
+          const c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+
+          // پس‌زمینه تیره با گرادیان
+          const bg = ctx.createLinearGradient(0, 0, size, size);
+          bg.addColorStop(0, '#0f172a');
+          bg.addColorStop(1, '#090d16');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+
+          // حاشیه طلایی ظریف
+          const pad = size * 0.08;
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = size * 0.025;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.22) : ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+          ctx.stroke();
+
+          // حلقه هدف طلایی
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = size * 0.045;
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.28, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // نقطه مرکزی زمردی
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          return c.toDataURL('image/png');
+        }
+
+        const icon180 = drawAppIcon(180);
+        const icon512 = drawAppIcon(512);
+
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.sizes = '180x180';
+        appleLink.href = icon180;
+        document.head.appendChild(appleLink);
+
+        const favLink = document.createElement('link');
+        favLink.rel = 'icon';
+        favLink.type = 'image/png';
+        favLink.href = icon180;
+        document.head.appendChild(favLink);
+
+        const manifest = {
+          name: 'موضع انتخاب | دستیار اجرای آتیلا',
+          short_name: 'موضع انتخاب',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#090d16',
+          theme_color: '#090d16',
+          dir: 'rtl',
+          lang: 'fa',
+          icons: [
+            { src: icon180, sizes: '180x180', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(mLink);
+      } catch (e) {
+        // در صورت عدم پشتیبانی، بدون خطا ادامه می‌دهد
+      }
+    })();
+  </script>
+
+  <!-- استایل‌های پایه و فالبک کامل برای کارکرد بی‌نقص حتی با اینترنت ضعیف -->
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #121929;
+      --elevated: #1a2338;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --sky: #38bdf8;
     }
 
-    /* گالری ۲ ستونه لحظه معامله و بعد از معامله */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* قفل کامل App Shell برای جلوگیری از بالا آمدن نوار پایین در اسکرول iOS */
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    #app-header {
+      flex-shrink: 0;
+      padding: max(12px, env(safe-area-inset-top)) 14px 10px 14px;
+      background: rgba(9, 13, 22, 0.96);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+    }
+
+    #main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 12px 14px 28px 14px;
+    }
+
+    #bottom-nav {
+      flex-shrink: 0;
+      background: rgba(18, 25, 41, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px max(10px, env(safe-area-inset-bottom)) 8px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .card-inset {
+      background: #0d1321;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 13.5px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #04130d; }
+    .btn-crimson { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+    .btn-sky { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #04131c; }
+    .btn-ghost { background: var(--elevated); color: var(--text); border: 1px solid var(--border-light); }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: var(--elevated);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+    }
+
+    .field {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field:focus { border-color: var(--amber); }
+
+    .chip {
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: #0d1321;
+      color: #cbd5e1;
+      cursor: pointer;
+      text-align: right;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .chip.sel-amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fde68a; }
+    .chip.sel-emerald { background: rgba(16, 185, 129, 0.16); border-color: var(--emerald); color: #a7f3d0; }
+    .chip.sel-crimson { background: rgba(239, 68, 68, 0.18); border-color: var(--crimson); color: #fecaca; }
+    .chip.sel-sky { background: rgba(56, 189, 248, 0.16); border-color: var(--sky); color: #bae6fd; }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #0d1321;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .check-row.checked {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+    .check-row.checked .check-box {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #04130d;
+    }
+
+    /* گوی تنفس آه فیزیولوژیک */
+    .breath-orb {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7 60%, #0c4a6e);
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 18px auto;
+      transition: transform 0.6s ease-in-out, box-shadow 0.6s ease-in-out;
+    }
+
+    /* گالری ۲ ستونه ژورنال */
     .chart-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -16,34 +356,34 @@
     }
     .chart-slot {
       position: relative;
-      border-radius: 13px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: rgba(9, 13, 22, 0.72);
+      background: #090d16;
+      height: 102px;
     }
     .chart-slot img {
       width: 100%;
-      height: 104px;
+      height: 100%;
       object-fit: cover;
       display: block;
       cursor: pointer;
     }
     .chart-slot-lbl {
       position: absolute;
-      bottom: 5px;
-      right: 5px;
-      background: rgba(9, 13, 22, 0.84);
+      bottom: 4px;
+      right: 4px;
+      background: rgba(9, 13, 22, 0.85);
       color: #f8fafc;
       font-size: 9.5px;
       font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 2px 6px;
+      border-radius: 7px;
       pointer-events: none;
     }
     .chart-slot-empty {
-      height: 104px;
-      border-radius: 13px;
+      height: 102px;
+      border-radius: 12px;
       border: 1.5px dashed rgba(56, 189, 248, 0.45);
       background: rgba(56, 189, 248, 0.06);
       color: var(--sky);
@@ -54,712 +394,2187 @@
       gap: 4px;
       font-size: 10.5px;
       font-weight: 800;
-      padding: 8px;
+      cursor: pointer;
       text-align: center;
-      transition: background 0.15s;
+      padding: 6px;
     }
-    .chart-slot-empty:active { background: rgba(56, 189, 248, 0.16); }
 
-    /* سوییچر بین دو عکس در لایت‌باکس */
-    .lb-switch-bar {
+    /* مودال‌ها و لایت‌باکس */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 90;
       display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
+      align-items: center;
       justify-content: center;
+      padding: 16px;
     }
-    .lb-switch-btn {
-      padding: 7px 14px;
-      border-radius: 11px;
-      font-size: 11.5px;
-      font-weight: 800;
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
       border: 1px solid var(--border-light);
-      background: rgba(18, 25, 41, 0.9);
-      color: var(--muted);
-    }
-    .lb-switch-btn.active {
-      background: var(--sky-soft);
-      border-color: var(--sky);
-      color: #e0f2fe;
+      border-radius: 20px;
+      padding: 16px;
     }
 
-    .file-input {
-<!-- ... existing code ... -->
-            <div class="stack-xs">
-              <button class="btn btn-outline-sky" onclick="openMentorReportModal()">📤 خروجی گزارش کامل برای منتور</button>
-              <button class="btn btn-amber" onclick="closeShiftAndResetDay()">🌙 شروع سشن جدید فردا</button>
-            </div>
-<!-- ... existing code ... -->
-            <div class="card-inset" style="grid-column: span 2;">
-              <div style="font-size: 10px; color: var(--muted);">⏱️ میانگین زمان باز ماندن معاملات</div>
-              <div id="j-avg-dur" style="font-size: 14px; font-weight: 900; color: var(--sky); margin-top: 2px;">زمان ثبت نشده</div>
-            </div>
-            <div id="j-after-accuracy-card" class="card-inset" style="grid-column: span 2; border-color: rgba(16, 185, 129, 0.28); background: rgba(16, 185, 129, 0.06);">
-              <div style="font-size: 10px; color: var(--muted);">🎯 دقت جهت‌یابی بعد از معامله</div>
-              <div id="j-after-acc-main" style="font-size: 13px; font-weight: 900; color: var(--emerald); margin-top: 2px;">هنوز پیگیری بعد از معامله ثبت نشده</div>
-              <div id="j-after-acc-sub" style="font-size: 10px; color: var(--muted); margin-top: 2px;">—</div>
-            </div>
-          </div>
-<!-- ... existing code ... -->
-        <div class="stack-xs">
-          <button class="btn btn-emerald" onclick="openManualModal(null)">➕ ثبت معامله دستی</button>
-          <div class="grid-2">
-            <button class="btn btn-outline-sky" style="font-size: 11.5px;" onclick="openMentorReportModal()">📤 گزارش برای منتور</button>
-            <button class="btn btn-outline-rose" style="font-size: 11.5px;" onclick="openConfirm('کل ژورنال پاک شود و موجودی به مقدار پایه برگردد؟', clearJournalOnly)">🗑️ پاک کردن کل ژورنال</button>
-          </div>
+    .hidden { display: none !important; }
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--amber);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 800;
+      z-index: 300;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- هدر ثابت بالا -->
+    <header id="app-header">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+          <h1 class="text-sm font-black text-amber-400 tracking-tight">موضع انتخاب | دستیار اجرای آتیلا</h1>
         </div>
-<!-- ... existing code ... -->
-      <div class="card-inset stack-xs">
-        <label style="font-size: 11px; font-weight: 800;">📸 عکس چارت لحظه معامله:</label>
-        <input id="mm-img-in" type="file" accept="image/*" class="file-input" onchange="compressAndPreview(this, 'mm')" />
-        <div id="mm-img-wrap" class="hidden" style="position: relative;">
-          <img id="mm-img-prev" class="chart-thumb" alt="Chart" />
-          <button class="btn-sm btn-rose" style="position: absolute; top: 6px; left: 6px;" onclick="clearTempImg('mm')">حذف</button>
+        <div class="flex items-center gap-1.5">
+          <span id="hdr-fast-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">⚡ تست</span>
+          <button onclick="toggleSound()" id="hdr-sound-btn" class="text-xs px-2.5 py-1 rounded-lg bg-elevated border border-slate-700 text-slate-200 font-bold" title="صدا">🔊</button>
         </div>
       </div>
 
-      <div class="card-inset stack-xs" style="border-color: rgba(56, 189, 248, 0.35);">
-        <label style="font-size: 11px; font-weight: 800; color: var(--sky);">🔭 پیگیری بعد از معامله (اختیاری):</label>
-        <select id="mm-after-dir" class="field" style="font-size: 11px;">
-          <option value="">— وضعیت حرکت بعد از معامله —</option>
-          <option value="aligned">✅ با جهت من رفت — تحلیل درست بود</option>
-          <option value="opposite">❌ خلاف جهت رفت — تحلیل اشتباه بود</option>
-          <option value="range">⚖️ رنج / نامشخص</option>
+      <!-- نوار داشبورد فشرده (در تب اجرا) -->
+      <div id="exec-dashboard" class="grid grid-cols-4 gap-1.5 mt-2.5">
+        <div class="bg-[#0d1321] border border-slate-800 rounded-xl p-1.5 text-center">
+          <div class="text-[9.5px] text-slate-400">موجودی زنده</div>
+          <div id="dash-bal" class="text-xs font-black text-amber-400 ltr mono">$899.40</div>
+          <div id="dash-buf" class="text-[9px] text-slate-400 ltr">سپر $19.40</div>
+        </div>
+        <div class="bg-[#0d1321] border border-slate-800 rounded-xl p-1.5 text-center">
+          <div class="text-[9.5px] text-slate-400">حجم قفل</div>
+          <div class="text-xs font-black text-sky-400 ltr mono">0.01</div>
+          <div class="text-[9px] text-slate-400">تک‌پوزیشن</div>
+        </div>
+        <div class="bg-[#0d1321] border border-slate-800 rounded-xl p-1.5 text-center">
+          <div class="text-[9.5px] text-slate-400">استاپ امروز</div>
+          <div id="dash-sl" class="text-xs font-black text-white">۰ از ۲</div>
+          <div id="dash-sl-sub" class="text-[9px] text-slate-400">حالت احیا</div>
+        </div>
+        <div class="bg-[#0d1321] border border-slate-800 rounded-xl p-1.5 text-center">
+          <div class="text-[9.5px] text-slate-400">معاملات</div>
+          <div id="dash-tr" class="text-xs font-black text-emerald-400">۰ از ۵</div>
+          <div class="text-[9px] text-slate-400">سقف روز</div>
+        </div>
+      </div>
+
+      <!-- استپر ۶ مرحله‌ای (در تب اجرا) -->
+      <div id="exec-stepper" class="grid grid-cols-6 gap-1 mt-2.5"></div>
+
+      <!-- نوار قفل‌شده قدرت مارکت (از گام ۴ به بعد) -->
+      <div id="pinned-power-bar" class="hidden mt-2.5 bg-[#0d1321] border border-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-extrabold">
+          <span class="text-slate-400 text-[11px]">قدرت دست کیه:</span>
+          <span id="pinned-power-val" class="px-2 py-0.5 rounded-full text-[11px]">—</span>
+        </div>
+        <button onclick="openSwitchPowerModal()" class="text-[10.5px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-300">🔄 عکسش ثابت شد</button>
+      </div>
+    </header>
+
+    <!-- محتوای اصلی با اسکرول داخلی اختصاصی -->
+    <main id="main-scroll">
+      <!-- ==================== تب ۱: اجرا ==================== -->
+      <section id="tab-execute" class="space-y-3">
+        <!-- گام ۱: حالت سرد -->
+        <div id="step-1" class="card space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-amber-400">گام ۱ از ۶</div>
+              <h2 class="text-base font-black text-white">آماده‌سازی و حالت سرد</h2>
+            </div>
+            <span class="text-[10.5px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">قبل از متاتریدر</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="check-row" id="s1-c1" onclick="toggleStep1Check(1)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-6 text-slate-200">اعلام صلاحیت محیط: دور از شلوغی و پنهان‌کاری هستم و کار نیمه‌تمام قبلی را بستم (جلوگیری از باقی‌مانده‌ی توجه).</div>
+            </div>
+            <div class="check-row" id="s1-c2" onclick="toggleStep1Check(2)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-6 text-slate-200">نقطه‌ی صفر ذهنم را ریست کردم (<span class="text-amber-400 font-bold ltr">$899.40</span> نه <span class="ltr">$1,000</span>) و اعداد را فقط امتیاز بازی می‌بینم.</div>
+            </div>
+            <div class="check-row" id="s1-c3" onclick="toggleStep1Check(3)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-6 text-slate-200">فضای احتمالاتی ۵۰/۵۰ را پذیرفتم؛ هیچ استراتژی‌ای وین‌ریت ۱۰۰٪ ندارد.</div>
+            </div>
+          </div>
+
+          <button id="s1-next-btn" class="btn btn-amber" disabled onclick="goToStep(2)">🔒 ابتدا هر ۳ تیک بالا را بزن</button>
+        </div>
+
+        <!-- گام ۲: تنفس آه فیزیولوژیک -->
+        <div id="step-2" class="card space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-sky-400">گام ۲ از ۶</div>
+              <h2 class="text-base font-black text-white">آه فیزیولوژیک (تنظیم سیستم عصبی)</h2>
+            </div>
+            <span id="breath-cycle-lbl" class="text-xs font-extrabold text-sky-300">دور ۰ از ۳</span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-5">۲ ثانیه دم اول از بینی ← ۱ ثانیه دم دومِ سریع (پر کردن ریه) ← ۶ ثانیه بازدم آرام از دهان.</p>
+
+          <div class="flex flex-col items-center py-2">
+            <div id="breath-orb" class="breath-orb">
+              <div id="breath-phase" class="text-sm font-black text-white">آماده؟</div>
+              <div id="breath-sec" class="text-2xl font-black text-white mono mt-1">—</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="breath-start-btn" class="btn btn-sky" onclick="startBreathing()">🌬️ شروع تنفس</button>
+            <button id="s2-next-btn" class="btn btn-emerald" disabled onclick="goToStep(3)">مرحله بعد ←</button>
+          </div>
+        </div>
+
+        <!-- گام ۳: فیلم ذهنی ۶۰ ثانیه‌ای -->
+        <div id="step-3" class="card space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-amber-400">گام ۳ از ۶</div>
+              <h2 class="text-base font-black text-white">فیلم ذهنی ۶۰ ثانیه‌ای</h2>
+            </div>
+            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">تجسم اجرای تمیز</span>
+          </div>
+
+          <div class="card-inset text-xs text-slate-200 leading-6">
+            چشمت را ببند و فقط <strong>فیلم اجرای تمیزت</strong> را پخش کن (نه سودهای درشت): صبر برای ۵۰٪ لگ، زدنِ دقیقِ <span class="ltr text-sky-300 font-bold">0.01</span> لات، قفل کردنِ <span class="ltr font-bold">SL/TP</span>، و خونسرد زدنِ تایمر ۱۰ دقیقه‌ای بعد از استاپ.
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-3">
+            <div class="relative w-36 h-36 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" stroke-width="8"></circle>
+                <circle id="mm-ring" cx="60" cy="60" r="52" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <div id="mm-timer-txt" class="text-3xl font-black text-amber-400 mono">60</div>
+                <div class="text-[10px] text-slate-400">ثانیه</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="mm-start-btn" class="btn btn-amber" onclick="startMentalMovie()">🎬 شروع تجسم</button>
+            <button id="s3-next-btn" class="btn btn-emerald" disabled onclick="goToStep(4)">ورود به دروازه ←</button>
+          </div>
+        </div>
+
+        <!-- گام ۴: دروازه ورود -->
+        <div id="step-4" class="card space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-emerald-400">گام ۴ از ۶</div>
+              <h2 class="text-base font-black text-white">دروازه ورود (چک‌لیست قفل)</h2>
+            </div>
+            <button onclick="openHelloJackModal()" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-red-500/20 text-red-300 border border-red-500/40">🚨 آژیر «سلام جک»</button>
+          </div>
+
+          <!-- ۱. انتخاب قدرت مارکت (اگر هنوز قفل نشده) -->
+          <div id="s4-power-picker" class="card-inset space-y-2">
+            <div class="text-xs font-extrabold text-amber-300">۱. قدرت دست کیه؟ (تا اثبات عکسش قفل می‌ماند)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="btn btn-ghost border-emerald-500/40 text-emerald-300" onclick="lockMarketPower('buy')">🟢 بایر (BUY)</button>
+              <button type="button" class="btn btn-ghost border-red-500/40 text-red-300" onclick="lockMarketPower('sell')">🔴 سلر (SELL)</button>
+            </div>
+          </div>
+
+          <!-- ۲. کجای مارکت هستم؟ -->
+          <div class="card-inset space-y-2">
+            <div class="text-xs font-extrabold text-slate-200">۲. کجای مارکت هستم؟</div>
+            <div class="grid grid-cols-1 gap-1.5" id="s4-loc-list">
+              <button type="button" class="chip" data-loc="اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)" onclick="selectLocation(this)">✅ اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)</button>
+              <button type="button" class="chip" data-loc="میانه حرکت / لگ فعال" onclick="selectLocation(this)">⚡ میانه حرکت / لگ فعال</button>
+              <button type="button" class="chip" data-loc="رنج / بی‌جهت (هشدار)" onclick="selectLocation(this)">⚠️ رنج / بی‌جهت (هشدار)</button>
+              <button type="button" class="chip" data-loc="تاچ تارگت اصلی / نقدینگی (هشدار)" onclick="selectLocation(this)">🛑 تاچ تارگت اصلی / نقدینگی (هشدار)</button>
+            </div>
+            <input id="s4-price-level" type="text" class="field text-xs" placeholder="سطح قیمت اختیاری (مثلاً: 2645.50 یا لبه FVG)..." />
+          </div>
+
+          <!-- ۳. وضعیت میتیگیشن -->
+          <div class="card-inset space-y-2">
+            <div class="text-xs font-extrabold text-slate-200">۳. وضعیت میتیگیشن؟</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="mit-yes" class="chip text-center" onclick="selectMitigation('بله')">✅ بله - میتیگیشن زده</button>
+              <button type="button" id="mit-no" class="chip text-center" onclick="selectMitigation('خیر')">⚠️ خیر - بدون میتیگیشن</button>
+            </div>
+            <div id="mit-warn" class="hidden text-[11px] font-bold text-red-300 bg-red-500/15 border border-red-500/40 rounded-lg p-2">
+              ⚠️ هشدار: ورود بدون میتیگیشن پرریسک است! مطمئن شو روی فومو کلیک نمی‌کنی.
+            </div>
+          </div>
+
+          <!-- ۴. چهار تیک اجباری (شامل دو تیک ردپای توجه) -->
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-amber-300">۴. تیک‌های اجباری قبل از کلیک:</div>
+            <div class="check-row" id="s4-c1" onclick="toggleStep4Check(1)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-5 text-slate-200">۱. طبقِ پلن و روی لبه‌ی ورود (۵۰٪ لگ / 0.01 لات / SL-TP قفل) دارم معامله می‌کنم؟</div>
+            </div>
+            <div class="check-row" id="s4-c2" onclick="toggleStep4Check(2)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-5 text-slate-200">۲. با آگاهیِ کامل و کاملاً جدا از نتیجه‌ی معامله‌ی قبلی (چه ضرر، چه سود) وارد می‌شم؟</div>
+            </div>
+            <div class="check-row" id="s4-c3" onclick="toggleStep4Check(3)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-5 text-slate-200">۳. حجم دقیقاً 0.01 لات و SL/TP همون ثانیه قفل می‌شه (تک‌پوزیشن)؟</div>
+            </div>
+            <div class="check-row" id="s4-c4" onclick="toggleStep4Check(4)">
+              <div class="check-box"></div>
+              <div class="text-xs leading-5 text-slate-200">۴. هم‌جهت با قدرت قفل‌شده‌ی مارکت هستم؟</div>
+            </div>
+          </div>
+
+          <button id="s4-enter-btn" class="btn btn-emerald" disabled onclick="enterActiveTrade()">🔒 تکمیل چک‌لیست برای شلیک</button>
+          <button class="btn btn-ghost text-xs" onclick="goToStep(6)">🌙 پایان شیفت امروز</button>
+        </div>
+
+        <!-- گام ۵: معامله فعال -->
+        <div id="step-5" class="card space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-sky-400">گام ۵ از ۶</div>
+              <h2 class="text-base font-black text-white">معامله‌ی فعال (خلبان خودکار)</h2>
+            </div>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">دست به SL/TP نزن!</span>
+          </div>
+
+          <div class="card-inset text-center py-4 space-y-1.5">
+            <div class="text-[11px] text-slate-400">زمان باز ماندن معامله</div>
+            <div id="active-stopwatch" class="text-4xl font-black mono text-amber-400 ltr">00:00</div>
+            <div id="active-40s-badge" class="inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">⏳ زیر ۴۰ ثانیه — صبور باش</div>
+          </div>
+
+          <div id="active-trade-meta" class="card-inset text-xs text-slate-300 space-y-1"></div>
+
+          <div class="space-y-2 pt-1">
+            <button class="btn btn-emerald" onclick="openOutcomeModal('tp')">✅ تی‌پی (TP)</button>
+            <button class="btn btn-sky" onclick="openOutcomeModal('be')">🛡️ ریسک‌فری / سر‌به‌سر (BE)</button>
+            <button class="btn btn-crimson" onclick="triggerStopLossLockout()">🛑 استاپ خوردم (قفل ۱۰ دقیقه‌ای)</button>
+          </div>
+        </div>
+
+        <!-- گام ۶: پایان شیفت -->
+        <div id="step-6" class="card space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-amber-400">گام ۶ از ۶</div>
+              <h2 class="text-base font-black text-white">آیین پایان شیفت</h2>
+            </div>
+            <span class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300">بستن چراغ‌قوه‌ی ذهن</span>
+          </div>
+
+          <div id="s6-summary" class="card-inset text-xs text-slate-200 space-y-1"></div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-extrabold text-emerald-300">ژورنال ۲ خطی مثبت (امروز کدام قانون را درست اجرا کردی؟):</label>
+            <textarea id="s6-positive-note" rows="3" class="field text-xs" placeholder="مثلاً: امروز حجم رو روی 0.01 نگه داشتم و بعد استاپ ۱۰ دقیقه صبر کردم..."></textarea>
+          </div>
+
+          <div class="check-row" id="s6-c1" onclick="this.classList.toggle('checked'); this.querySelector('.check-box').textContent = this.classList.contains('checked') ? '✓' : '';">
+            <div class="check-box"></div>
+            <div class="text-xs text-slate-200">متاتریدر را کامل بستم و تا سشن فردا به چارت نگاه نمی‌کنم.</div>
+          </div>
+
+          <button class="btn btn-sky" onclick="openMentorModal()">📤 خروجی گزارش کامل برای منتور</button>
+          <button class="btn btn-amber" onclick="resetForTomorrow()">🌙 شروع سشن جدید فردا (بازگشت به گام ۱)</button>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۲: ژورنال ==================== -->
+      <section id="tab-journal" class="space-y-3 hidden">
+        <!-- کارت‌های آمار بالا -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="card text-center py-3">
+            <div class="text-[10.5px] text-slate-400">نمره اجرای قوانین</div>
+            <div id="j-score" class="text-2xl font-black text-emerald-400 mt-0.5">۱۰۰٪</div>
+            <div id="j-counts" class="text-[10px] text-slate-400 mt-0.5">۰ معامله</div>
+          </div>
+          <div class="card text-center py-3">
+            <div class="text-[10.5px] text-slate-400">🎯 دقت جهت‌یابی بعد معامله</div>
+            <div id="j-post-acc" class="text-xl font-black text-sky-400 mt-0.5">—</div>
+            <div id="j-post-sub" class="text-[10px] text-slate-400 mt-0.5">هنوز ثبت نشده</div>
+          </div>
+        </div>
+
+        <!-- نمودار پرتکرارترین تله‌های جک -->
+        <div id="j-traps-card" class="card space-y-2 hidden">
+          <div class="text-xs font-black text-red-300">⚠️ پرتکرارترین تله‌های جک</div>
+          <div id="j-traps-bars" class="space-y-1.5"></div>
+        </div>
+
+        <!-- دکمه‌های عملیاتی ژورنال -->
+        <div class="space-y-2">
+          <button class="btn btn-emerald" onclick="openTradeFormModal(null)">➕ ثبت معامله دستی / اضافه بر سازمان</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="btn btn-sky text-xs" onclick="openMentorModal()">📤 گزارش برای منتور</button>
+            <button class="btn btn-ghost text-xs text-red-300 border-red-500/35" onclick="askConfirm('کل ژورنال پاک شود و موجودی به مقدار پایه برگردد؟', clearAllJournal)">🗑️ پاک کردن کل ژورنال</button>
+          </div>
+        </div>
+
+        <!-- لیست کارت‌های معاملات -->
+        <div id="journal-list" class="space-y-3"></div>
+
+        <!-- کارت خلاصه و میانگین تایم معاملات در انتها -->
+        <div class="card space-y-2.5">
+          <div class="text-xs font-black text-sky-300">📊 خلاصه و میانگین تایم معاملات</div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="card-inset">
+              <div class="text-[10px] text-slate-400">میانگین کل معاملات</div>
+              <div id="dur-avg-all" class="text-xs font-black text-white mt-0.5">—</div>
+            </div>
+            <div class="card-inset">
+              <div class="text-[10px] text-slate-400">بالای ۴۰ ثانیه (قانون)</div>
+              <div id="dur-over40" class="text-xs font-black text-emerald-400 mt-0.5">—</div>
+            </div>
+            <div class="card-inset">
+              <div class="text-[10px] text-slate-400">میانگین TP</div>
+              <div id="dur-avg-tp" class="text-xs font-black text-emerald-300 mt-0.5">—</div>
+            </div>
+            <div class="card-inset">
+              <div class="text-[10px] text-slate-400">میانگین SL</div>
+              <div id="dur-avg-sl" class="text-xs font-black text-red-300 mt-0.5">—</div>
+            </div>
+            <div class="card-inset col-span-2">
+              <div class="text-[10px] text-slate-400">کوتاه‌ترین / طولانی‌ترین معامله</div>
+              <div id="dur-minmax" class="text-xs font-bold text-slate-200 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۳: جملات طلایی ==================== -->
+      <section id="tab-quotes" class="space-y-3 hidden">
+        <div class="card space-y-2">
+          <div class="text-xs font-black text-amber-400">💎 افزودن جمله‌ی طلایی جدید</div>
+          <textarea id="new-quote-in" rows="2" class="field text-xs" placeholder="جمله‌ی یادآور خودت را بنویس..."></textarea>
+          <button class="btn btn-amber" onclick="addCustomQuote()">➕ افزودن به گنجینه</button>
+        </div>
+        <div id="quotes-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== تب ۴: تنظیمات ==================== -->
+      <section id="tab-settings" class="space-y-3 hidden">
+        <!-- نشان نسخه برای تایید دیپلوی -->
+        <div class="flex items-center justify-between bg-amber-500/10 border border-amber-500/35 rounded-2xl px-3.5 py-2.5">
+          <span class="text-xs font-black text-amber-300">نسخه 3.1 • PWA پایدار</span>
+          <span class="text-[10.5px] font-bold text-emerald-300">حافظه متصل ✓</span>
+        </div>
+
+        <!-- تنظیمات حساب -->
+        <div class="card space-y-3">
+          <h3 class="text-sm font-black text-white">⚙️ تنظیمات حساب و قوانین</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">موجودی پایه ($)</label>
+              <input id="set-base-bal" type="number" step="0.01" class="field ltr mono" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">سقف معامله روزانه</label>
+              <input id="set-max-trades" type="number" min="1" max="20" class="field ltr mono" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1.5">سقف استاپ روزانه</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="slcap-2" class="chip text-center" onclick="setSlCap(2)">۲ استاپ (احیا تا $930)</button>
+              <button type="button" id="slcap-3" class="chip text-center" onclick="setSlCap(3)">۳ استاپ (عادی)</button>
+            </div>
+          </div>
+
+          <button class="btn btn-emerald" onclick="saveAccountSettings()">💾 ذخیره تنظیمات حساب</button>
+        </div>
+
+        <!-- حالت تست سریع -->
+        <div class="card flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-black text-amber-300">⚡ حالت تست سریع</div>
+            <div class="text-[11px] text-slate-400">تایمرهای ۶۰ث، ۴۵ث و ۱۰د موقتاً روی ۱۰ ثانیه می‌شوند</div>
+          </div>
+          <input id="set-fast-test" type="checkbox" class="w-6 h-6 accent-amber-500 cursor-pointer" onchange="toggleFastTest(this.checked)" />
+        </div>
+
+        <!-- پشتیبان‌گیری و بازیابی -->
+        <div class="card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-sky-300">💾 پشتیبان‌گیری و بازیابی</h3>
+            <span id="backup-meta" class="text-[10px] text-slate-400">حجم: —</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="btn btn-sky text-xs" onclick="downloadBackupJson()">📥 دانلود فایل (.json)</button>
+            <button class="btn btn-ghost text-xs" onclick="copyBackupText()">📋 کپی متن بکاپ</button>
+          </div>
+          <div class="card-inset space-y-2">
+            <label class="text-[11px] font-bold text-slate-300 block">📂 بازیابی از فایل JSON:</label>
+            <input type="file" accept=".json,application/json" class="text-xs text-slate-300 w-full" onchange="restoreBackupFile(this)" />
+          </div>
+          <div class="card-inset space-y-2">
+            <label class="text-[11px] font-bold text-slate-300 block">📝 بازیابی از متن کپی‌شده:</label>
+            <textarea id="restore-text-in" rows="2" class="field text-xs ltr" placeholder='{"settings":...}'></textarea>
+            <button class="btn btn-amber text-xs" onclick="restoreBackupText()">♻️ بازیابی از متن بالا</button>
+          </div>
+        </div>
+
+        <!-- راهنمای Guided Access آیفون -->
+        <div class="card space-y-1.5 border-amber-500/30">
+          <h3 class="text-xs font-black text-amber-300">🔒 راهنمای قفل واقعی آیفون (Guided Access)</h3>
+          <p class="text-[11px] text-slate-300 leading-6">
+            ۱. در آیفون برو به <span class="ltr text-white font-bold">Settings → Accessibility → Guided Access</span> و روشنش کن.<br />
+            ۲. در <span class="ltr font-bold">Passcode Settings</span> رمز ۶ رقمی بگذار (Face ID خروج را خاموش کن).<br />
+            ۳. هر وقت استاپ خوردی و صفحه‌ی قفل ۱۰ دقیقه‌ای باز شد، <strong>۳ بار سریع دکمه‌ی کناری آیفون</strong> را بزن و <span class="ltr font-bold">Start</span> را لمس کن تا اجازه خروج به متاتریدر ندهد.
+          </p>
+        </div>
+
+        <!-- ریست کامل -->
+        <button class="btn btn-crimson text-xs" onclick="askConfirm('تمام ژورنال‌ها پاک شود؟ (توصیه: قبلش بکاپ بگیر)', clearAllJournal)">🗑️ پاک کردن کل دیتای ژورنال</button>
+      </section>
+    </main>
+
+    <!-- نوار ۴ تب پایین (کاملاً قفل‌شده در پایین App Shell) -->
+    <nav id="bottom-nav">
+      <button class="nav-btn active" id="nav-execute" onclick="switchTab('execute')">
+        <span class="text-lg">🎯</span><span>اجرا</span>
+      </button>
+      <button class="nav-btn" id="nav-journal" onclick="switchTab('journal')">
+        <span class="text-lg">📒</span><span>ژورنال</span>
+      </button>
+      <button class="nav-btn" id="nav-quotes" onclick="switchTab('quotes')">
+        <span class="text-lg">💎</span><span>جملات طلایی</span>
+      </button>
+      <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+        <span class="text-lg">⚙️</span><span>تنظیمات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== قفل تمام‌صفحه ۱۰ دقیقه‌ای (بعد از استاپ) ==================== -->
+  <div id="lockout-overlay" class="hidden fixed inset-0 z-[100] bg-[#060911] overflow-y-auto" style="padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) 14px;">
+    <div class="max-w-[450px] mx-auto space-y-3">
+      <div class="card border-red-500/50 bg-red-950/20 text-center space-y-2">
+        <div class="text-xs font-black text-red-400">🛑 موضع انتخاب — قفل اجباری ۱۰ دقیقه‌ای</div>
+        <div id="lock-timer" class="text-5xl font-black mono text-white ltr">10:00</div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="lock-bar" class="h-full bg-gradient-to-l from-red-500 to-amber-400 transition-all" style="width: 0%;"></div>
+        </div>
+        <div class="text-[11px] text-amber-200 leading-5">
+          🔒 <strong>۳ بار دکمه پاور آیفون</strong> (Guided Access) + ⌚ <strong>تایمر ۱۰ دقیقه‌ای اپل‌واچ</strong> (۲ کندل M5) را بزن.
+        </div>
+        <button class="btn btn-sky text-xs min-h-[38px]" onclick="quickSighInLockout()">🌬️ یک آه فیزیولوژیک فوری (۲ث دم + ۱ث دم + ۶ث بازدم)</button>
+        <div id="lock-sigh-txt" class="text-xs font-bold text-sky-300 hidden"></div>
+      </div>
+
+      <!-- جمله طلایی تصادفی -->
+      <div class="card-inset border-amber-500/35 text-xs text-amber-100 leading-6 text-center" id="lock-quote"></div>
+
+      <!-- فرم اجباری ثبت استاپ در ژورنال -->
+      <div id="lock-journal-box" class="card space-y-3">
+        <div class="text-xs font-black text-white">📝 ژورنال اجباری این استاپ (تست ۲ ثانیه‌ای):</div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10.5px] text-slate-400 block mb-1">ضرر خالص ($)</label>
+            <input id="lk-pnl" type="number" step="0.01" value="-2.56" class="field ltr mono text-red-300" />
+          </div>
+          <div>
+            <label class="text-[10.5px] text-slate-400 block mb-1">مدت معامله (ثانیه)</label>
+            <input id="lk-dur" type="number" min="0" class="field ltr mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="lk-type-plan" class="chip text-center" onclick="selectSlType('sl_plan')">✅ استاپ پلن (۲۰/۲۰)</button>
+          <button type="button" id="lk-type-jack" class="chip text-center" onclick="selectSlType('sl_jack')">⚠️ استاپ جک (تخلف)</button>
+        </div>
+
+        <!-- ۱۲ تله جک -->
+        <div id="lk-traps-wrap" class="hidden space-y-1.5">
+          <div class="text-[11px] font-bold text-red-300">کدام تله‌های جک فعال شد؟ (چندانتخابی)</div>
+          <div id="lk-traps-list" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+
+        <textarea id="lk-note" rows="2" class="field text-xs" placeholder="یادداشت آزاد (چه فکری لحظه کلیک توی سرت بود؟)..."></textarea>
+
+        <div class="card-inset space-y-1.5">
+          <label class="text-[11px] font-bold text-slate-300 block">📸 اسکرین‌شات چارت لحظه استاپ:</label>
+          <input id="lk-img-in" type="file" accept="image/*" class="text-xs text-slate-300 w-full" onchange="handleImgUpload(this, 'lk')" />
+          <div id="lk-img-prev-wrap" class="hidden relative">
+            <img id="lk-img-prev" class="w-full h-28 object-cover rounded-xl border border-slate-700" alt="Preview" />
+            <button type="button" class="btn-sm bg-red-600 text-white border-none absolute top-1.5 left-1.5" onclick="clearTempImg('lk')">حذف</button>
+          </div>
+        </div>
+
+        <button id="lk-save-btn" class="btn btn-amber" onclick="saveLockoutTrade()">💾 ثبت استاپ در ژورنال</button>
+      </div>
+
+      <div id="lk-saved-msg" class="hidden card-inset border-emerald-500/40 text-xs text-emerald-300 text-center font-bold">
+        ✅ استاپ در ژورنال ثبت شد. تا پایان تایمر آرام نفس بکش.
+      </div>
+
+      <button id="lk-finish-btn" class="btn btn-emerald" disabled onclick="finishLockout()">🔒 تا پایان تایمر و ثبت ژورنال قفل است</button>
+    </div>
+  </div>
+
+  <!-- ==================== مکث ۴۵ ثانیه‌ای بعد از برد (TP) ==================== -->
+  <div id="win-cooldown-overlay" class="hidden fixed inset-0 z-[95] bg-[#060911]/95 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="card max-w-[400px] w-full text-center space-y-3 border-emerald-500/50">
+      <div class="text-3xl">🏆</div>
+      <h3 class="text-base font-black text-emerald-400">آفرین! پاک‌سازی سرخوشی برد</h3>
+      <p class="text-xs text-slate-300 leading-6">هیجان برد هم مثل ضرر ردپای توجه می‌گذارد. چند نفس عمیق بکش تا وارد رگبار نشوی.</p>
+      <div id="win-cd-timer" class="text-5xl font-black mono text-emerald-400 ltr">45</div>
+      <button id="win-cd-btn" class="btn btn-emerald" disabled onclick="closeWinCooldown()">⏳ در حال تخلیه هیجان...</button>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ثبت TP / BE ==================== -->
+  <div id="modal-outcome" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="mo-title" class="text-sm font-black text-emerald-400">ثبت معامله</h3>
+        <button onclick="closeModal('modal-outcome')" class="text-slate-400 text-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">سود / زیان خالص ($)</label>
+          <input id="mo-pnl" type="number" step="0.01" class="field ltr mono" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">مدت معامله (ثانیه)</label>
+          <input id="mo-dur" type="number" min="0" class="field ltr mono" />
+        </div>
+      </div>
+      <textarea id="mo-note" rows="2" class="field text-xs" placeholder="یادداشت کوتاه از اجرای این معامله..."></textarea>
+      <div class="card-inset space-y-1.5">
+        <label class="text-[11px] font-bold text-slate-300 block">📸 عکس چارت لحظه معامله:</label>
+        <input id="mo-img-in" type="file" accept="image/*" class="text-xs text-slate-300 w-full" onchange="handleImgUpload(this, 'mo')" />
+        <div id="mo-img-prev-wrap" class="hidden relative">
+          <img id="mo-img-prev" class="w-full h-28 object-cover rounded-xl border border-slate-700" alt="Preview" />
+          <button type="button" class="btn-sm bg-red-600 text-white border-none absolute top-1.5 left-1.5" onclick="clearTempImg('mo')">حذف</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-ghost" onclick="closeModal('modal-outcome')">انصراف</button>
+        <button class="btn btn-emerald" onclick="saveOutcomeTrade()">💾 ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ثبت دستی / ویرایش کامل معامله ==================== -->
+  <div id="modal-trade-form" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="tf-title" class="text-sm font-black text-amber-400">➕ ثبت معامله دستی</h3>
+        <button onclick="closeModal('modal-trade-form')" class="text-slate-400 text-lg">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">نتیجه</label>
+          <select id="tf-outcome" class="field text-xs" onchange="document.getElementById('tf-traps-wrap').classList.toggle('hidden', this.value !== 'sl_jack')">
+            <option value="tp">✅ تی‌پی (TP)</option>
+            <option value="be">🛡️ ریسک‌فری (BE)</option>
+            <option value="sl_plan">✅ استاپ پلن (۲۰/۲۰)</option>
+            <option value="sl_jack">⚠️ استاپ جک</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">قدرت مارکت</label>
+          <select id="tf-power" class="field text-xs">
+            <option value="buy">🟢 بایر (BUY)</option>
+            <option value="sell">🔴 سلر (SELL)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">سود/زیان ($)</label>
+          <input id="tf-pnl" type="number" step="0.01" class="field ltr mono text-xs" placeholder="0.00" />
+        </div>
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">دقیقه</label>
+          <input id="tf-dur-min" type="number" min="0" class="field ltr mono text-xs" placeholder="0" />
+        </div>
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">ثانیه</label>
+          <input id="tf-dur-sec" type="number" min="0" max="59" class="field ltr mono text-xs" placeholder="45" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">موقعیت مارکت</label>
+          <select id="tf-loc" class="field text-xs">
+            <option value="اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)">اصلاح ۵۰٪ لگ</option>
+            <option value="میانه حرکت / لگ فعال">میانه حرکت</option>
+            <option value="رنج / بی‌جهت (هشدار)">رنج / بی‌جهت</option>
+            <option value="تاچ تارگت اصلی / نقدینگی (هشدار)">تاچ تارگت اصلی</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">میتیگیشن</label>
+          <select id="tf-mit" class="field text-xs">
+            <option value="بله">بله</option>
+            <option value="خیر">خیر</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tf-traps-wrap" class="hidden space-y-1">
+        <div class="text-[11px] font-bold text-red-300">تله‌های جک:</div>
+        <div id="tf-traps-list" class="grid grid-cols-1 gap-1 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <textarea id="tf-note" rows="2" class="field text-xs" placeholder="یادداشت معامله..."></textarea>
+
+      <div class="card-inset space-y-1.5">
+        <label class="text-[11px] font-bold text-slate-300 block">📸 عکس لحظه معامله:</label>
+        <input id="tf-img-in" type="file" accept="image/*" class="text-xs text-slate-300 w-full" onchange="handleImgUpload(this, 'tf')" />
+        <div id="tf-img-prev-wrap" class="hidden relative">
+          <img id="tf-img-prev" class="w-full h-24 object-cover rounded-xl border border-slate-700" alt="Entry" />
+          <button type="button" class="btn-sm bg-red-600 text-white border-none absolute top-1 left-1" onclick="clearTempImg('tf')">حذف</button>
+        </div>
+      </div>
+
+      <div class="card-inset space-y-1.5 border-sky-500/35">
+        <label class="text-[11px] font-bold text-sky-300 block">🔭 پیگیری بعد از معامله (اختیاری):</label>
+        <select id="tf-post-dir" class="field text-xs">
+          <option value="">— جهت حرکت بعد از معامله —</option>
+          <option value="aligned">✅ با جهت من رفت</option>
+          <option value="opposite">❌ خلاف جهت رفت</option>
+          <option value="range">➖ رنج / بی‌جهت</option>
         </select>
-        <input id="mm-after-note" type="text" class="field" placeholder="توضیح بعد معامله (مثلاً: برگشت و دقیق تارگت ۲R رو زد)..." />
-        <input id="mm-after-img-in" type="file" accept="image/*" class="file-input" onchange="compressAndPreview(this, 'mmAfter')" />
-        <div id="mm-after-img-wrap" class="hidden" style="position: relative;">
-          <img id="mm-after-img-prev" class="chart-thumb" alt="After Chart" />
-          <button class="btn-sm btn-rose" style="position: absolute; top: 6px; left: 6px;" onclick="clearTempImg('mmAfter')">حذف</button>
+        <input id="tf-post-note" type="text" class="field text-xs" placeholder="یادداشت بعد معامله..." />
+        <input id="tf-post-img-in" type="file" accept="image/*" class="text-xs text-slate-300 w-full" onchange="handleImgUpload(this, 'tfPost')" />
+        <div id="tf-post-img-prev-wrap" class="hidden relative">
+          <img id="tf-post-img-prev" class="w-full h-24 object-cover rounded-xl border border-slate-700" alt="Post" />
+          <button type="button" class="btn-sm bg-red-600 text-white border-none absolute top-1 left-1" onclick="clearTempImg('tfPost')">حذف</button>
         </div>
       </div>
 
-      <div class="grid-2" style="margin-top: 6px;">
-        <button class="btn btn-ghost" onclick="closeModal('modal-manual')">انصراف</button>
-        <button class="btn btn-emerald" onclick="saveManualEntry()">💾 ذخیره</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-ghost" onclick="closeModal('modal-trade-form')">انصراف</button>
+        <button class="btn btn-emerald" onclick="saveTradeForm()">💾 ذخیره</button>
       </div>
     </div>
   </div>
 
-  <!-- مودال سریع پیگیری بعد از معامله -->
-  <div id="modal-after" class="modal-backdrop hidden">
-    <div class="modal-box stack-sm" style="border-color: rgba(56, 189, 248, 0.45);">
-      <div class="row-between">
-        <h3 style="font-size: 15px; font-weight: 900; color: var(--sky);">🔭 پیگیری بعد از معامله</h3>
-        <button style="font-size: 18px; color: var(--muted);" onclick="closeModal('modal-after')">✕</button>
+  <!-- ==================== مودال سریع پیگیری بعد از معامله ==================== -->
+  <div id="modal-post" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 border-sky-500/45">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-sky-400">🔭 پیگیری بعد از معامله</h3>
+        <button onclick="closeModal('modal-post')" class="text-slate-400 text-lg">✕</button>
       </div>
-      <div id="af-trade-meta" style="font-size: 11px; color: var(--muted);"></div>
-
-      <div class="stack-xs">
-        <div style="font-size: 11.5px; font-weight: 800;">قیمت بعد از معامله چه حرکتی کرد؟</div>
-        <button type="button" id="af-dir-aligned" class="chip" style="width: 100%;" onclick="setAfterDir('aligned')">✅ با جهت من رفت — تحلیل درست بود</button>
-        <button type="button" id="af-dir-opposite" class="chip" style="width: 100%;" onclick="setAfterDir('opposite')">❌ خلاف جهت رفت — تحلیل اشتباه بود</button>
-        <button type="button" id="af-dir-range" class="chip" style="width: 100%;" onclick="setAfterDir('range')">⚖️ رنج / نامشخص</button>
+      <div id="mp-meta" class="text-[11px] text-slate-400"></div>
+      <div class="space-y-1.5">
+        <button type="button" id="mp-dir-aligned" class="chip w-full" onclick="setPostDir('aligned')">✅ با جهت من رفت (تحلیل درست بود)</button>
+        <button type="button" id="mp-dir-opposite" class="chip w-full" onclick="setPostDir('opposite')">❌ خلاف جهت رفت (تحلیل اشتباه بود)</button>
+        <button type="button" id="mp-dir-range" class="chip w-full" onclick="setPostDir('range')">➖ رنج / بی‌جهت</button>
       </div>
-
-      <div class="card-inset stack-xs">
-        <label style="font-size: 11px; font-weight: 800; color: var(--sky);">🔭 عکس چارت بعد از معامله:</label>
-        <input id="af-img-in" type="file" accept="image/*" class="file-input" onchange="compressAndPreview(this, 'af')" />
-        <div id="af-img-wrap" class="hidden" style="position: relative;">
-          <img id="af-img-prev" class="chart-thumb" alt="After Chart" />
-          <button class="btn-sm btn-rose" style="position: absolute; top: 6px; left: 6px;" onclick="clearTempImg('af')">حذف</button>
+      <div class="card-inset space-y-1.5">
+        <label class="text-[11px] font-bold text-sky-300 block">🔭 عکس چارت بعد از معامله:</label>
+        <input id="mp-img-in" type="file" accept="image/*" class="text-xs text-slate-300 w-full" onchange="handleImgUpload(this, 'mp')" />
+        <div id="mp-img-prev-wrap" class="hidden relative">
+          <img id="mp-img-prev" class="w-full h-28 object-cover rounded-xl border border-slate-700" alt="Post" />
+          <button type="button" class="btn-sm bg-red-600 text-white border-none absolute top-1 left-1" onclick="clearTempImg('mp')">حذف</button>
         </div>
       </div>
-
-      <textarea id="af-note" rows="2" class="field" placeholder="مثلاً: برگشت و دقیق تارگت ۲R رو زد، یا روند کلاً برگشت..."></textarea>
-
-      <div class="grid-2">
-        <button class="btn btn-ghost" onclick="closeModal('modal-after')">انصراف</button>
-        <button class="btn btn-sky" onclick="saveAfterFollowup()">💾 ذخیره پیگیری</button>
+      <textarea id="mp-note" rows="2" class="field text-xs" placeholder="توضیح بعد معامله (مثلاً: برگشت و دقیق تارگت ۲R رو زد)..."></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-ghost" onclick="closeModal('modal-post')">انصراف</button>
+        <button class="btn btn-sky" onclick="savePostFollowup()">💾 ذخیره پیگیری</button>
       </div>
     </div>
   </div>
 
-  <!-- مودال خروجی گزارش کامل برای منتور (فایل HTML با تمام اسکرین‌شات‌ها) -->
+  <!-- ==================== مودال گزارش کامل منتور ==================== -->
   <div id="modal-mentor" class="modal-backdrop hidden">
-    <div class="modal-box stack-sm" style="border-color: rgba(56, 189, 248, 0.5);">
-      <div class="row-between">
-        <h3 style="font-size: 15px; font-weight: 900; color: var(--sky);">📤 خروجی گزارش کامل برای منتور</h3>
-        <button style="font-size: 18px; color: var(--muted);" onclick="closeModal('modal-mentor')">✕</button>
+    <div class="modal-box space-y-3 border-sky-500/45">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-sky-400">📤 خروجی گزارش کامل برای منتور</h3>
+        <button onclick="closeModal('modal-mentor')" class="text-slate-400 text-lg">✕</button>
       </div>
-
-      <p style="font-size: 11.5px; color: #cbd5e1;">
-        یک فایل HTML کاملاً آفلاین و خوانا همراه با تمام اسکرین‌شات‌های <strong>لحظه معامله</strong> و <strong>بعد از معامله</strong>، آمار زمان و تله‌های جک تولید می‌شود که منتورت می‌تواند مستقیم باز کند یا PDF بگیرد.
-      </p>
-
-      <div class="grid-2">
-        <button type="button" id="mr-scope-today" class="chip active-sky" style="text-align: center; padding: 11px 8px;" onclick="setMentorScope('today')">📅 فقط امروز</button>
-        <button type="button" id="mr-scope-all" class="chip" style="text-align: center; padding: 11px 8px;" onclick="setMentorScope('all')">📚 کل ژورنال</button>
+      <p class="text-xs text-slate-300 leading-5">یک فایل HTML آفلاین همراه با تمام آمار، مدت زمان معاملات، تله‌های جک و تمام اسکرین‌شات‌های <strong>لحظه معامله</strong> و <strong>بعد از معامله</strong> ساخته می‌شود.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="mr-today" class="chip sel-sky text-center" onclick="setMentorScope('today')">📅 فقط امروز</button>
+        <button type="button" id="mr-all" class="chip text-center" onclick="setMentorScope('all')">📚 کل ژورنال</button>
       </div>
+      <div id="mr-preview" class="card-inset text-xs text-center text-slate-200"></div>
+      <button class="btn btn-sky" onclick="shareMentorHtml()">📤 اشتراک / ذخیره در Files آیفون</button>
+      <button class="btn btn-emerald" onclick="downloadMentorHtml()">⬇️ دانلود مستقیم فایل HTML</button>
+    </div>
+  </div>
 
-      <div id="mr-stats-preview" class="card-inset" style="font-size: 11.5px; color: #e2e8f0; text-align: center;"></div>
+  <!-- ==================== مودال آژیر سلام جک ==================== -->
+  <div id="modal-jack" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 border-red-500/50 text-center">
+      <div class="text-3xl">🚨</div>
+      <h3 class="text-base font-black text-red-400">سلام جک — می‌بینمت، ولی فرمون دست من است!</h3>
+      <p class="text-xs text-slate-300 leading-6">با فکرِ فومو یا انتقام نجنگ؛ فقط اسمش را بگذار «جک» و ۳۰ ثانیه دستت را از روی گوشی بردار.</p>
+      <button class="btn btn-sky text-xs" onclick="quickSighInJack()">🌬️ انجام یک آه فیزیولوژیک</button>
+      <div id="jack-sigh-status" class="text-xs font-bold text-sky-300 hidden"></div>
+      <button class="btn btn-ghost" onclick="closeModal('modal-jack')">آرام شدم، بازگشت</button>
+    </div>
+  </div>
 
-      <div class="stack-xs">
-        <button class="btn btn-sky" onclick="shareMentorReportFile()">📤 اشتراک / ذخیره در Files آیفون (همراه با تمام اسکرین‌شات‌ها)</button>
-        <button class="btn btn-outline-emerald" onclick="downloadMentorReportFile()">⬇️ دانلود مستقیم فایل HTML</button>
-        <button class="btn btn-ghost" onclick="copyMentorReport()">📋 کپی گزارش متنی (سریع)</button>
+  <!-- ==================== مودال تغییر قدرت مارکت ==================== -->
+  <div id="modal-power" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 border-amber-500/45 text-center">
+      <h3 class="text-sm font-black text-amber-400">🔄 آیا واقعاً عکسش در چارت ثابت شد؟</h3>
+      <p class="text-xs text-slate-300 leading-5">قدرت مارکت را فقط وقتی عوض کن که شکست ساختار واقعی دیده‌ای، نه با یک کندل هیجانی.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-emerald" onclick="lockMarketPower('buy'); closeModal('modal-power');">🟢 تغییر به بایر</button>
+        <button class="btn btn-crimson" onclick="lockMarketPower('sell'); closeModal('modal-power');">🔴 تغییر به سلر</button>
+      </div>
+      <button class="btn btn-ghost text-xs" onclick="closeModal('modal-power')">انصراف (جهت قبلی بماند)</button>
+    </div>
+  </div>
+
+  <!-- ==================== مودال تایید دو مرحله‌ای (جایگزین confirm) ==================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 text-center max-w-[360px]">
+      <div class="text-2xl">⚠️</div>
+      <div id="confirm-msg" class="text-xs font-bold text-slate-200 leading-6"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-ghost" onclick="closeModal('modal-confirm')">انصراف</button>
+        <button class="btn btn-crimson" id="confirm-ok-btn">تایید</button>
       </div>
     </div>
   </div>
-<!-- ... existing code ... -->
-  <!-- لایت‌باکس تمام‌صفحه با دکمه‌ی بستن درشت در بالا و پایین + لمس پس‌زمینه + سوایپ به پایین -->
-  <div id="modal-lightbox" class="hidden" onclick="if (event.target === this) closeLightbox();">
-    <div class="lb-top-bar">
-      <button class="lb-close-top" onclick="closeLightbox()">✕ بستن</button>
-      <div style="text-align: left;">
-        <div id="lb-mode-badge" class="badge badge-sky" style="margin-bottom: 3px;">📸 لحظه معامله</div>
-        <div id="lb-summary" style="font-size: 12.5px; font-weight: 900;"></div>
-        <div id="lb-dur" style="font-size: 10.5px; color: var(--sky);"></div>
-      </div>
+
+  <!-- ==================== لایت‌باکس پیشرفته و اصلاح‌شده عکس چارت ==================== -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-[200] bg-black/95 flex flex-col" onclick="if (event.target === this) closeLightbox();">
+    <div class="flex items-center justify-between px-4 pb-2 border-b border-slate-800 shrink-0" style="padding-top: max(18px, env(safe-area-inset-top));">
+      <button onclick="closeLightbox()" class="px-4 py-2 rounded-xl bg-red-600 text-white font-black text-xs shadow-lg">✕ بستن</button>
+      <div id="lb-caption" class="text-xs font-bold text-slate-200 text-left"></div>
     </div>
 
-    <div class="lb-body" id="lb-body" onclick="if (event.target === this) closeLightbox();">
-      <div id="lb-switch-bar" class="lb-switch-bar hidden" onclick="event.stopPropagation()">
-        <button type="button" id="lb-sw-entry" class="lb-switch-btn active" onclick="switchLightboxImage('entry')">📸 لحظه معامله</button>
-        <button type="button" id="lb-sw-after" class="lb-switch-btn" onclick="switchLightboxImage('after')">🔭 بعد از معامله</button>
-      </div>
-      <img id="lb-img" style="max-width: 100%; max-height: 64dvh; border-radius: 14px; border: 1px solid var(--border); object-fit: contain;" alt="Chart Fullscreen" />
-      <div id="lb-note" class="card-inset" style="width: 100%; max-width: 420px; font-size: 12px; margin-top: 12px; text-align: right;"></div>
+    <div id="lb-tabs" class="hidden flex justify-center gap-2 py-2 shrink-0" onclick="event.stopPropagation()">
+      <button id="lb-tab-entry" class="btn-sm" onclick="switchLbImage('entry')">📸 لحظه معامله</button>
+      <button id="lb-tab-post" class="btn-sm" onclick="switchLbImage('post')">🔭 بعد از معامله</button>
     </div>
 
-    <div class="lb-bottom-bar">
-      <button class="btn btn-ghost" style="border-color: var(--border-light); font-size: 14px; min-height: 46px;" onclick="closeLightbox()">✕ بستن تصویر</button>
+    <div id="lb-swipe-area" class="flex-1 flex flex-col items-center justify-center p-3 overflow-hidden" onclick="if (event.target === this) closeLightbox();">
+      <img id="lb-img" class="max-w-full max-h-[65vh] object-contain rounded-xl border border-slate-700" alt="Chart" onclick="event.stopPropagation()" />
+      <div id="lb-note" class="mt-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 max-w-[420px] w-full text-center" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <div class="px-4 pt-2 border-t border-slate-800 shrink-0" style="padding-bottom: max(18px, env(safe-area-inset-bottom));">
+      <button onclick="closeLightbox()" class="btn btn-ghost text-sm">✕ بستن تصویر</button>
     </div>
   </div>
-<!-- ... existing code ... -->
+
+  <!-- Toast -->
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // کلیدهای ذخیره‌سازی و مقادیر پیش‌فرض (سازگار ۱۰۰٪ با نسخه‌های قبلی)
+    // =========================================================================
     const STORAGE_KEY = 'motive_choice_atila_v1';
-    const PRE_V2_BACKUP_KEY = 'motive_choice_atila_v1_pre_v2_safety';
-    const PRE_V3_BACKUP_KEY = 'motive_choice_atila_v1_pre_v3_safety';
-// ... existing code ...
+    const SAFETY_KEY_V3 = 'motive_choice_atila_v1_pre_v3_safety';
+
+    const JACK_TRAPS = [
+      'ورود عجولانه قبل از ۵۰٪ لگ (فومو)',
+      'ردپای سرخوشی بعد از برد قبلی',
+      'ترید انتقامی بعد از استاپ',
+      'خلاف جهت قدرت مارکت (بایر/سلر)',
+      'ورود بدون میتیگیشن',
+      'جابه‌جا کردن یا نبستن SL/TP',
+      'افزایش حجم بالای 0.01 لات',
+      'اورترید / رگبار معامله',
+      'ترید وسط خستگی یا شلوغی',
+      'بستن دستی زودتر از ۴۰ ثانیه / طمع',
+      'ورود وسط رنج یا تاچ تارگت',
+      'شکستن تایمر ۱۰ دقیقه‌ای'
+    ];
+
+    const DEFAULT_QUOTES = [
+      { id: 'q1', text: 'حتی بی‌نقص‌ترین استراتژی و بهترین اجرای دنیا هم استاپ می‌خورد و گاهی دقیقاً بعد از استاپ به تی‌پی می‌رسد؛ معیارِ نمره‌ی من سود شدنِ این یک معامله نیست—این است که آیا روی لبه‌ی ورود و طبقِ پلن شلیک کردم یا نه.', pinned: true, custom: false },
+      { id: 'q2', text: 'امتیازِ امروزِ من سود شدنِ معامله نیست، پایبندی به 0.01 لات، SL/TP قفل و تایمرِ ۱۰ دقیقه‌ایِ اپل‌واچ است.', pinned: false, custom: false },
+      { id: 'q3', text: 'من برای مهار کردنِ حالتِ داغ روی اراده‌ی لحظه‌ای حساب باز نمی‌کنم؛ سیستم و قفلِ فیزیکی را در حالت سرد ساخته‌ام.', pinned: false, custom: false },
+      { id: 'q4', text: 'اگر بازار بدون من حرکت کرد، نوشِ جانِ بازار؛ فرصتِ بعدی همیشه در راه است ولی سرمایه نه.', pinned: false, custom: false },
+      { id: 'q5', text: 'هر معامله یک احتمال مستقل ۵۰/۵۰ است؛ پرونده‌ی معامله‌ی قبلی (چه سود چه ضرر) کاملاً بسته شده است.', pinned: false, custom: false },
+      { id: 'q6', text: 'تغییر عادت دست در ۱۵ روز اول ذاتاً حس سختی و بی‌حوصلگی دارد؛ این حس یعنی دارم درست می‌روم.', pinned: false, custom: false },
+      { id: 'q7', text: 'ساختن ابزار هیچ امتیازی ندارد؛ امتیاز واقعی با اجرای بی‌بهانه در بازار زنده شروع می‌شود.', pinned: false, custom: false },
+      { id: 'q8', text: 'آتیلا، تا ویبره‌ی ساعت و پایان تایمر ۱۰ دقیقه‌ای هیچ کلیکی وجود ندارد.', pinned: false, custom: false }
+    ];
+
+    const DEFAULT_STATE = {
+      settings: {
+        baseBalance: 899.40,
+        dangerFloor: 880,
+        maxDailySl: 2,
+        maxDailyTrades: 5,
+        fastTestMode: false,
+        soundEnabled: true,
+        lastBackup: null
+      },
+      wizard: {
+        step: 1,
+        lockedPower: null, // 'buy' | 'sell' | null
+        s1Checks: [false, false, false],
+        s4Checks: [false, false, false, false],
+        location: '',
+        priceLevel: '',
+        mitigation: ''
+      },
+      trades: [],
+      quotes: DEFAULT_QUOTES
+    };
+
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let tempImgs = { mwb: null, lk: null, mm: null, mmAfter: null, af: null };
-    let confirmFn = null;
-    let audioCtx = null;
-    let capturedElapsedSec = 0;
-    let afterEditingId = null;
-    let afterSelectedDir = '';
+    let currentTab = 'execute';
+    let tempImgs = { mo: null, lk: null, tf: null, tfPost: null, mp: null };
+
+    // تایمرها
+    let breathInterval = null;
+    let mmInterval = null;
+    let stopwatchInterval = null;
+    let activeStartTime = null;
+    let capturedDurationSec = 0;
+    let lockoutInterval = null;
+    let lockoutRemaining = 0;
+    let lockoutSaved = false;
+    let lockoutSlType = '';
+    let winCdInterval = null;
+
+    // وضعیت مودال‌ها
+    let currentOutcomeType = 'tp';
+    let editingTradeId = null;
+    let postEditingId = null;
+    let postSelectedDir = '';
     let mentorScope = 'today';
-    let lbCurrentId = null;
-    let lbCurrentWhich = 'entry';
-// ... existing code ...
-        let image = t.screenshot || t.image || t.img || t.chartImg || t.chartImage || t.photo || '';
-        if (!image) {
-          for (const [k, v] of Object.entries(t)) {
-            if (k !== 'afterScreenshot' && typeof v === 'string' && v.startsWith('data:image/')) {
-              image = v;
-              break;
-            }
-          }
-        }
-        const afterScreenshot = t.afterScreenshot || '';
-        const afterDirection = t.afterDirection || '';
-        const afterNote = t.afterNote || '';
-// ... existing code ...
-        return {
-          ...t,
-          id: t.id || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
-          outcome,
-          pnl,
-          power,
-          marketPos,
-          mitigation,
-          traps,
-          note,
-          image,
-          screenshot: image,
-          afterScreenshot,
-          afterDirection,
-          afterNote,
-          dateLabel,
-          timestamp,
-          dateKey: t.dateKey || todayKey(),
-          durationSec
-        };
-// ... existing code ...
+    let lbTradeId = null;
+    let lbMode = 'entry';
+    let confirmCallback = null;
+
+    // =========================================================================
+    // ابزارهای کمکی فارسی، زمان و صدا
+    // =========================================================================
+    function fa(n) {
+      return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatFaDateTime(ts) {
+      try {
+        const d = new Date(ts || Date.now());
+        const dateStr = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(d);
+        const timeStr = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+        return `${dateStr} — ${timeStr}`;
+      } catch (e) {
+        return new Date(ts || Date.now()).toLocaleString();
+      }
+    }
+
+    function formatDurFa(sec) {
+      if (sec === null || sec === undefined || isNaN(sec) || sec <= 0) return '';
+      const s = Math.round(Number(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      if (m > 0 && r > 0) return `${fa(m)}د ${fa(r)}ث`;
+      if (m > 0) return `${fa(m)} دقیقه`;
+      return `${fa(r)} ثانیه`;
+    }
+
+    function playChime(freq = 528, dur = 0.22) {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function askConfirm(msg, cb) {
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = cb;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    // =========================================================================
+    // بارگذاری و نرمال‌سازی امن دیتا (حفظ ۱۰۰٪ ژورنال‌های قبلی)
+    // =========================================================================
+    function normalizeTrade(t) {
+      const ts = t.timestamp || Date.now();
+      const d = new Date(ts);
+      const dk = t.dateKey || `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const img = t.image || t.screenshot || t.chartImg || '';
+      const postImg = t.postImage || t.afterScreenshot || '';
+      const postDir = t.postDirection || t.afterDirection || '';
+      const postNote = t.postNote || t.afterNote || '';
+      const power = t.marketPower || t.power || 'buy';
+      const loc = t.marketLocation || t.marketPos || '';
+      const dur = (t.durationSec !== undefined && t.durationSec !== null && t.durationSec !== '') ? Number(t.durationSec) : null;
+
+      return {
+        id: t.id || ('tr_' + ts + '_' + Math.random().toString(36).slice(2, 6)),
+        outcome: t.outcome || 'tp',
+        pnl: Number(t.pnl) || 0,
+        marketPower: power,
+        marketLocation: loc,
+        priceLevel: t.priceLevel || t.marketPosNote || '',
+        mitigation: t.mitigation || '',
+        traps: Array.isArray(t.traps) ? t.traps : [],
+        note: t.note || '',
+        image: img,
+        postImage: postImg,
+        postDirection: postDir,
+        postNote: postNote,
+        durationSec: dur,
+        timestamp: ts,
+        dateKey: dk,
+        dateLabel: t.dateLabel || formatFaDateTime(ts)
+      };
+    }
+
     function loadState() {
       try {
-        const rawStr = localStorage.getItem(STORAGE_KEY);
-        if (rawStr) {
-          // بکاپ خودکار ایمنی قبل از مهاجرت‌ها
-          if (!localStorage.getItem(PRE_V2_BACKUP_KEY)) {
-            try { localStorage.setItem(PRE_V2_BACKUP_KEY, rawStr); } catch (e) {}
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          if (!localStorage.getItem(SAFETY_KEY_V3)) {
+            try { localStorage.setItem(SAFETY_KEY_V3, raw); } catch (e) {}
           }
-          if (!localStorage.getItem(PRE_V3_BACKUP_KEY)) {
-            try { localStorage.setItem(PRE_V3_BACKUP_KEY, rawStr); } catch (e) {}
-          }
-          const parsed = JSON.parse(rawStr);
-          state = migrateAndLoadState(parsed);
+          const parsed = JSON.parse(raw);
+          state.settings = Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {});
+          state.wizard = Object.assign({}, DEFAULT_STATE.wizard, parsed.wizard || {});
+          const rawTrades = Array.isArray(parsed.trades) ? parsed.trades : (Array.isArray(parsed.journal) ? parsed.journal : []);
+          state.trades = rawTrades.map(normalizeTrade);
+          state.quotes = (Array.isArray(parsed.quotes) && parsed.quotes.length) ? parsed.quotes : DEFAULT_QUOTES;
         }
       } catch (e) {
         state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
-// ... existing code ...
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        showToast('⚠️ حافظه مرورگر پر شده! لطفاً بکاپ بگیر یا عکس‌های قدیمی‌تر را کم کن.');
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // محاسبات داشبورد و رندر هدر
+    // =========================================================================
+    function getLiveBalance() {
+      const sum = state.trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+      return Number((Number(state.settings.baseBalance) + sum).toFixed(2));
+    }
+
+    function getTodayTrades() {
+      const tk = todayKey();
+      return state.trades.filter(t => t.dateKey === tk);
+    }
+
+    function renderHeaderAndDashboard() {
+      const bal = getLiveBalance();
+      const buf = Number((bal - Number(state.settings.dangerFloor || 880)).toFixed(2));
+      const todayList = getTodayTrades();
+      const todaySl = todayList.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+
+      document.getElementById('dash-bal').textContent = `$${bal.toFixed(2)}`;
+      const bufEl = document.getElementById('dash-buf');
+      bufEl.textContent = `سپر $${buf.toFixed(2)}`;
+      bufEl.className = `text-[9px] ltr ${buf < 15 ? 'text-red-400 font-bold' : 'text-slate-400'}`;
+
+      const slEl = document.getElementById('dash-sl');
+      slEl.textContent = `${fa(todaySl)} از ${fa(state.settings.maxDailySl)}`;
+      slEl.className = `text-xs font-black ${todaySl >= state.settings.maxDailySl ? 'text-red-400' : 'text-white'}`;
+      document.getElementById('dash-sl-sub').textContent = state.settings.maxDailySl === 2 ? 'حالت احیا' : 'حالت عادی';
+
+      document.getElementById('dash-tr').textContent = `${fa(todayList.length)} از ${fa(state.settings.maxDailyTrades)}`;
+      document.getElementById('hdr-sound-btn').textContent = state.settings.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('hdr-fast-badge').classList.toggle('hidden', !state.settings.fastTestMode);
+
+      // استپر ۶ گام
+      const labels = ['۱.سرد', '۲.تنفس', '۳.فیلم', '۴.دروازه', '۵.معامله', '۶.پایان'];
+      const stepper = document.getElementById('exec-stepper');
+      stepper.innerHTML = labels.map((lbl, idx) => {
+        const s = idx + 1;
+        const active = state.wizard.step === s;
+        const done = state.wizard.step > s;
+        const barCls = active ? 'bg-amber-400' : done ? 'bg-emerald-500' : 'bg-slate-800';
+        const txtCls = active ? 'text-amber-400 font-black' : done ? 'text-emerald-400' : 'text-slate-500';
+        return `<div class="text-center"><div class="h-1.5 rounded-full ${barCls} mb-1"></div><div class="text-[9px] ${txtCls}">${lbl}</div></div>`;
+      }).join('');
+
+      // نوار قفل‌شده قدرت مارکت (فقط در تب اجرا و از گام ۴ به بعد)
+      const showPowerBar = (currentTab === 'execute' && state.wizard.step >= 4 && state.wizard.lockedPower);
+      const pBar = document.getElementById('pinned-power-bar');
+      pBar.classList.toggle('hidden', !showPowerBar);
+      if (showPowerBar) {
+        const pVal = document.getElementById('pinned-power-val');
+        if (state.wizard.lockedPower === 'buy') {
+          pVal.textContent = '🟢 بایر (BUY) — قفل‌شده';
+          pVal.className = 'px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          pVal.textContent = '🔴 سلر (SELL) — قفل‌شده';
+          pVal.className = 'px-2 py-0.5 rounded-full text-[11px] bg-red-500/20 text-red-300 border border-red-500/40';
+        }
+      }
+      document.getElementById('s4-power-picker').classList.toggle('hidden', Boolean(state.wizard.lockedPower));
+    }
+
+    // =========================================================================
+    // ناوبری تب‌ها و ویزارد ۶ مرحله‌ای
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['execute', 'journal', 'quotes', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      document.getElementById('exec-dashboard').classList.toggle('hidden', tab !== 'execute');
+      document.getElementById('exec-stepper').classList.toggle('hidden', tab !== 'execute');
+      renderHeaderAndDashboard();
+      if (tab === 'journal') renderJournal();
+      if (tab === 'quotes') renderQuotes();
+      if (tab === 'settings') renderSettings();
+      document.getElementById('main-scroll').scrollTop = 0;
+    }
+
+    function goToStep(step) {
+      state.wizard.step = step;
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`step-${i}`).classList.toggle('hidden', i !== step);
+      }
+      if (step === 6) renderStep6Summary();
+      saveState();
+      renderHeaderAndDashboard();
+      document.getElementById('main-scroll').scrollTop = 0;
+    }
+
+    // گام ۱
+    function toggleStep1Check(n) {
+      state.wizard.s1Checks[n - 1] = !state.wizard.s1Checks[n - 1];
+      renderStep1Checks();
+    }
+    function renderStep1Checks() {
+      let all = true;
+      for (let i = 1; i <= 3; i++) {
+        const ok = state.wizard.s1Checks[i - 1];
+        const row = document.getElementById(`s1-c${i}`);
+        row.classList.toggle('checked', ok);
+        row.querySelector('.check-box').textContent = ok ? '✓' : '';
+        if (!ok) all = false;
+      }
+      const btn = document.getElementById('s1-next-btn');
+      btn.disabled = !all;
+      btn.textContent = all ? 'ادامه به گام ۲: آه فیزیولوژیک ←' : '🔒 ابتدا هر ۳ تیک بالا را بزن';
+    }
+
+    // گام ۲: تنفس آه فیزیولوژیک (2s + 1s + 6s)
+    function startBreathing() {
+      clearInterval(breathInterval);
+      const totalCycles = state.settings.fastTestMode ? 1 : 3;
+      let cycle = 1;
+      const phases = [
+        { name: 'دم اول (از بینی)', sec: 2, scale: 1.12 },
+        { name: 'دم دوم یهویی!', sec: 1, scale: 1.26 },
+        { name: 'بازدم آرام (دهان)', sec: 6, scale: 0.88 }
+      ];
+      let pIdx = 0;
+      let secLeft = phases[0].sec;
+
+      const orb = document.getElementById('breath-orb');
+      const pTxt = document.getElementById('breath-phase');
+      const sTxt = document.getElementById('breath-sec');
+      const cLbl = document.getElementById('breath-cycle-lbl');
+      document.getElementById('breath-start-btn').disabled = true;
+
+      function applyPhase() {
+        const p = phases[pIdx];
+        pTxt.textContent = p.name;
+        sTxt.textContent = fa(secLeft);
+        cLbl.textContent = `دور ${fa(cycle)} از ${fa(totalCycles)}`;
+        orb.style.transform = `scale(${p.scale})`;
+        playChime(pIdx === 2 ? 432 : 528, 0.15);
+      }
+      applyPhase();
+
+      breathInterval = setInterval(() => {
+        secLeft--;
+        if (secLeft > 0) {
+          sTxt.textContent = fa(secLeft);
+          return;
+        }
+        pIdx++;
+        if (pIdx >= phases.length) {
+          pIdx = 0;
+          cycle++;
+          if (cycle > totalCycles) {
+            clearInterval(breathInterval);
+            orb.style.transform = 'scale(1)';
+            pTxt.textContent = '✅ عالی! آرام شدی';
+            sTxt.textContent = '✓';
+            document.getElementById('breath-start-btn').disabled = false;
+            document.getElementById('s2-next-btn').disabled = false;
+            playChime(660, 0.35);
+            return;
+          }
+        }
+        secLeft = phases[pIdx].sec;
+        applyPhase();
+      }, 1000);
+    }
+
+    // گام ۳: فیلم ذهنی ۶۰ ثانیه‌ای
+    function startMentalMovie() {
+      clearInterval(mmInterval);
+      const total = state.settings.fastTestMode ? 10 : 60;
+      let rem = total;
+      const ring = document.getElementById('mm-ring');
+      const txt = document.getElementById('mm-timer-txt');
+      const circ = 326.7;
+      document.getElementById('mm-start-btn').disabled = true;
+      txt.textContent = rem;
+      ring.style.strokeDashoffset = 0;
+
+      mmInterval = setInterval(() => {
+        rem--;
+        txt.textContent = rem;
+        ring.style.strokeDashoffset = circ * (1 - rem / total);
+        if (rem <= 0) {
+          clearInterval(mmInterval);
+          document.getElementById('mm-start-btn').disabled = false;
+          document.getElementById('s3-next-btn').disabled = false;
+          playChime(660, 0.35);
+          showToast('فیلم ذهنی کامل شد 🎬');
+        }
+      }, 1000);
+    }
+
+    // گام ۴: دروازه ورود
+    function lockMarketPower(p) {
+      state.wizard.lockedPower = p;
+      saveState();
+      renderHeaderAndDashboard();
+      validateStep4();
+      showToast(p === 'buy' ? 'قدرت روی 🟢 بایر قفل شد' : 'قدرت روی 🔴 سلر قفل شد');
+    }
+
+    function openSwitchPowerModal() {
+      document.getElementById('modal-power').classList.remove('hidden');
+    }
+
+    function selectLocation(btn) {
+      state.wizard.location = btn.dataset.loc;
+      document.querySelectorAll('#s4-loc-list .chip').forEach(b => b.classList.remove('sel-amber', 'sel-emerald', 'sel-crimson'));
+      if (btn.dataset.loc.includes('ایده‌آل')) btn.classList.add('sel-emerald');
+      else if (btn.dataset.loc.includes('هشدار')) btn.classList.add('sel-crimson');
+      else btn.classList.add('sel-amber');
+      validateStep4();
+    }
+
+    function selectMitigation(val) {
+      state.wizard.mitigation = val;
+      document.getElementById('mit-yes').className = `chip text-center ${val === 'بله' ? 'sel-emerald' : ''}`;
+      document.getElementById('mit-no').className = `chip text-center ${val === 'خیر' ? 'sel-crimson' : ''}`;
+      document.getElementById('mit-warn').classList.toggle('hidden', val !== 'خیر');
+      validateStep4();
+    }
+
+    function toggleStep4Check(n) {
+      state.wizard.s4Checks[n - 1] = !state.wizard.s4Checks[n - 1];
+      renderStep4Checks();
+      validateStep4();
+    }
+
+    function renderStep4Checks() {
+      for (let i = 1; i <= 4; i++) {
+        const ok = state.wizard.s4Checks[i - 1];
+        const row = document.getElementById(`s4-c${i}`);
+        row.classList.toggle('checked', ok);
+        row.querySelector('.check-box').textContent = ok ? '✓' : '';
+      }
+    }
+
+    function validateStep4() {
+      const checksOk = state.wizard.s4Checks.every(Boolean);
+      const ok = Boolean(state.wizard.lockedPower && state.wizard.location && state.wizard.mitigation && checksOk);
+      const btn = document.getElementById('s4-enter-btn');
+      btn.disabled = !ok;
+      btn.textContent = ok ? '🚀 شلیک طبق پلن (شروع کرنومتر)' : '🔒 تکمیل چک‌لیست برای شلیک';
+    }
+
+    function enterActiveTrade() {
+      state.wizard.priceLevel = document.getElementById('s4-price-level').value.trim();
+      activeStartTime = Date.now();
+      capturedDurationSec = 0;
+
+      const pTxt = state.wizard.lockedPower === 'buy' ? '🟢 بایر (BUY)' : '🔴 سلر (SELL)';
+      document.getElementById('active-trade-meta').innerHTML = `
+        <div><strong>جهت قفل‌شده:</strong> ${pTxt}</div>
+        <div><strong>موقعیت:</strong> ${state.wizard.location}${state.wizard.priceLevel ? ` (${state.wizard.priceLevel})` : ''}</div>
+        <div><strong>میتیگیشن:</strong> ${state.wizard.mitigation}</div>
+      `;
+
+      goToStep(5);
+      clearInterval(stopwatchInterval);
+      stopwatchInterval = setInterval(updateStopwatch, 500);
+      updateStopwatch();
+    }
+
+    function updateStopwatch() {
+      if (!activeStartTime) return;
+      const sec = Math.floor((Date.now() - activeStartTime) / 1000);
+      capturedDurationSec = sec;
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      const sw = document.getElementById('active-stopwatch');
+      const b = document.getElementById('active-40s-badge');
+      sw.textContent = `${mm}:${ss}`;
+      if (sec >= 40) {
+        sw.className = 'text-4xl font-black mono text-emerald-400 ltr';
+        b.textContent = '✅ بالای ۴۰ ثانیه (قانون زمان رعایت شد)';
+        b.className = 'inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else {
+        sw.className = 'text-4xl font-black mono text-amber-400 ltr';
+        b.textContent = '⏳ زیر ۴۰ ثانیه — صبور باش';
+        b.className = 'inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35';
+      }
+    }
+
+    // =========================================================================
+    // ثبت نتایج معامله (TP / BE / قفل ۱۰ دقیقه‌ای SL)
+    // =========================================================================
+    function openOutcomeModal(type) {
+      clearInterval(stopwatchInterval);
+      currentOutcomeType = type;
+      document.getElementById('mo-title').textContent = type === 'tp' ? '✅ ثبت تی‌پی (TP)' : '🛡️ ثبت ریسک‌فری (BE)';
+      document.getElementById('mo-pnl').value = type === 'tp' ? '3.75' : '0.00';
+      document.getElementById('mo-dur').value = capturedDurationSec || 45;
+      document.getElementById('mo-note').value = '';
+      clearTempImg('mo');
+      document.getElementById('modal-outcome').classList.remove('hidden');
+    }
+
+    function saveOutcomeTrade() {
+      const pnl = parseFloat(document.getElementById('mo-pnl').value) || 0;
+      const dur = parseInt(document.getElementById('mo-dur').value, 10) || 0;
+      const note = document.getElementById('mo-note').value.trim();
+
+      const entry = normalizeTrade({
+        outcome: currentOutcomeType,
+        pnl: Number(pnl.toFixed(2)),
+        marketPower: state.wizard.lockedPower || 'buy',
+        marketLocation: state.wizard.location,
+        priceLevel: state.wizard.priceLevel,
+        mitigation: state.wizard.mitigation,
+        durationSec: dur,
+        note,
+        image: tempImgs.mo || '',
+        timestamp: Date.now()
+      });
+
+      state.trades.unshift(entry);
+      state.wizard.s4Checks = [false, false, false, false];
+      renderStep4Checks();
+      saveState();
+      clearTempImg('mo');
+      closeModal('modal-outcome');
+      renderHeaderAndDashboard();
+
+      if (currentOutcomeType === 'tp') {
+        startWinCooldown();
+      } else {
+        showToast('ریسک‌فری ثبت شد 🛡️');
+        goToStep(4);
+      }
+    }
+
+    function startWinCooldown() {
+      const total = state.settings.fastTestMode ? 10 : 45;
+      let rem = total;
+      const ov = document.getElementById('win-cooldown-overlay');
+      const tEl = document.getElementById('win-cd-timer');
+      const btn = document.getElementById('win-cd-btn');
+      ov.classList.remove('hidden');
+      tEl.textContent = rem;
+      btn.disabled = true;
+      btn.textContent = '⏳ در حال تخلیه هیجان...';
+
+      clearInterval(winCdInterval);
+      winCdInterval = setInterval(() => {
+        rem--;
+        tEl.textContent = rem;
+        if (rem <= 0) {
+          clearInterval(winCdInterval);
+          btn.disabled = false;
+          btn.textContent = '✅ آرام شدم — بازگشت به دروازه';
+          playChime(587, 0.3);
+        }
+      }, 1000);
+    }
+
+    function closeWinCooldown() {
+      document.getElementById('win-cooldown-overlay').classList.add('hidden');
+      goToStep(4);
+    }
+
+    // قفل ۱۰ دقیقه‌ای SL
+    function triggerStopLossLockout() {
+      clearInterval(stopwatchInterval);
+      const total = state.settings.fastTestMode ? 10 : 600;
+      lockoutRemaining = total;
+      lockoutSaved = false;
+      lockoutSlType = '';
+
+      document.getElementById('lk-pnl').value = '-2.56';
+      document.getElementById('lk-dur').value = capturedDurationSec || 45;
+      document.getElementById('lk-note').value = '';
+      clearTempImg('lk');
+      document.getElementById('lk-type-plan').className = 'chip text-center';
+      document.getElementById('lk-type-jack').className = 'chip text-center';
+      document.getElementById('lk-traps-wrap').classList.add('hidden');
+      document.getElementById('lock-journal-box').classList.remove('hidden');
+      document.getElementById('lk-saved-msg').classList.add('hidden');
+      document.getElementById('lk-finish-btn').disabled = true;
+      document.getElementById('lk-finish-btn').textContent = '🔒 تا پایان تایمر و ثبت ژورنال قفل است';
+
+      // رندر ۱۲ تله جک
+      document.getElementById('lk-traps-list').innerHTML = JACK_TRAPS.map((t, i) =>
+        `<button type="button" class="chip lk-trap-chip" data-trap="${t}" onclick="this.classList.toggle('sel-crimson')">${fa(i + 1)}. ${t}</button>`
+      ).join('');
+
+      // جمله طلایی تصادفی
+      const q = state.quotes[Math.floor(Math.random() * state.quotes.length)] || DEFAULT_QUOTES[0];
+      document.getElementById('lock-quote').textContent = `«${q.text}»`;
+
+      document.getElementById('lockout-overlay').classList.remove('hidden');
+      updateLockoutUI(total);
+
+      clearInterval(lockoutInterval);
+      lockoutInterval = setInterval(() => {
+        lockoutRemaining--;
+        updateLockoutUI(total);
+        if (lockoutRemaining <= 0) {
+          clearInterval(lockoutInterval);
+          playChime(660, 0.4);
+          checkLockoutUnlock();
+        }
+      }, 1000);
+    }
+
+    function updateLockoutUI(total) {
+      const r = Math.max(0, lockoutRemaining);
+      const mm = String(Math.floor(r / 60)).padStart(2, '0');
+      const ss = String(r % 60).padStart(2, '0');
+      document.getElementById('lock-timer').textContent = `${mm}:${ss}`;
+      document.getElementById('lock-bar').style.width = `${Math.min(100, ((total - r) / total) * 100)}%`;
+    }
+
+    function selectSlType(type) {
+      lockoutSlType = type;
+      document.getElementById('lk-type-plan').className = `chip text-center ${type === 'sl_plan' ? 'sel-emerald' : ''}`;
+      document.getElementById('lk-type-jack').className = `chip text-center ${type === 'sl_jack' ? 'sel-crimson' : ''}`;
+      document.getElementById('lk-traps-wrap').classList.toggle('hidden', type !== 'sl_jack');
+    }
+
+    function saveLockoutTrade() {
+      if (!lockoutSlType) {
+        showToast('ابتدا «استاپ پلن» یا «استاپ جک» را انتخاب کن');
+        return;
+      }
+      const pnlVal = parseFloat(document.getElementById('lk-pnl').value);
+      const pnl = isNaN(pnlVal) ? -2.56 : -Math.abs(pnlVal);
+      const dur = parseInt(document.getElementById('lk-dur').value, 10) || 0;
+      const note = document.getElementById('lk-note').value.trim();
+      const traps = lockoutSlType === 'sl_jack'
+        ? Array.from(document.querySelectorAll('.lk-trap-chip.sel-crimson')).map(el => el.dataset.trap)
+        : [];
+
+      const entry = normalizeTrade({
+        outcome: lockoutSlType,
+        pnl: Number(pnl.toFixed(2)),
+        marketPower: state.wizard.lockedPower || 'buy',
+        marketLocation: state.wizard.location,
+        priceLevel: state.wizard.priceLevel,
+        mitigation: state.wizard.mitigation,
+        durationSec: dur,
+        traps,
+        note,
+        image: tempImgs.lk || '',
+        timestamp: Date.now()
+      });
+
+      state.trades.unshift(entry);
+      state.wizard.s4Checks = [false, false, false, false];
+      renderStep4Checks();
+      saveState();
+      clearTempImg('lk');
+      renderHeaderAndDashboard();
+
+      lockoutSaved = true;
+      document.getElementById('lock-journal-box').classList.add('hidden');
+      document.getElementById('lk-saved-msg').classList.remove('hidden');
+      checkLockoutUnlock();
+    }
+
+    function checkLockoutUnlock() {
+      const btn = document.getElementById('lk-finish-btn');
+      if (lockoutRemaining <= 0 && lockoutSaved) {
+        btn.disabled = false;
+        btn.textContent = '✅ پایان قفل — بازگشت با ذهن سرد';
+      } else if (lockoutRemaining <= 0 && !lockoutSaved) {
+        btn.textContent = '📝 تایمر تمام شد — فقط ژورنال بالا را ثبت کن';
+      }
+    }
+
+    function finishLockout() {
+      document.getElementById('lockout-overlay').classList.add('hidden');
+      const todaySl = getTodayTrades().filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+      if (todaySl >= state.settings.maxDailySl) {
+        showToast('سقف استاپ روزانه پر شد — پایان شیفت 🌙');
+        goToStep(6);
+      } else {
+        goToStep(4);
+      }
+    }
+
+    function quickSighInLockout() {
+      const el = document.getElementById('lock-sigh-txt');
+      el.classList.remove('hidden');
+      el.textContent = 'دم اول (۲ ثانیه)...';
+      playChime(528, 0.15);
+      setTimeout(() => { el.textContent = 'دم دوم یهویی! (۱ ثانیه)...'; playChime(620, 0.15); }, 2000);
+      setTimeout(() => { el.textContent = 'بازدم آرام از دهان (۶ ثانیه)...'; playChime(432, 0.25); }, 3000);
+      setTimeout(() => { el.textContent = '✅ عالی، شانه را رها کن.'; }, 9000);
+    }
+
+    function openHelloJackModal() {
+      document.getElementById('jack-sigh-status').classList.add('hidden');
+      document.getElementById('modal-jack').classList.remove('hidden');
+    }
+
+    function quickSighInJack() {
+      const el = document.getElementById('jack-sigh-status');
+      el.classList.remove('hidden');
+      el.textContent = 'دم اول (۲ث) ← دم دوم یهویی (۱ث) ← بازدم آرام (۶ث)...';
+      playChime(432, 0.25);
+    }
+
+    // گام ۶
+    function renderStep6Summary() {
+      const list = getTodayTrades();
+      const pnl = list.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
+      const sls = list.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+      document.getElementById('s6-summary').innerHTML = `
+        <div><strong>معاملات امروز:</strong> ${fa(list.length)} معامله (استاپ: ${fa(sls)})</div>
+        <div><strong>سود/زیان خالص امروز:</strong> <span class="ltr mono font-black ${pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</span></div>
+        <div><strong>نمره اجرای کل:</strong> ${fa(computeExecScore(list))}٪</div>
+      `;
+    }
+
+    function resetForTomorrow() {
+      state.wizard.step = 1;
+      state.wizard.s1Checks = [false, false, false];
+      state.wizard.s4Checks = [false, false, false, false];
+      state.wizard.lockedPower = null;
+      state.wizard.location = '';
+      state.wizard.mitigation = '';
+      renderStep1Checks();
+      renderStep4Checks();
+      goToStep(1);
+      showToast('آماده‌ی سشن جدید فردا 🌙');
+    }
+
+    // =========================================================================
+    // فشرده‌سازی عکس با Canvas (max 900px JPEG 0.72)
+    // =========================================================================
+    function handleImgUpload(input, key) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
         img.onload = () => {
-          try {
-            const maxW = 1100;
-            let w = img.width, h = img.height;
-            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            c.getContext('2d').drawImage(img, 0, 0, w, h);
-            const dataUrl = c.toDataURL('image/jpeg', 0.72);
-            tempImgs[key] = dataUrl;
-            const prefix = key === 'mmAfter' ? 'mm-after' : key;
-            document.getElementById(`${prefix}-img-prev`).src = dataUrl;
-            document.getElementById(`${prefix}-img-wrap`).classList.remove('hidden');
-          } catch (err) { showToast('خطا در پردازش عکس'); }
+          const maxW = 900;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.72);
+          tempImgs[key] = dataUrl;
+          const prefix = key === 'tfPost' ? 'tf-post' : key;
+          document.getElementById(`${prefix}-img-prev`).src = dataUrl;
+          document.getElementById(`${prefix}-img-prev-wrap`).classList.remove('hidden');
         };
-// ... existing code ...
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function clearTempImg(key) {
       tempImgs[key] = null;
-      const prefix = key === 'mmAfter' ? 'mm-after' : key;
+      const prefix = key === 'tfPost' ? 'tf-post' : key;
       const inp = document.getElementById(`${prefix}-img-in`);
       if (inp) inp.value = '';
-      const w = document.getElementById(`${prefix}-img-wrap`);
-      if (w) w.classList.add('hidden');
+      const wrap = document.getElementById(`${prefix}-img-prev-wrap`);
+      if (wrap) wrap.classList.add('hidden');
     }
-// ... existing code ...
-      document.getElementById('j-score').textContent = `${fa(getExecutionScore())}٪`;
-      document.getElementById('j-counts').textContent = `برد ${fa(wins)} / BE ${fa(bes)} / استاپ ${fa(sls)}`;
-      document.getElementById('j-avg-dur').textContent = dStats.avgAll !== null ? formatDurationFa(dStats.avgAll) : 'زمان ثبت نشده';
 
-      // آمار دقت جهت‌یابی بعد از معامله
-      const trackedAfter = state.trades.filter(t => t.afterDirection === 'aligned' || t.afterDirection === 'opposite' || t.afterDirection === 'range');
-      const alignedCount = trackedAfter.filter(t => t.afterDirection === 'aligned').length;
-      const oppositeCount = trackedAfter.filter(t => t.afterDirection === 'opposite').length;
-      const rangeCount = trackedAfter.filter(t => t.afterDirection === 'range').length;
-      const decidedCount = alignedCount + oppositeCount;
-      const accMain = document.getElementById('j-after-acc-main');
-      const accSub = document.getElementById('j-after-acc-sub');
-      if (!trackedAfter.length) {
-        accMain.textContent = 'هنوز پیگیری بعد از معامله ثبت نشده';
-        accSub.textContent = 'روی «🔭 پیگیری بعد معامله» هر کارت بزن تا دقت تحلیلت محاسبه شود';
-      } else {
-        const pct = decidedCount ? Math.round((alignedCount / decidedCount) * 100) : 0;
-        accMain.textContent = decidedCount ? `${fa(pct)}٪ با جهت تحلیل تو حرکت کرده` : `${fa(trackedAfter.length)} مورد پیگیری ثبت شده`;
-        accSub.textContent = `✅ با جهت: ${fa(alignedCount)}  |  ❌ خلاف جهت: ${fa(oppositeCount)}  |  ⚖️ رنج: ${fa(rangeCount)}`;
+    // =========================================================================
+    // تب ۲: ژورنال، آمار زمان، پیگیری بعد معامله و ویرایش
+    // =========================================================================
+    function computeExecScore(list) {
+      if (!list.length) return 100;
+      const jacks = list.filter(t => t.outcome === 'sl_jack').length;
+      return Math.round(((list.length - jacks) / list.length) * 100);
+    }
+
+    function computeDurationStats(list) {
+      const valid = list.filter(t => t.durationSec !== null && t.durationSec > 0);
+      if (!valid.length) return { avgAll: null, avgTp: null, avgSl: null, min: null, max: null, over40Pct: null };
+      const secs = valid.map(t => t.durationSec);
+      const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+      const tpSecs = valid.filter(t => t.outcome === 'tp').map(t => t.durationSec);
+      const slSecs = valid.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').map(t => t.durationSec);
+      const over40 = secs.filter(s => s >= 40).length;
+      return {
+        avgAll: avg(secs),
+        avgTp: avg(tpSecs),
+        avgSl: avg(slSecs),
+        min: Math.min(...secs),
+        max: Math.max(...secs),
+        over40Pct: Math.round((over40 / secs.length) * 100)
+      };
+    }
+
+    function renderJournal() {
+      const list = state.trades;
+      const wins = list.filter(t => t.outcome === 'tp').length;
+      const bes = list.filter(t => t.outcome === 'be').length;
+      const sls = list.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+
+      document.getElementById('j-score').textContent = `${fa(computeExecScore(list))}٪`;
+      document.getElementById('j-counts').textContent = `برد ${fa(wins)} | BE ${fa(bes)} | استاپ ${fa(sls)}`;
+
+      // دقت جهت‌یابی بعد معامله
+      const tracked = list.filter(t => t.postDirection);
+      const aligned = tracked.filter(t => t.postDirection === 'aligned').length;
+      const opp = tracked.filter(t => t.postDirection === 'opposite').length;
+      const rng = tracked.filter(t => t.postDirection === 'range').length;
+      const decided = aligned + opp;
+      document.getElementById('j-post-acc').textContent = decided ? `${fa(Math.round((aligned / decided) * 100))}٪` : '—';
+      document.getElementById('j-post-sub').textContent = tracked.length ? `✅ ${fa(aligned)} | ❌ ${fa(opp)} | ➖ ${fa(rng)}` : 'هنوز پیگیری ثبت نشده';
+
+      // پرتکرارترین تله‌های جک
+      const trapMap = {};
+      list.filter(t => t.outcome === 'sl_jack').forEach(t => (t.traps || []).forEach(tr => trapMap[tr] = (trapMap[tr] || 0) + 1));
+      const sortedTraps = Object.entries(trapMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const tCard = document.getElementById('j-traps-card');
+      tCard.classList.toggle('hidden', !sortedTraps.length);
+      if (sortedTraps.length) {
+        const maxC = sortedTraps[0][1];
+        document.getElementById('j-traps-bars').innerHTML = sortedTraps.map(([name, cnt]) => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]"><span>${name}</span><span class="font-bold text-red-300">${fa(cnt)} بار</span></div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-red-500" style="width:${(cnt / maxC) * 100}%"></div></div>
+          </div>
+        `).join('');
       }
-// ... existing code ...
-          const durBadge = durText
-            ? `<span class="badge ${durSecNum >= 40 ? 'badge-emerald' : 'badge-amber'}">⏱️ ${durText}</span>`
-            : `<span class="badge badge-slate" style="opacity: 0.65;">⏱️ زمان ثبت نشده</span>`;
 
-          const afterDirBadge = e.afterDirection === 'aligned'
-            ? '<span class="badge badge-emerald">✅ بعد معامله: با جهت من رفت</span>'
-            : e.afterDirection === 'opposite'
-            ? '<span class="badge badge-rose">❌ بعد معامله: خلاف جهت رفت</span>'
-            : e.afterDirection === 'range'
-            ? '<span class="badge badge-amber">⚖️ بعد معامله: رنج / نامشخص</span>'
+      // لیست کارت‌ها
+      const container = document.getElementById('journal-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="card text-center text-xs text-slate-400 py-8">هنوز معامله‌ای ثبت نشده است.</div>`;
+      } else {
+        container.innerHTML = list.map(e => {
+          const pnlColor = e.pnl > 0 ? 'text-emerald-400' : e.pnl < 0 ? 'text-red-400' : 'text-sky-400';
+          const outBadge = e.outcome === 'tp' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">✅ TP</span>'
+            : e.outcome === 'be' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300">🛡️ BE</span>'
+            : e.outcome === 'sl_plan' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">✅ استاپ پلن</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300">⚠️ استاپ جک</span>';
+          const powBadge = e.marketPower === 'sell'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-300">🔴 سلر</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">🟢 بایر</span>';
+          const durTxt = formatDurFa(e.durationSec);
+          const durBadge = durTxt
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.durationSec >= 40 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">⏱ ${durTxt}</span>`
             : '';
 
-          const entryImg = e.screenshot || e.image || '';
-          const afterImg = e.afterScreenshot || '';
-          let galleryHtml = '';
-          if (entryImg || afterImg) {
-            const slot1 = entryImg
-              ? `<div class="chart-slot"><img src="${entryImg}" onclick="openLightbox('${e.id}', 'entry')" alt="Entry Chart" /><span class="chart-slot-lbl">📸 لحظه معامله</span></div>`
-              : `<div class="chart-slot-empty" style="border-color: var(--border); color: var(--muted);" onclick="openManualModal('${e.id}')"><span>📸</span><span>بدون اسکرین ورود</span></div>`;
-            const slot2 = afterImg
-              ? `<div class="chart-slot"><img src="${afterImg}" onclick="openLightbox('${e.id}', 'after')" alt="After Chart" /><span class="chart-slot-lbl">🔭 بعد از معامله</span></div>`
-              : `<button type="button" class="chart-slot-empty" onclick="openAfterModal('${e.id}')"><span style="font-size: 18px;">🔭</span><span>افزودن اسکرین بعد معامله</span></button>`;
-            galleryHtml = `<div class="chart-grid-2">${slot1}${slot2}</div>`;
-          }
+          const postDirBadge = e.postDirection === 'aligned' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">✅ با جهت من رفت</span>'
+            : e.postDirection === 'opposite' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300">❌ خلاف جهت رفت</span>'
+            : e.postDirection === 'range' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">➖ رنج / بی‌جهت</span>' : '';
+
+          const slot1 = e.image
+            ? `<div class="chart-slot"><img src="${e.image}" onclick="openLightbox('${e.id}', 'entry')" alt="Entry" /><span class="chart-slot-lbl">📸 لحظه معامله</span></div>`
+            : `<div class="chart-slot-empty border-slate-700 text-slate-400" onclick="openTradeFormModal('${e.id}')"><span>📸</span><span>بدون عکس ورود</span></div>`;
+          const slot2 = e.postImage
+            ? `<div class="chart-slot"><img src="${e.postImage}" onclick="openLightbox('${e.id}', 'post')" alt="Post" /><span class="chart-slot-lbl">🔭 بعد از معامله</span></div>`
+            : `<div class="chart-slot-empty" onclick="openPostModal('${e.id}')"><span class="text-base">🔭</span><span>+ افزودن اسکرین بعد معامله</span></div>`;
 
           return `
-            <div class="card stack-xs">
-              <div class="row-between">
-                <div class="row-wrap">${biasBadge}${outBadge}</div>
-                <span class="mono ltr" style="font-size: 14px; font-weight: 900; color: ${pnlColor};">${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}</span>
+            <div class="card space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">${powBadge}${outBadge}${durBadge}</div>
+                <span class="mono ltr text-sm font-black ${pnlColor}">${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}</span>
               </div>
-              <div class="row-between" style="flex-wrap: wrap; gap: 6px;">
-                <div style="font-size: 10.5px; color: var(--muted);">
-                  ${e.marketPos || '—'}${e.mitigation ? ` • میتیگیشن: ${e.mitigation}` : ''}
-                </div>
-                ${durBadge}
+
+              <div class="text-[11px] text-slate-400">
+                ${e.marketLocation || '—'}${e.priceLevel ? ` (${e.priceLevel})` : ''}${e.mitigation ? ` • میتیگیشن: ${e.mitigation}` : ''}
               </div>
-              ${afterDirBadge ? `<div class="row-wrap">${afterDirBadge}</div>` : ''}
-              ${(e.traps && e.traps.length) ? `<div class="row-wrap">${e.traps.map(t => `<span class="badge badge-rose" style="font-size: 9.5px;">${t}</span>`).join('')}</div>` : ''}
-              ${e.note ? `<div class="card-inset" style="font-size: 11.5px; color: #e2e8f0;">${e.note}</div>` : ''}
-              ${e.afterNote ? `<div class="card-inset" style="font-size: 11.5px; color: #bae6fd; border-color: rgba(56, 189, 248, 0.35);">🔭 <strong>بعد معامله:</strong> ${e.afterNote}</div>` : ''}
-              ${galleryHtml}
-              <div class="row-between" style="font-size: 10.5px; color: var(--muted); padding-top: 4px; flex-wrap: wrap;">
-                <span>${e.dateLabel}</span>
-                <div class="row" style="gap: 6px; flex-wrap: wrap;">
-                  <button class="btn-sm btn-outline-sky" onclick="openAfterModal('${e.id}')">🔭 پیگیری بعد معامله</button>
-                  <button class="btn-sm btn-ghost" onclick="openManualModal('${e.id}')">✏️ ویرایش</button>
-                  <button class="btn-sm btn-outline-rose" onclick="openConfirm('این معامله حذف شود و موجودی مجدد محاسبه گردد؟', () => deleteEntry('${e.id}'))">🗑️ حذف</button>
+
+              ${(e.traps && e.traps.length) ? `<div class="flex flex-wrap gap-1">${e.traps.map(t => `<span class="px-2 py-0.5 rounded-full text-[9.5px] bg-red-500/15 text-red-300 border border-red-500/30">${t}</span>`).join('')}</div>` : ''}
+              ${e.note ? `<div class="card-inset text-xs text-slate-200">${e.note}</div>` : ''}
+
+              ${postDirBadge ? `<div>${postDirBadge}</div>` : ''}
+              ${e.postNote ? `<div class="card-inset text-xs text-sky-200 border-sky-500/35">🔭 <strong>بعد معامله:</strong> ${e.postNote}</div>` : ''}
+
+              <div class="chart-grid-2">${slot1}${slot2}</div>
+
+              <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-slate-800/80">
+                <span class="text-[10.5px] text-slate-400">${e.dateLabel}</span>
+                <div class="flex items-center gap-1.5">
+                  <button class="btn-sm border-sky-500/40 text-sky-300" onclick="openPostModal('${e.id}')">🔭 پیگیری بعد معامله</button>
+                  <button class="btn-sm" onclick="openTradeFormModal('${e.id}')">✏️ ویرایش</button>
+                  <button class="btn-sm border-red-500/40 text-red-300" onclick="askConfirm('این معامله حذف شود؟', () => deleteTrade('${e.id}'))">🗑️ حذف</button>
                 </div>
               </div>
             </div>
           `;
-// ... existing code ...
-      if (e && (e.screenshot || e.image)) {
-        tempImgs.mm = e.screenshot || e.image;
-        document.getElementById('mm-img-prev').src = tempImgs.mm;
-        document.getElementById('mm-img-wrap').classList.remove('hidden');
-      } else {
-        clearTempImg('mm');
+        }).join('');
       }
 
-      document.getElementById('mm-after-dir').value = e ? (e.afterDirection || '') : '';
-      document.getElementById('mm-after-note').value = e ? (e.afterNote || '') : '';
-      if (e && e.afterScreenshot) {
-        tempImgs.mmAfter = e.afterScreenshot;
-        document.getElementById('mm-after-img-prev').src = e.afterScreenshot;
-        document.getElementById('mm-after-img-wrap').classList.remove('hidden');
-      } else {
-        clearTempImg('mmAfter');
-      }
+      // آمار زمان معاملات در پایین
+      const d = computeDurationStats(list);
+      document.getElementById('dur-avg-all').textContent = d.avgAll !== null ? formatDurFa(d.avgAll) : 'ثبت نشده';
+      document.getElementById('dur-over40').textContent = d.over40Pct !== null ? `${fa(d.over40Pct)}٪` : '—';
+      document.getElementById('dur-avg-tp').textContent = d.avgTp !== null ? formatDurFa(d.avgTp) : '—';
+      document.getElementById('dur-avg-sl').textContent = d.avgSl !== null ? formatDurFa(d.avgSl) : '—';
+      document.getElementById('dur-minmax').textContent = (d.min !== null) ? `${formatDurFa(d.min)} / ${formatDurFa(d.max)}` : '—';
+    }
 
-      setMmBias(e ? (e.power || 'buy') : (state.lockedPower || 'buy'));
-// ... existing code ...
-      const payload = {
-        power: mmPower,
-        marketPos: document.getElementById('mm-zone').value,
-        mitigation: document.getElementById('mm-mit').value,
-        outcome: mmOutcome,
+    function deleteTrade(id) {
+      state.trades = state.trades.filter(t => t.id !== id);
+      saveState();
+      renderHeaderAndDashboard();
+      renderJournal();
+      showToast('معامله حذف شد');
+    }
+
+    function clearAllJournal() {
+      state.trades = [];
+      saveState();
+      renderHeaderAndDashboard();
+      renderJournal();
+      showToast('کل ژورنال پاک شد');
+    }
+
+    // مودال ثبت دستی / ویرایش
+    function openTradeFormModal(id) {
+      editingTradeId = id;
+      const e = id ? state.trades.find(x => x.id === id) : null;
+      document.getElementById('tf-title').textContent = e ? '✏️ ویرایش معامله' : '➕ ثبت معامله دستی';
+      document.getElementById('tf-outcome').value = e ? e.outcome : 'tp';
+      document.getElementById('tf-power').value = e ? e.marketPower : (state.wizard.lockedPower || 'buy');
+      document.getElementById('tf-pnl').value = e ? e.pnl : '';
+      const dur = e && e.durationSec ? e.durationSec : 0;
+      document.getElementById('tf-dur-min').value = dur ? Math.floor(dur / 60) : '';
+      document.getElementById('tf-dur-sec').value = dur ? (dur % 60) : '';
+      document.getElementById('tf-loc').value = e && e.marketLocation ? e.marketLocation : 'اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)';
+      document.getElementById('tf-mit').value = e && e.mitigation ? e.mitigation : 'بله';
+      document.getElementById('tf-note').value = e ? e.note : '';
+      document.getElementById('tf-post-dir').value = e ? (e.postDirection || '') : '';
+      document.getElementById('tf-post-note').value = e ? (e.postNote || '') : '';
+
+      const selectedTraps = (e && e.traps) ? e.traps : [];
+      document.getElementById('tf-traps-wrap').classList.toggle('hidden', document.getElementById('tf-outcome').value !== 'sl_jack');
+      document.getElementById('tf-traps-list').innerHTML = JACK_TRAPS.map(t =>
+        `<button type="button" class="chip tf-trap-chip text-[11px] ${selectedTraps.includes(t) ? 'sel-crimson' : ''}" data-trap="${t}" onclick="this.classList.toggle('sel-crimson')">${t}</button>`
+      ).join('');
+
+      if (e && e.image) {
+        tempImgs.tf = e.image;
+        document.getElementById('tf-img-prev').src = e.image;
+        document.getElementById('tf-img-prev-wrap').classList.remove('hidden');
+      } else clearTempImg('tf');
+
+      if (e && e.postImage) {
+        tempImgs.tfPost = e.postImage;
+        document.getElementById('tf-post-img-prev').src = e.postImage;
+        document.getElementById('tf-post-img-prev-wrap').classList.remove('hidden');
+      } else clearTempImg('tfPost');
+
+      document.getElementById('modal-trade-form').classList.remove('hidden');
+    }
+
+    function saveTradeForm() {
+      const outcome = document.getElementById('tf-outcome').value;
+      const pnl = parseFloat(document.getElementById('tf-pnl').value) || 0;
+      const mins = parseInt(document.getElementById('tf-dur-min').value, 10) || 0;
+      const secs = parseInt(document.getElementById('tf-dur-sec').value, 10) || 0;
+      const dur = mins * 60 + secs;
+      const traps = outcome === 'sl_jack'
+        ? Array.from(document.querySelectorAll('.tf-trap-chip.sel-crimson')).map(el => el.dataset.trap)
+        : [];
+
+      const data = {
+        outcome,
         pnl: Number(pnl.toFixed(2)),
-        durationSec: dur,
+        marketPower: document.getElementById('tf-power').value,
+        marketLocation: document.getElementById('tf-loc').value,
+        mitigation: document.getElementById('tf-mit').value,
+        durationSec: dur > 0 ? dur : null,
         traps,
-        note: document.getElementById('mm-note').value.trim(),
-        image: tempImgs.mm || '',
-        screenshot: tempImgs.mm || '',
-        afterDirection: document.getElementById('mm-after-dir').value,
-        afterNote: document.getElementById('mm-after-note').value.trim(),
-        afterScreenshot: tempImgs.mmAfter || ''
+        note: document.getElementById('tf-note').value.trim(),
+        image: tempImgs.tf || '',
+        postDirection: document.getElementById('tf-post-dir').value,
+        postNote: document.getElementById('tf-post-note').value.trim(),
+        postImage: tempImgs.tfPost || ''
       };
-// ... existing code ...
-    // مودال سریع پیگیری بعد از معامله
-    function openAfterModal(id) {
-      const e = state.trades.find(x => x.id === id);
-      if (!e) return;
-      afterEditingId = id;
-      const outLbl = e.outcome === 'tp' ? 'TP' : e.outcome === 'be' ? 'BE' : e.outcome === 'sl_plan' ? 'استاپ پلن' : 'استاپ جک';
-      document.getElementById('af-trade-meta').textContent = `${e.power === 'sell' ? '🔴 سلر' : '🟢 بایر'} | ${outLbl} | ${e.pnl >= 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)} — ${e.dateLabel}`;
-      document.getElementById('af-note').value = e.afterNote || '';
-      setAfterDir(e.afterDirection || '');
 
-      if (e.afterScreenshot) {
-        tempImgs.af = e.afterScreenshot;
-        document.getElementById('af-img-prev').src = e.afterScreenshot;
-        document.getElementById('af-img-wrap').classList.remove('hidden');
+      if (editingTradeId) {
+        const idx = state.trades.findIndex(x => x.id === editingTradeId);
+        if (idx !== -1) state.trades[idx] = Object.assign({}, state.trades[idx], data);
       } else {
-        clearTempImg('af');
+        state.trades.unshift(normalizeTrade(Object.assign(data, { timestamp: Date.now() })));
       }
-      document.getElementById('modal-after').classList.remove('hidden');
-    }
 
-    function setAfterDir(dir) {
-      afterSelectedDir = dir;
-      document.getElementById('af-dir-aligned').className = `chip ${dir === 'aligned' ? 'active-emerald' : ''}`;
-      document.getElementById('af-dir-opposite').className = `chip ${dir === 'opposite' ? 'active-rose' : ''}`;
-      document.getElementById('af-dir-range').className = `chip ${dir === 'range' ? 'active-amber' : ''}`;
-    }
-
-    function saveAfterFollowup() {
-      const idx = state.trades.findIndex(x => x.id === afterEditingId);
-      if (idx === -1) return;
-      state.trades[idx].afterDirection = afterSelectedDir;
-      state.trades[idx].afterNote = document.getElementById('af-note').value.trim();
-      state.trades[idx].afterScreenshot = tempImgs.af || '';
       if (saveState()) {
-        clearTempImg('af');
-        closeModal('modal-after');
+        closeModal('modal-trade-form');
+        renderHeaderAndDashboard();
         renderJournal();
-        showToast('پیگیری بعد از معامله ذخیره شد 🔭');
+        showToast('ذخیره شد ✅');
       }
     }
 
-    // لایت‌باکس اصلاح‌شده با سوییچ بین عکس لحظه معامله و بعد از معامله
-    function openLightbox(id, which = 'entry') {
+    // مودال پیگیری سریع بعد معامله
+    function openPostModal(id) {
       const e = state.trades.find(x => x.id === id);
       if (!e) return;
-      const entryImg = e.screenshot || e.image || '';
-      const afterImg = e.afterScreenshot || '';
-      if (!entryImg && !afterImg) return;
+      postEditingId = id;
+      document.getElementById('mp-meta').textContent = `${e.marketPower === 'sell' ? '🔴 سلر' : '🟢 بایر'} | ${e.pnl >= 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)} — ${e.dateLabel}`;
+      document.getElementById('mp-note').value = e.postNote || '';
+      setPostDir(e.postDirection || '');
+      if (e.postImage) {
+        tempImgs.mp = e.postImage;
+        document.getElementById('mp-img-prev').src = e.postImage;
+        document.getElementById('mp-img-prev-wrap').classList.remove('hidden');
+      } else clearTempImg('mp');
+      document.getElementById('modal-post').classList.remove('hidden');
+    }
 
-      lbCurrentId = id;
-      lbCurrentWhich = (which === 'after' && afterImg) ? 'after' : (entryImg ? 'entry' : 'after');
-      renderLightboxContent();
+    function setPostDir(dir) {
+      postSelectedDir = dir;
+      document.getElementById('mp-dir-aligned').className = `chip w-full ${dir === 'aligned' ? 'sel-emerald' : ''}`;
+      document.getElementById('mp-dir-opposite').className = `chip w-full ${dir === 'opposite' ? 'sel-crimson' : ''}`;
+      document.getElementById('mp-dir-range').className = `chip w-full ${dir === 'range' ? 'sel-amber' : ''}`;
+    }
+
+    function savePostFollowup() {
+      const idx = state.trades.findIndex(x => x.id === postEditingId);
+      if (idx === -1) return;
+      state.trades[idx].postDirection = postSelectedDir;
+      state.trades[idx].postNote = document.getElementById('mp-note').value.trim();
+      state.trades[idx].postImage = tempImgs.mp || '';
+      if (saveState()) {
+        clearTempImg('mp');
+        closeModal('modal-post');
+        renderJournal();
+        showToast('پیگیری بعد معامله ذخیره شد 🔭');
+      }
+    }
+
+    // =========================================================================
+    // لایت‌باکس اصلاح‌شده (بستن با دکمه بالا/پایین، پس‌زمینه، Escape، سوایپ پایین)
+    // =========================================================================
+    function openLightbox(id, mode = 'entry') {
+      const e = state.trades.find(x => x.id === id);
+      if (!e || (!e.image && !e.postImage)) return;
+      lbTradeId = id;
+      lbMode = (mode === 'post' && e.postImage) ? 'post' : (e.image ? 'entry' : 'post');
+      renderLightbox();
       document.getElementById('modal-lightbox').classList.remove('hidden');
     }
 
-    function switchLightboxImage(which) {
-      lbCurrentWhich = which;
-      renderLightboxContent();
+    function switchLbImage(mode) {
+      lbMode = mode;
+      renderLightbox();
     }
 
-    function renderLightboxContent() {
-      const e = state.trades.find(x => x.id === lbCurrentId);
+    function renderLightbox() {
+      const e = state.trades.find(x => x.id === lbTradeId);
       if (!e) return;
-      const entryImg = e.screenshot || e.image || '';
-      const afterImg = e.afterScreenshot || '';
-      const hasBoth = Boolean(entryImg && afterImg);
+      const hasBoth = Boolean(e.image && e.postImage);
+      document.getElementById('lb-tabs').classList.toggle('hidden', !hasBoth);
+      document.getElementById('lb-tab-entry').className = `btn-sm ${lbMode === 'entry' ? 'bg-amber-500 text-black border-amber-400' : ''}`;
+      document.getElementById('lb-tab-post').className = `btn-sm ${lbMode === 'post' ? 'bg-sky-400 text-black border-sky-300' : ''}`;
 
-      document.getElementById('lb-switch-bar').classList.toggle('hidden', !hasBoth);
-      document.getElementById('lb-sw-entry').classList.toggle('active', lbCurrentWhich === 'entry');
-      document.getElementById('lb-sw-after').classList.toggle('active', lbCurrentWhich === 'after');
-
-      const isAfter = lbCurrentWhich === 'after';
-      document.getElementById('lb-img').src = isAfter ? afterImg : entryImg;
-      const badge = document.getElementById('lb-mode-badge');
-      badge.textContent = isAfter ? '🔭 بعد از معامله' : '📸 لحظه معامله';
-      badge.className = `badge ${isAfter ? 'badge-sky' : 'badge-amber'}`;
-
-      const outLbl = e.outcome === 'tp' ? 'TP' : e.outcome === 'be' ? 'BE' : e.outcome === 'sl_plan' ? 'استاپ پلن' : 'استاپ جک';
-      const pnlStr = `${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}`;
-      const sumEl = document.getElementById('lb-summary');
-      sumEl.textContent = `${outLbl} | ${pnlStr}`;
-      sumEl.style.color = e.pnl > 0 ? 'var(--emerald)' : e.pnl < 0 ? 'var(--rose)' : 'var(--sky)';
-      const durText = formatDurationFa(e.durationSec);
-      document.getElementById('lb-dur').textContent = durText ? `⏱️ ${durText}` : '⏱️ زمان ثبت نشده';
-
-      const noteText = isAfter
-        ? (e.afterNote || (e.afterDirection === 'aligned' ? '✅ با جهت من رفت' : e.afterDirection === 'opposite' ? '❌ خلاف جهت رفت' : 'بدون یادداشت بعد معامله'))
-        : (e.note || (e.traps || []).join(' • ') || 'بدون یادداشت');
-      document.getElementById('lb-note').textContent = noteText;
+      const isPost = lbMode === 'post';
+      document.getElementById('lb-img').src = isPost ? e.postImage : e.image;
+      document.getElementById('lb-caption').textContent = `${isPost ? '🔭 بعد معامله' : '📸 لحظه معامله'} | ${e.pnl >= 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}`;
+      document.getElementById('lb-note').textContent = isPost
+        ? (e.postNote || 'بدون یادداشت بعد معامله')
+        : (e.note || 'بدون یادداشت');
     }
 
     function closeLightbox() {
       document.getElementById('modal-lightbox').classList.add('hidden');
     }
 
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+    let lbTouchY = 0;
+    const lbSwipeEl = document.getElementById('lb-swipe-area');
+    lbSwipeEl.addEventListener('touchstart', e => { lbTouchY = e.touches[0].clientY; }, { passive: true });
+    lbSwipeEl.addEventListener('touchend', e => {
+      if (e.changedTouches[0].clientY - lbTouchY > 70) closeLightbox();
+    }, { passive: true });
+
     // =========================================================================
-    // خروجی فایل گزارش کامل HTML برای منتور (با تمام اسکرین‌شات‌ها)
+    // خروجی فایل گزارش کامل HTML برای منتور
     // =========================================================================
-    function openMentorReportModal() {
+    function openMentorModal() {
       setMentorScope('today');
       document.getElementById('modal-mentor').classList.remove('hidden');
     }
 
     function getScopedTrades(scope) {
-      if (scope === 'today') {
-        const tk = todayKey();
-        return state.trades.filter(t => t.dateKey === tk);
-      }
-      return state.trades;
+      return scope === 'today' ? getTodayTrades() : state.trades;
     }
 
     function setMentorScope(scope) {
       mentorScope = scope;
-      document.getElementById('mr-scope-today').className = `chip ${scope === 'today' ? 'active-sky' : ''}`;
-      document.getElementById('mr-scope-all').className = `chip ${scope === 'all' ? 'active-sky' : ''}`;
-
+      document.getElementById('mr-today').className = `chip text-center ${scope === 'today' ? 'sel-sky' : ''}`;
+      document.getElementById('mr-all').className = `chip text-center ${scope === 'all' ? 'sel-sky' : ''}`;
       const list = getScopedTrades(scope);
-      const imgCount = list.reduce((acc, t) => acc + ((t.screenshot || t.image) ? 1 : 0) + (t.afterScreenshot ? 1 : 0), 0);
-      document.getElementById('mr-stats-preview').innerHTML = `
-        <strong>${fa(list.length)} معامله</strong> و <strong>${fa(imgCount)} اسکرین‌شات</strong> در این گزارش قرار می‌گیرد.
-      `;
+      const imgs = list.reduce((a, t) => a + (t.image ? 1 : 0) + (t.postImage ? 1 : 0), 0);
+      document.getElementById('mr-preview').innerHTML = `<strong>${fa(list.length)} معامله</strong> و <strong>${fa(imgs)} اسکرین‌شات</strong> در فایل گزارش قرار می‌گیرد.`;
     }
 
-    function escHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function buildMentorHtmlReport(scope) {
+    function buildMentorHtml(scope) {
       const list = getScopedTrades(scope);
       const bal = getLiveBalance();
-      const buf = Number((bal - Number(state.settings.drawdownFloor)).toFixed(2));
-      const scopePnl = Number(list.reduce((a, b) => a + (Number(b.pnl) || 0), 0).toFixed(2));
-      const score = getExecutionScore(list);
-      const tpC = list.filter(t => t.outcome === 'tp').length;
-      const beC = list.filter(t => t.outcome === 'be').length;
-      const slPlanC = list.filter(t => t.outcome === 'sl_plan').length;
-      const slJackC = list.filter(t => t.outcome === 'sl_jack').length;
-      const dStats = computeDurationStats(list);
+      const score = computeExecScore(list);
+      const d = computeDurationStats(list);
+      const scopePnl = list.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
 
       const trapMap = {};
       list.filter(t => t.outcome === 'sl_jack').forEach(t => (t.traps || []).forEach(tr => trapMap[tr] = (trapMap[tr] || 0) + 1));
-      const trapEntries = Object.entries(trapMap).sort((a, b) => b[1] - a[1]);
+      const trapsHtml = Object.entries(trapMap).sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${fa(v)} بار</td></tr>`).join('');
 
-      const trackedAfter = list.filter(t => t.afterDirection === 'aligned' || t.afterDirection === 'opposite' || t.afterDirection === 'range');
-      const alignedC = trackedAfter.filter(t => t.afterDirection === 'aligned').length;
-      const oppC = trackedAfter.filter(t => t.afterDirection === 'opposite').length;
-      const rngC = trackedAfter.filter(t => t.afterDirection === 'range').length;
-      const decC = alignedC + oppC;
-      const accPct = decC ? Math.round((alignedC / decC) * 100) : null;
-
-      const cardsHtml = list.length ? list.map((t, idx) => {
-        const outLbl = t.outcome === 'tp' ? '✅ تی‌پی (TP)'
-          : t.outcome === 'be' ? '🛡️ ریسک‌فری (BE)'
-          : t.outcome === 'sl_plan' ? '✅ استاپ پلن (۲۰/۲۰)'
-          : t.outcome === 'no_jack' ? '🚨 نه به جک (+۲۰)'
-          : '⚠️ استاپ جک (تخلف)';
-        const outCls = t.outcome === 'tp' ? 'b-green' : t.outcome === 'be' ? 'b-sky' : t.outcome === 'sl_plan' ? 'b-amber' : 'b-rose';
-        const pnlColor = t.pnl > 0 ? '#10b981' : t.pnl < 0 ? '#f43f5e' : '#38bdf8';
-        const durTxt = formatDurationFa(t.durationSec);
-        const durWarn = (t.durationSec !== null && t.durationSec > 0 && t.durationSec < 40) ? ' (⚠️ زیر ۴۰ ثانیه)' : '';
-        const afterLbl = t.afterDirection === 'aligned' ? '✅ با جهت من رفت — تحلیل درست بود'
-          : t.afterDirection === 'opposite' ? '❌ خلاف جهت رفت — تحلیل اشتباه بود'
-          : t.afterDirection === 'range' ? '⚖️ رنج / نامشخص' : '';
-        const entryImg = t.screenshot || t.image || '';
-        const afterImg = t.afterScreenshot || '';
-
-        return `
-          <article class="card trade-card">
-            <div class="row-between">
-              <div>
-                <span class="num">#${fa(idx + 1)}</span>
-                <span class="badge ${t.power === 'sell' ? 'b-rose' : 'b-green'}">${t.power === 'sell' ? '🔴 سلر (SELL)' : '🟢 بایر (BUY)'}</span>
-                <span class="badge ${outCls}">${outLbl}</span>
-              </div>
-              <div class="pnl" style="color:${pnlColor};">${t.pnl > 0 ? '+' : ''}$${Number(t.pnl).toFixed(2)}</div>
-            </div>
-            <div class="meta">
-              <span>📅 ${escHtml(t.dateLabel)}</span>
-              <span>📍 ${escHtml(t.marketPos || '—')}${t.marketPosNote ? ` (${escHtml(t.marketPosNote)})` : ''}</span>
-              <span>🧩 میتیگیشن: ${escHtml(t.mitigation || '—')}</span>
-              <span>⏱️ مدت: ${durTxt ? escHtml(durTxt + durWarn) : 'ثبت نشده'}</span>
-            </div>
-            ${(t.traps && t.traps.length) ? `<div class="traps">${t.traps.map(tr => `<span class="badge b-rose">${escHtml(tr)}</span>`).join('')}</div>` : ''}
-            ${t.note ? `<div class="note-box"><strong>یادداشت معامله:</strong> ${escHtml(t.note)}</div>` : ''}
-            ${(afterLbl || t.afterNote) ? `<div class="note-box after-box"><strong>🔭 پیگیری بعد معامله:</strong> ${escHtml(afterLbl)}${t.afterNote ? ` — ${escHtml(t.afterNote)}` : ''}</div>` : ''}
-            ${(entryImg || afterImg) ? `
-              <div class="img-grid">
-                ${entryImg ? `<figure><figcaption>📸 لحظه معامله</figcaption><img src="${entryImg}" onclick="openZoom(this.src, '📸 لحظه معامله — معامله #${fa(idx + 1)}')" alt="Entry" /></figure>` : ''}
-                ${afterImg ? `<figure><figcaption>🔭 بعد از معامله</figcaption><img src="${afterImg}" onclick="openZoom(this.src, '🔭 بعد از معامله — معامله #${fa(idx + 1)}')" alt="After" /></figure>` : ''}
-              </div>
-            ` : ''}
-          </article>
-        `;
-      }).join('') : '<div class="card" style="text-align:center;color:#94a3b8;">هیچ معامله‌ای در این بازه ثبت نشده است.</div>';
-
-      return `<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>گزارش اجرای آتیلا — حساب 3659064</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #090d16; color: #f3f4f6; font-family: Tahoma, system-ui, -apple-system, sans-serif; line-height: 1.7; padding: 18px; }
-  .wrap { max-width: 920px; margin: 0 auto; }
-  .card { background: #121929; border: 1px solid #1e293b; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
-  .stat { background: #0b1120; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; text-align: center; }
-  .stat-lbl { font-size: 11px; color: #94a3b8; }
-  .stat-val { font-size: 16px; font-weight: 900; margin-top: 3px; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-left: 5px; }
-  .b-green { background: rgba(16,185,129,.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
-  .b-rose { background: rgba(244,63,94,.16); color: #fda4af; border: 1px solid rgba(244,63,94,.4); }
-  .b-amber { background: rgba(245,158,11,.16); color: #fcd34d; border: 1px solid rgba(245,158,11,.4); }
-  .b-sky { background: rgba(56,189,248,.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
-  .num { font-weight: 900; color: #f59e0b; margin-left: 6px; }
-  .pnl { font-family: monospace; font-size: 17px; font-weight: 900; direction: ltr; }
-  .meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #94a3b8; margin-top: 10px; }
-  .traps { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .note-box { background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; margin-top: 9px; }
-  .after-box { border-color: rgba(56,189,248,.4); color: #e0f2fe; }
-  .img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
-  figure { background: #0b1120; border: 1px solid #1e293b; border-radius: 12px; padding: 8px; }
-  figcaption { font-size: 11.5px; font-weight: 800; color: #cbd5e1; margin-bottom: 6px; }
-  figure img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 8px; cursor: zoom-in; background: #05080f; }
-  .print-btn { background: #f59e0b; color: #090d16; border: none; padding: 9px 16px; border-radius: 11px; font-weight: 900; font-size: 13px; cursor: pointer; }
-  #zoom { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 999; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
-  #zoom.open { display: flex; }
-  #zoom img { max-width: 96vw; max-height: 80vh; border-radius: 10px; }
-  #zoom-bar { width: 100%; max-width: 900px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  @media print {
-    body { background: #fff; color: #111827; padding: 0; }
-    .card, .stat, .note-box, figure { background: #fff; color: #111827; border-color: #cbd5e1; break-inside: avoid; }
-    .print-btn, #zoom { display: none !important; }
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="card">
-    <div class="row-between">
-      <div>
-        <h1 style="font-size:19px;color:#f59e0b;">📊 گزارش کامل اجرای آتیلا — حساب پراپ 3659064</h1>
-        <div style="font-size:12px;color:#94a3b8;margin-top:3px;">
-          تاریخ گزارش: ${escHtml(formatPersianDateTime(Date.now()))} | بازه: <strong>${scope === 'today' ? 'فقط امروز' : 'کل ژورنال'}</strong>
+      const cards = list.map((t, i) => `
+        <div class="card">
+          <div class="row">
+            <div><strong>#${fa(i + 1)}</strong> | ${t.marketPower === 'sell' ? '🔴 سلر' : '🟢 بایر'} | ${escHtml(t.outcome.toUpperCase())}</div>
+            <div style="font-weight:900;direction:ltr;color:${t.pnl >= 0 ? '#10b981' : '#ef4444'}">${t.pnl >= 0 ? '+' : ''}$${Number(t.pnl).toFixed(2)}</div>
+          </div>
+          <div class="meta">📅 ${escHtml(t.dateLabel)} | 📍 ${escHtml(t.marketLocation || '—')} | 🧩 میتیگیشن: ${escHtml(t.mitigation || '—')} | ⏱ ${escHtml(formatDurFa(t.durationSec) || 'ثبت نشده')}</div>
+          ${t.traps.length ? `<div class="meta" style="color:#fda4af">⚠️ تله‌ها: ${escHtml(t.traps.join(' • '))}</div>` : ''}
+          ${t.note ? `<div class="box"><strong>یادداشت:</strong> ${escHtml(t.note)}</div>` : ''}
+          ${(t.postDirection || t.postNote) ? `<div class="box" style="border-color:#38bdf8"><strong>🔭 بعد معامله:</strong> ${t.postDirection === 'aligned' ? '✅ با جهت من رفت' : t.postDirection === 'opposite' ? '❌ خلاف جهت رفت' : '➖ رنج'} ${t.postNote ? '— ' + escHtml(t.postNote) : ''}</div>` : ''}
+          <div class="imgs">
+            ${t.image ? `<figure><figcaption>📸 لحظه معامله</figcaption><img src="${t.image}" onclick="zoom(this.src)" /></figure>` : ''}
+            ${t.postImage ? `<figure><figcaption>🔭 بعد از معامله</figcaption><img src="${t.postImage}" onclick="zoom(this.src)" /></figure>` : ''}
+          </div>
         </div>
-      </div>
-      <button class="print-btn" onclick="window.print()">🖨️ چاپ / ذخیره PDF</button>
-    </div>
-    <div class="grid-4">
-      <div class="stat"><div class="stat-lbl">موجودی زنده (پایه $${state.settings.baseBalance})</div><div class="stat-val" style="color:#f59e0b;direction:ltr;">$${bal.toFixed(2)}</div></div>
-      <div class="stat"><div class="stat-lbl">سپر تا $880 / هدف احیا $930</div><div class="stat-val" style="color:${buf < 25 ? '#f43f5e' : '#10b981'};direction:ltr;">$${buf.toFixed(2)}</div></div>
-      <div class="stat"><div class="stat-lbl">سود/زیان خالص این بازه</div><div class="stat-val" style="color:${scopePnl >= 0 ? '#10b981' : '#f43f5e'};direction:ltr;">${scopePnl >= 0 ? '+' : ''}$${scopePnl.toFixed(2)}</div></div>
-      <div class="stat"><div class="stat-lbl">نمره اجرای قوانین</div><div class="stat-val" style="color:#10b981;">${fa(score)}٪</div></div>
-      <div class="stat"><div class="stat-lbl">تعداد معاملات</div><div class="stat-val">${fa(list.length)} معامله</div></div>
-      <div class="stat"><div class="stat-lbl">TP / BE / پلن SL / جک SL</div><div class="stat-val" style="font-size:13px;">${fa(tpC)} / ${fa(beC)} / ${fa(slPlanC)} / ${fa(slJackC)}</div></div>
-      <div class="stat"><div class="stat-lbl">میانگین زمان باز ماندن</div><div class="stat-val" style="font-size:13px;color:#38bdf8;">${dStats.avgAll !== null ? escHtml(formatDurationFa(dStats.avgAll)) : '—'}</div></div>
-      <div class="stat"><div class="stat-lbl">بالای ۴۰ ثانیه (قانون زورا)</div><div class="stat-val" style="font-size:13px;color:#10b981;">${dStats.over40Pct !== null ? fa(dStats.over40Pct) + '٪' : '—'}</div></div>
-    </div>
-  </header>
+      `).join('');
 
-  <section class="card">
-    <h2 style="font-size:14.5px;color:#38bdf8;margin-bottom:8px;">⏱️ تحلیل زمان معاملات و 🎯 دقت جهت‌یابی بعد از معامله</h2>
-    <div class="grid-4">
-      <div class="stat"><div class="stat-lbl">میانگین TP</div><div class="stat-val" style="font-size:13px;color:#10b981;">${dStats.avgTp !== null ? escHtml(formatDurationFa(dStats.avgTp)) : '—'}</div></div>
-      <div class="stat"><div class="stat-lbl">میانگین SL</div><div class="stat-val" style="font-size:13px;color:#f43f5e;">${dStats.avgSl !== null ? escHtml(formatDurationFa(dStats.avgSl)) : '—'}</div></div>
-      <div class="stat"><div class="stat-lbl">کوتاه‌ترین / طولانی‌ترین</div><div class="stat-val" style="font-size:12px;">${dStats.min !== null ? escHtml(formatDurationFa(dStats.min)) : '—'} / ${dStats.max !== null ? escHtml(formatDurationFa(dStats.max)) : '—'}</div></div>
-      <div class="stat"><div class="stat-lbl">دقت جهت‌یابی بعد معامله</div><div class="stat-val" style="font-size:12.5px;color:#10b981;">${accPct !== null ? `${fa(accPct)}٪ (✅${fa(alignedC)} ❌${fa(oppC)} ⚖️${fa(rngC)})` : 'ثبت نشده'}</div></div>
-    </div>
-    ${trapEntries.length ? `<div class="note-box" style="margin-top:10px;border-color:rgba(244,63,94,.4);"><strong>⚠️ پرتکرارترین تله‌های جک:</strong> ${trapEntries.map(([k, v]) => `${escHtml(k)} (${fa(v)} بار)`).join(' • ')}</div>` : ''}
-  </section>
-
-  <main>${cardsHtml}</main>
-</div>
-<div id="zoom" onclick="this.classList.remove('open')">
-  <div id="zoom-bar" onclick="event.stopPropagation()">
-    <span id="zoom-cap" style="font-weight:800;font-size:13px;"></span>
-    <button class="print-btn" style="background:#f43f5e;color:#fff;" onclick="document.getElementById('zoom').classList.remove('open')">✕ بستن</button>
+      return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>گزارش منتور آتیلا</title>
+<style>
+body{background:#090d16;color:#f3f4f6;font-family:Tahoma,sans-serif;padding:16px;line-height:1.7;max-width:900px;margin:0 auto}
+.card{background:#121929;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px}
+.kpi{background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:10px;text-align:center}
+.meta{font-size:12px;color:#94a3b8;margin-top:6px}
+.box{background:#0b1120;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+figure{margin:0;background:#0b1120;padding:8px;border-radius:10px;border:1px solid #1e293b}
+figcaption{font-size:11px;margin-bottom:5px;color:#cbd5e1}
+img{width:100%;max-height:280px;object-fit:contain;border-radius:8px;cursor:zoom-in}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+td,th{border:1px solid #1e293b;padding:6px 10px;text-align:right}
+button{background:#f59e0b;color:#090d16;border:none;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer}
+#z{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;align-items:center;justify-content:center;padding:16px}
+#z.on{display:flex}#z img{max-width:95vw;max-height:88vh}
+@media print{body{background:#fff;color:#000}.card,.kpi,.box,figure{background:#fff;color:#000;border-color:#ccc;break-inside:avoid}button,#z{display:none!important}}
+</style></head><body>
+<div class="card">
+  <div class="row"><h2>📊 گزارش کامل اجرای آتیلا (${scope === 'today' ? 'فقط امروز' : 'کل ژورنال'})</h2><button onclick="window.print()">🖨️ چاپ / PDF</button></div>
+  <div class="grid">
+    <div class="kpi"><div>موجودی زنده</div><strong style="color:#f59e0b;direction:ltr">$${bal.toFixed(2)}</strong></div>
+    <div class="kpi"><div>سود/زیان بازه</div><strong style="direction:ltr">${scopePnl >= 0 ? '+' : ''}$${scopePnl.toFixed(2)}</strong></div>
+    <div class="kpi"><div>نمره اجرا</div><strong style="color:#10b981">${fa(score)}٪</strong></div>
+    <div class="kpi"><div>میانگین زمان</div><strong>${escHtml(formatDurFa(d.avgAll) || '—')}</strong></div>
   </div>
-  <img id="zoom-img" src="" alt="Zoom" onclick="event.stopPropagation()" />
+  ${trapsHtml ? `<table><tr><th>تله جک</th><th>تکرار</th></tr>${trapsHtml}</table>` : ''}
 </div>
-<script>
-  function openZoom(src, cap) {
-    document.getElementById('zoom-img').src = src;
-    document.getElementById('zoom-cap').textContent = cap;
-    document.getElementById('zoom').classList.add('open');
-  }
-<\/script>
-</body>
-</html>`;
+${cards || '<div class="card">معامله‌ای در این بازه ثبت نشده است.</div>'}
+<div id="z" onclick="this.classList.remove('on')"><img id="zi" src=""/></div>
+<script>function zoom(s){document.getElementById('zi').src=s;document.getElementById('z').classList.add('on')}<\/script>
+</body></html>`;
     }
 
-    async function shareMentorReportFile() {
-      const html = buildMentorHtmlReport(mentorScope);
-      const filename = `atila-mentor-report-${todayKey()}.html`;
+    async function shareMentorHtml() {
+      const html = buildMentorHtml(mentorScope);
+      const name = `atila-mentor-report-${todayKey()}.html`;
       try {
-        const file = new File([html], filename, { type: 'text/html' });
+        const file = new File([html], name, { type: 'text/html' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'گزارش کامل اجرای آتیلا برای منتور',
-            text: `گزارش کامل معاملات و اسکرین‌شات‌ها (${mentorScope === 'today' ? 'فقط امروز' : 'کل ژورنال'})`
-          });
-          showToast('فایل گزارش آماده اشتراک‌گذاری شد 📤');
+          await navigator.share({ files: [file], title: 'گزارش کامل منتور آتیلا' });
           return;
         }
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
-      downloadMentorReportFile();
+      downloadMentorHtml();
     }
 
-    function downloadMentorReportFile() {
-      const html = buildMentorHtmlReport(mentorScope);
-      const filename = `atila-mentor-report-${todayKey()}.html`;
+    function downloadMentorHtml() {
+      const html = buildMentorHtml(mentorScope);
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = `atila-mentor-report-${todayKey()}.html`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('فایل HTML گزارش کامل دانلود شد 📄');
+      showToast('فایل گزارش HTML دانلود شد 📄');
     }
 
-    function copyMentorReport() {
-// ... existing code ...
+    // =========================================================================
+    // تب ۳: جملات طلایی
+    // =========================================================================
+    function renderQuotes() {
+      const sorted = [...state.quotes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      document.getElementById('quotes-list').innerHTML = sorted.map(q => `
+        <div class="card space-y-2 ${q.pinned ? 'border-amber-500/50 bg-amber-500/5' : ''}">
+          <p class="text-xs leading-6 text-slate-200">«${q.text}»</p>
+          <div class="flex items-center justify-end gap-2">
+            <button class="btn-sm ${q.pinned ? 'text-amber-300 border-amber-500/40' : ''}" onclick="togglePinQuote('${q.id}')">${q.pinned ? '📌 پین‌شده' : '📌 پین کن'}</button>
+            ${q.custom ? `<button class="btn-sm text-red-300 border-red-500/40" onclick="deleteQuote('${q.id}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addCustomQuote() {
+      const inp = document.getElementById('new-quote-in');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.quotes.unshift({ id: 'qc_' + Date.now(), text: txt, pinned: false, custom: true });
+      inp.value = '';
+      saveState();
+      renderQuotes();
+      showToast('جمله اضافه شد 💎');
+    }
+
+    function togglePinQuote(id) {
+      state.quotes.forEach(q => { if (q.id === id) q.pinned = !q.pinned; });
+      saveState();
+      renderQuotes();
+    }
+
+    function deleteQuote(id) {
+      state.quotes = state.quotes.filter(q => q.id !== id);
+      saveState();
+      renderQuotes();
+    }
+
+    // =========================================================================
+    // تب ۴: تنظیمات و بکاپ/بازیابی
+    // =========================================================================
+    function renderSettings() {
+      document.getElementById('set-base-bal').value = state.settings.baseBalance;
+      document.getElementById('set-max-trades').value = state.settings.maxDailyTrades;
+      document.getElementById('set-fast-test').checked = Boolean(state.settings.fastTestMode);
+      setSlCapUI(state.settings.maxDailySl);
+
+      const raw = localStorage.getItem(STORAGE_KEY) || '';
+      const kb = (new Blob([raw]).size / 1024).toFixed(1);
+      const lb = state.settings.lastBackup ? ` | آخرین بکاپ: ${state.settings.lastBackup}` : '';
+      document.getElementById('backup-meta').textContent = `حجم: ${fa(kb)} KB${lb}`;
+    }
+
+    function setSlCapUI(v) {
+      document.getElementById('slcap-2').className = `chip text-center ${v === 2 ? 'sel-amber' : ''}`;
+      document.getElementById('slcap-3').className = `chip text-center ${v === 3 ? 'sel-emerald' : ''}`;
+    }
+
+    function setSlCap(v) {
+      state.settings.maxDailySl = v;
+      setSlCapUI(v);
+      saveState();
+      renderHeaderAndDashboard();
+    }
+
+    function saveAccountSettings() {
+      const b = parseFloat(document.getElementById('set-base-bal').value);
+      const m = parseInt(document.getElementById('set-max-trades').value, 10);
+      if (!isNaN(b)) state.settings.baseBalance = b;
+      if (!isNaN(m) && m >= 1) state.settings.maxDailyTrades = m;
+      saveState();
+      renderHeaderAndDashboard();
+      showToast('تنظیمات ذخیره شد ✅');
+    }
+
+    function toggleFastTest(checked) {
+      state.settings.fastTestMode = checked;
+      saveState();
+      renderHeaderAndDashboard();
+      showToast(checked ? '⚡ حالت تست سریع (۱۰ ثانیه‌ای) روشن شد' : 'حالت عادی فعال شد');
+    }
+
+    function toggleSound() {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      saveState();
+      renderHeaderAndDashboard();
+    }
+
+    function downloadBackupJson() {
+      state.settings.lastBackup = formatFaDateTime(Date.now());
+      saveState();
+      const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `motive-choice-backup-${todayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      renderSettings();
+      showToast('فایل بکاپ دانلود شد 💾');
+    }
+
+    function copyBackupText() {
+      state.settings.lastBackup = formatFaDateTime(Date.now());
+      saveState();
+      const txt = JSON.stringify(state);
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('متن بکاپ کپی شد 📋');
+      } catch (e) {
+        showToast('خطا در کپی کردن');
+      }
+      document.body.removeChild(ta);
+      renderSettings();
+    }
+
+    function applyRestoredData(jsonStr) {
+      try {
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed || typeof parsed !== 'object') throw new Error();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        loadState();
+        renderHeaderAndDashboard();
+        renderJournal();
+        renderSettings();
+        showToast('بکاپ با موفقیت بازیابی شد ♻️');
+      } catch (e) {
+        showToast('⚠️ فایل یا متن بکاپ نامعتبر است');
+      }
+    }
+
+    function restoreBackupFile(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => applyRestoredData(ev.target.result);
+      r.readAsText(f);
+      inp.value = '';
+    }
+
+    function restoreBackupText() {
+      const txt = document.getElementById('restore-text-in').value.trim();
+      if (!txt) return showToast('ابتدا متن بکاپ را پیست کن');
+      applyRestoredData(txt);
+      document.getElementById('restore-text-in').value = '';
+    }
+
+    // =========================================================================
+    // شروع برنامه
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderStep1Checks();
+      renderStep4Checks();
+      goToStep(state.wizard.step || 1);
+      renderHeaderAndDashboard();
+    });
+  </script>
+</body>
+</html>
