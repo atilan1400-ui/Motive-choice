@@ -1,6 +1,140 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="dark">
 <head>
+  <script>
+(function () {
+  const STORAGE_KEY = 'motive_choice_atila_v1';
+  const DONE_KEY = 'mc_v1_restore_done';
+
+  function compressDataUrl(dataUrl, maxDim, quality) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+        return resolve(dataUrl || null);
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        } catch (e) {
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  function normalizeBackup(raw) {
+    const src = (raw && typeof raw === 'object')
+      ? (raw.data && typeof raw.data === 'object' ? raw.data : (raw.state && typeof raw.state === 'object' ? raw.state : raw))
+      : null;
+    if (!src || !Array.isArray(src.entries)) {
+      throw new Error('ساختار فایل معتبر نیست (لیست entries پیدا نشد).');
+    }
+    let existing = {};
+    try { existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) {}
+    const entries = src.entries.map((item) => Object.assign({
+      durationSec: null,
+      afterImage: null,
+      afterDirection: null,
+      afterNote: ''
+    }, item));
+    return Object.assign({}, existing, src, {
+      entries,
+      dailyReflections: Array.isArray(src.dailyReflections) ? src.dailyReflections : (existing.dailyReflections || [])
+    });
+  }
+
+  async function restoreFile(file, statusEl) {
+    statusEl.textContent = 'در حال خواندن فایل...';
+    const text = await file.text();
+    const parsed = JSON.parse(text.replace(/^\uFEFF/, '').trim());
+    const merged = normalizeBackup(parsed);
+
+    const levels = [
+      { maxDim: 900, quality: 0.65 },
+      { maxDim: 650, quality: 0.50 },
+      { maxDim: 480, quality: 0.40 }
+    ];
+
+    let finalKB = 0;
+    for (let i = 0; i < levels.length; i++) {
+      const { maxDim, quality } = levels[i];
+      statusEl.textContent = 'فشرده‌سازی عکس‌ها (مرحله ' + (i + 1) + ')...';
+      const compressed = [];
+      for (const e of merged.entries) {
+        const copy = Object.assign({}, e);
+        if (copy.image) copy.image = await compressDataUrl(copy.image, maxDim, quality);
+        if (copy.afterImage) copy.afterImage = await compressDataUrl(copy.afterImage, maxDim, quality);
+        compressed.push(copy);
+      }
+      merged.entries = compressed;
+      const serialized = JSON.stringify(merged);
+      finalKB = Math.round(serialized.length / 1024);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(DONE_KEY, '1');
+        alert('✅ بازیابی موفق!\n' + merged.entries.length + ' معامله و ' + merged.dailyReflections.length + ' یادداشت بازیابی شد.\nحجم نهایی: ' + finalKB + ' کیلوبایت');
+        location.reload();
+        return;
+      } catch (err) {
+        if (i === levels.length - 1) {
+          throw new Error('حافظه آیفون پر است (' + finalKB + ' KB): ' + err.message);
+        }
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem(DONE_KEY) === '1') return;
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,12px) + 8px);left:12px;right:12px;z-index:99999;background:#1e293b;border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);direction:rtl;';
+
+    const label = document.createElement('label');
+    label.style.cssText = 'background:#0284c7;color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;';
+    label.textContent = '🛠️ بازیابی بکاپ v1';
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.style.display = 'none';
+    label.appendChild(input);
+
+    const status = document.createElement('span');
+    status.style.cssText = 'color:#e2e8f0;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;';
+    status.textContent = 'انتخاب فایل json بکاپ';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '✕';
+    closeBtn.style.cssText = 'background:transparent;border:none;color:#94a3b8;font-size:16px;padding:4px 6px;cursor:pointer;';
+    closeBtn.onclick = () => bar.remove();
+
+    input.onchange = async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        await restoreFile(f, status);
+      } catch (err) {
+        status.textContent = 'خطا: ' + err.message;
+        alert('❌ خطا در بازیابی:\n' + err.message);
+      } finally {
+        input.value = '';
+      }
+    };
+
+    bar.append(label, status, closeBtn);
+    document.body.appendChild(bar);
+  });
+})();
+</script>
   <meta charset="UTF-8" />
   <!-- تگ‌های کامل PWA آیفون و نمایش تمام‌صفحه -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
