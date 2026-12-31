@@ -48,29 +48,26 @@
           c.height = size;
           const ctx = c.getContext('2d');
 
-          // پس‌زمینه تیره با گرادیان
           const bg = ctx.createLinearGradient(0, 0, size, size);
           bg.addColorStop(0, '#0f172a');
           bg.addColorStop(1, '#090d16');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, size, size);
 
-          // حاشیه طلایی ظریف
           const pad = size * 0.08;
           ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
           ctx.lineWidth = size * 0.025;
           ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.22) : ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+          if (ctx.roundRect) ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.22);
+          else ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
           ctx.stroke();
 
-          // حلقه هدف طلایی
           ctx.strokeStyle = '#f59e0b';
           ctx.lineWidth = size * 0.045;
           ctx.beginPath();
           ctx.arc(size / 2, size / 2, size * 0.28, 0, Math.PI * 2);
           ctx.stroke();
 
-          // نقطه مرکزی زمردی
           ctx.fillStyle = '#10b981';
           ctx.beginPath();
           ctx.arc(size / 2, size / 2, size * 0.1, 0, Math.PI * 2);
@@ -113,13 +110,11 @@
         mLink.rel = 'manifest';
         mLink.href = URL.createObjectURL(blob);
         document.head.appendChild(mLink);
-      } catch (e) {
-        // در صورت عدم پشتیبانی، بدون خطا ادامه می‌دهد
-      }
+      } catch (e) {}
     })();
   </script>
 
-  <!-- استایل‌های پایه و فالبک کامل برای کارکرد بی‌نقص حتی با اینترنت ضعیف -->
+  <!-- استایل‌های پایه و فالبک کامل برای کارکرد بی‌نقص روی iOS -->
   <style>
     :root {
       --bg: #090d16;
@@ -399,6 +394,69 @@
       padding: 6px;
     }
 
+    /* تقویم دوزبانه شمسی و میلادی */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day-hdr {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #64748b;
+      padding: 4px 0;
+    }
+    .cal-cell {
+      position: relative;
+      min-height: 46px;
+      border-radius: 11px;
+      border: 1px solid #1e293b;
+      background: #0b1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 2px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+    .cal-cell:active { transform: scale(0.94); }
+    .cal-cell.is-today {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.09);
+    }
+    .cal-cell.is-selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+    .cal-cell-main {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1.1;
+    }
+    .cal-cell-sub {
+      font-size: 8.5px;
+      color: #64748b;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+    .cal-dot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
     /* مودال‌ها و لایت‌باکس */
     .modal-backdrop {
       position: fixed;
@@ -520,7 +578,7 @@
             </div>
             <div class="check-row" id="s1-c2" onclick="toggleStep1Check(2)">
               <div class="check-box"></div>
-              <div class="text-xs leading-6 text-slate-200">نقطه‌ی صفر ذهنم را ریست کردم (<span class="text-amber-400 font-bold ltr">$899.40</span> نه <span class="ltr">$1,000</span>) و اعداد را فقط امتیاز بازی می‌بینم.</div>
+              <div class="text-xs leading-6 text-slate-200">نقطه‌ی صفر ذهنم را ریست کردم (<span id="s1-live-bal" class="text-amber-400 font-bold ltr mono">$899.40</span> نه <span class="ltr">$1,000</span>) و اعداد را فقط امتیاز بازی می‌بینم.</div>
             </div>
             <div class="check-row" id="s1-c3" onclick="toggleStep1Check(3)">
               <div class="check-box"></div>
@@ -599,7 +657,7 @@
             <button onclick="openHelloJackModal()" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-red-500/20 text-red-300 border border-red-500/40">🚨 آژیر «سلام جک»</button>
           </div>
 
-          <!-- ۱. انتخاب قدرت مارکت (اگر هنوز قفل نشده) -->
+          <!-- ۱. انتخاب قدرت مارکت -->
           <div id="s4-power-picker" class="card-inset space-y-2">
             <div class="text-xs font-extrabold text-amber-300">۱. قدرت دست کیه؟ (تا اثبات عکسش قفل می‌ماند)</div>
             <div class="grid grid-cols-2 gap-2">
@@ -632,7 +690,7 @@
             </div>
           </div>
 
-          <!-- ۴. چهار تیک اجباری (شامل دو تیک ردپای توجه) -->
+          <!-- ۴. چهار تیک اجباری -->
           <div class="space-y-2">
             <div class="text-xs font-extrabold text-amber-300">۴. تیک‌های اجباری قبل از کلیک:</div>
             <div class="check-row" id="s4-c1" onclick="toggleStep4Check(1)">
@@ -709,16 +767,69 @@
         </div>
       </section>
 
-      <!-- ==================== تب ۲: ژورنال ==================== -->
+      <!-- ==================== تب ۲: ژورنال + تقویم دوزبانه + آنالیز سشن‌ها ==================== -->
       <section id="tab-journal" class="space-y-3 hidden">
-        <!-- کارت‌های آمار بالا -->
+        <!-- کارت فیلتر تاریخ و تقویم دوزبانه شمسی/میلادی -->
+        <div class="card space-y-2.5">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="jf-today" class="chip text-center py-2" onclick="setJournalFilter('today')">📅 امروز</button>
+            <button type="button" id="jf-all" class="chip sel-amber text-center py-2" onclick="setJournalFilter('all')">📚 همه</button>
+            <button type="button" id="jf-date" class="chip text-center py-2" onclick="setJournalFilter('date', true)">🗓️ انتخاب تاریخ</button>
+          </div>
+
+          <!-- نوار تاریخ انتخاب‌شده با دکمه روز قبل/بعد -->
+          <div id="j-date-nav" class="hidden flex items-center justify-between gap-2 bg-[#0d1321] border border-slate-800 rounded-xl px-2.5 py-2">
+            <button type="button" class="btn-sm px-2.5" onclick="shiftSelectedDate(-1)" title="روز قبل">◀</button>
+            <button type="button" class="flex-1 text-center cursor-pointer bg-transparent border-none text-inherit font-inherit" onclick="toggleDualCalendar()">
+              <div id="j-date-shamsi" class="text-xs font-black text-amber-300">—</div>
+              <div id="j-date-greg" class="text-[10px] text-slate-400 ltr mono">—</div>
+            </button>
+            <button type="button" class="btn-sm px-2.5" onclick="shiftSelectedDate(1)" title="روز بعد">▶</button>
+          </div>
+
+          <!-- ویجت تقویم تعاملی دوزبانه (شمسی و میلادی) -->
+          <div id="dual-calendar-wrap" class="hidden pt-1 border-t border-slate-800 space-y-2.5">
+            <!-- سوییچ نوع تقویم -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="grid grid-cols-2 gap-1 flex-1 bg-[#0b1120] p-1 rounded-xl border border-slate-800">
+                <button type="button" id="cal-mode-jalali" class="text-[11px] font-extrabold py-1.5 rounded-lg bg-amber-500 text-black" onclick="setCalendarMode('jalali')">تقویم شمسی</button>
+                <button type="button" id="cal-mode-greg" class="text-[11px] font-extrabold py-1.5 rounded-lg text-slate-300" onclick="setCalendarMode('greg')">تقویم میلادی</button>
+              </div>
+              <button type="button" class="btn-sm text-[10.5px] border-sky-500/40 text-sky-300" onclick="jumpCalendarToday()">امروز</button>
+            </div>
+
+            <!-- هدر ماه و سال -->
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" class="btn-sm px-3" onclick="shiftCalendarMonth(-1)">‹</button>
+              <div class="text-center">
+                <div id="cal-title-main" class="text-xs font-black text-white">—</div>
+                <div id="cal-title-sub" class="text-[10px] text-slate-400">—</div>
+              </div>
+              <button type="button" class="btn-sm px-3" onclick="shiftCalendarMonth(1)">›</button>
+            </div>
+
+            <!-- شبکه ۷ ستونه روزهای ماه -->
+            <div id="cal-headers" class="cal-grid"></div>
+            <div id="cal-days" class="cal-grid"></div>
+
+            <!-- راهنمای نقاط رنگی -->
+            <div class="flex items-center justify-center gap-3 text-[10px] text-slate-400 pt-1">
+              <span class="flex items-center gap-1"><span class="cal-dot bg-emerald-400"></span>سود</span>
+              <span class="flex items-center gap-1"><span class="cal-dot bg-red-400"></span>ضرر</span>
+              <span class="flex items-center gap-1"><span class="cal-dot bg-sky-400"></span>سربه‌سر</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- کارت‌های آمار بالا (هماهنگ با فیلتر فعال) -->
         <div class="grid grid-cols-2 gap-2">
           <div class="card text-center py-3">
             <div class="text-[10.5px] text-slate-400">نمره اجرای قوانین</div>
             <div id="j-score" class="text-2xl font-black text-emerald-400 mt-0.5">۱۰۰٪</div>
             <div id="j-counts" class="text-[10px] text-slate-400 mt-0.5">۰ معامله</div>
+            <div id="j-scope-pnl" class="text-[11px] font-black ltr mono mt-0.5 text-slate-300">$0.00</div>
           </div>
-          <div class="card text-center py-3">
+          <div class="card text-center py-3 flex flex-col justify-center">
             <div class="text-[10.5px] text-slate-400">🎯 دقت جهت‌یابی بعد معامله</div>
             <div id="j-post-acc" class="text-xl font-black text-sky-400 mt-0.5">—</div>
             <div id="j-post-sub" class="text-[10px] text-slate-400 mt-0.5">هنوز ثبت نشده</div>
@@ -743,9 +854,14 @@
         <!-- لیست کارت‌های معاملات -->
         <div id="journal-list" class="space-y-3"></div>
 
-        <!-- کارت خلاصه و میانگین تایم معاملات در انتها -->
-        <div class="card space-y-2.5">
-          <div class="text-xs font-black text-sky-300">📊 خلاصه و میانگین تایم معاملات</div>
+        <!-- کارت جامع خلاصه تایم معاملات و عملکرد سشن‌ها -->
+        <div class="card space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-black text-sky-300">📊 خلاصه تایم معاملات و عملکرد سشن‌ها</div>
+            <span id="summary-scope-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">کل ژورنال</span>
+          </div>
+
+          <!-- بخش الف: میانگین تایم معاملات -->
           <div class="grid grid-cols-2 gap-2 text-center">
             <div class="card-inset">
               <div class="text-[10px] text-slate-400">میانگین کل معاملات</div>
@@ -768,6 +884,16 @@
               <div id="dur-minmax" class="text-xs font-bold text-slate-200 mt-0.5">—</div>
             </div>
           </div>
+
+          <!-- بخش ب: سود و زیان خودکار سشن‌ها (بر اساس ساعت تهران) -->
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-black text-amber-300">🌍 سود و ضرر هر سشن (خودکار)</div>
+              <span class="text-[9.5px] text-slate-400">به وقت تهران</span>
+            </div>
+            <div id="session-stats-list" class="space-y-2"></div>
+            <div id="session-highlights" class="hidden grid grid-cols-2 gap-2 pt-1"></div>
+          </div>
         </div>
       </section>
 
@@ -785,7 +911,7 @@
       <section id="tab-settings" class="space-y-3 hidden">
         <!-- نشان نسخه برای تایید دیپلوی -->
         <div class="flex items-center justify-between bg-amber-500/10 border border-amber-500/35 rounded-2xl px-3.5 py-2.5">
-          <span class="text-xs font-black text-amber-300">نسخه 3.2 • PWA پایدار</span>
+          <span class="text-xs font-black text-amber-300">نسخه 3.3 • تقویم و سشن‌ها</span>
           <span class="text-[10.5px] font-bold text-emerald-300">حافظه متصل ✓</span>
         </div>
 
@@ -823,7 +949,7 @@
           <input id="set-fast-test" type="checkbox" class="w-6 h-6 accent-amber-500 cursor-pointer" onchange="toggleFastTest(this.checked)" />
         </div>
 
-        <!-- پشتیبان‌گیری و بازیابی (ارتقایافته با فشرده‌سازی خودکار و سازگار با iOS) -->
+        <!-- پشتیبان‌گیری و بازیابی (با فشرده‌سازی خودکار و سازگار با iOS) -->
         <div class="card space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-black text-sky-300">💾 پشتیبان‌گیری و بازیابی</h3>
@@ -895,10 +1021,8 @@
         <div id="lock-sigh-txt" class="text-xs font-bold text-sky-300 hidden"></div>
       </div>
 
-      <!-- جمله طلایی تصادفی -->
       <div class="card-inset border-amber-500/35 text-xs text-amber-100 leading-6 text-center" id="lock-quote"></div>
 
-      <!-- فرم اجباری ثبت استاپ در ژورنال -->
       <div id="lock-journal-box" class="card space-y-3">
         <div class="text-xs font-black text-white">📝 ژورنال اجباری این استاپ (تست ۲ ثانیه‌ای):</div>
 
@@ -918,7 +1042,6 @@
           <button type="button" id="lk-type-jack" class="chip text-center" onclick="selectSlType('sl_jack')">⚠️ استاپ جک (تخلف)</button>
         </div>
 
-        <!-- ۱۲ تله جک -->
         <div id="lk-traps-wrap" class="hidden space-y-1.5">
           <div class="text-[11px] font-bold text-red-300">کدام تله‌های جک فعال شد؟ (چندانتخابی)</div>
           <div id="lk-traps-list" class="grid grid-cols-1 gap-1.5"></div>
@@ -996,6 +1119,18 @@
       <div class="flex items-center justify-between">
         <h3 id="tf-title" class="text-sm font-black text-amber-400">➕ ثبت معامله دستی</h3>
         <button onclick="closeModal('modal-trade-form')" class="text-slate-400 text-lg">✕</button>
+      </div>
+
+      <!-- انتخاب تاریخ و ساعت معامله (برای تقویم و سشن خودکار) -->
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">📅 تاریخ معامله (میلادی)</label>
+          <input id="tf-date" type="date" class="field ltr mono text-xs" />
+        </div>
+        <div>
+          <label class="text-[10.5px] text-slate-400 block mb-1">⏰ ساعت (تشخیص سشن)</label>
+          <input id="tf-time" type="time" class="field ltr mono text-xs" />
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
@@ -1126,9 +1261,10 @@
         <h3 class="text-sm font-black text-sky-400">📤 خروجی گزارش کامل برای منتور</h3>
         <button onclick="closeModal('modal-mentor')" class="text-slate-400 text-lg">✕</button>
       </div>
-      <p class="text-xs text-slate-300 leading-5">یک فایل HTML آفلاین همراه با تمام آمار، مدت زمان معاملات، تله‌های جک و تمام اسکرین‌شات‌های <strong>لحظه معامله</strong> و <strong>بعد از معامله</strong> ساخته می‌شود.</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="mr-today" class="chip sel-sky text-center" onclick="setMentorScope('today')">📅 فقط امروز</button>
+      <p class="text-xs text-slate-300 leading-5">یک فایل HTML آفلاین همراه با تمام آمار، جدول <strong>سود و ضرر هر سشن</strong>، تله‌های جک و تمام اسکرین‌شات‌ها ساخته می‌شود.</p>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" id="mr-today" class="chip sel-sky text-center" onclick="setMentorScope('today')">📅 امروز</button>
+        <button type="button" id="mr-date" class="chip text-center" onclick="setMentorScope('date')">🗓️ تاریخ فعلی</button>
         <button type="button" id="mr-all" class="chip text-center" onclick="setMentorScope('all')">📚 کل ژورنال</button>
       </div>
       <div id="mr-preview" class="card-inset text-xs text-center text-slate-200"></div>
@@ -1174,7 +1310,7 @@
     </div>
   </div>
 
-  <!-- ==================== لایت‌باکس پیشرفته و اصلاح‌شده عکس چارت ==================== -->
+  <!-- ==================== لایت‌باکس پیشرفته عکس چارت ==================== -->
   <div id="modal-lightbox" class="hidden fixed inset-0 z-[200] bg-black/95 flex flex-col" onclick="if (event.target === this) closeLightbox();">
     <div class="flex items-center justify-between px-4 pb-2 border-b border-slate-800 shrink-0" style="padding-top: max(18px, env(safe-area-inset-top));">
       <button onclick="closeLightbox()" class="px-4 py-2 rounded-xl bg-red-600 text-white font-black text-xs shadow-lg">✕ بستن</button>
@@ -1201,15 +1337,15 @@
 
   <script>
     // =========================================================================
-    // کلیدهای ذخیره‌سازی و مقادیر پیش‌فرض (سازگار ۱۰۰٪ با نسخه‌های قبلی)
+    // کلیدهای ذخیره‌سازی و مقادیر پیش‌فرض (سازگار ۱۰۰٪ با تمام نسخه‌های قبلی)
     // =========================================================================
     const STORAGE_KEY = 'motive_choice_atila_v1';
+    const SAFETY_KEY_V33 = 'motive_choice_atila_v1_pre_v33_safety';
     const TEMP_KEYS_TO_CLEAN = [
       'mc_pending_restore_v2',
       'mc_pending_target_v2',
       'mc_bar_hidden_v2',
-      'mc_v1_restore_done',
-      'motive_choice_atila_v1_pre_v3_safety'
+      'mc_v1_restore_done'
     ];
 
     const JACK_TRAPS = [
@@ -1225,6 +1361,13 @@
       'بستن دستی زودتر از ۴۰ ثانیه / طمع',
       'ورود وسط رنج یا تاچ تارگت',
       'شکستن تایمر ۱۰ دقیقه‌ای'
+    ];
+
+    const TRADING_SESSIONS = [
+      { id: 'asia', name: 'سشن آسیا', icon: '🌏', range: '۰۰:۰۰ تا ۱۱:۲۹', badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35' },
+      { id: 'london', name: 'سشن لندن', icon: '🇬🇧', range: '۱۱:۳۰ تا ۱۶:۲۹', badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+      { id: 'overlap', name: 'هم‌پوشانی لندن–نیویورک', icon: '⚡', range: '۱۶:۳۰ تا ۲۰:۲۹', badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
+      { id: 'ny', name: 'سشن نیویورک', icon: '🇺🇸', range: '۲۰:۳۰ تا ۲۳:۵۹', badgeCls: 'bg-purple-500/15 text-purple-300 border-purple-500/35' }
     ];
 
     const DEFAULT_QUOTES = [
@@ -1250,7 +1393,7 @@
       },
       wizard: {
         step: 1,
-        lockedPower: null, // 'buy' | 'sell' | null
+        lockedPower: null,
         s1Checks: [false, false, false],
         s4Checks: [false, false, false, false],
         location: '',
@@ -1265,6 +1408,14 @@
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let currentTab = 'execute';
     let tempImgs = { mo: null, lk: null, tf: null, tfPost: null, mp: null };
+
+    // وضعیت فیلتر ژورنال و تقویم دوزبانه
+    let journalFilter = 'all'; // 'all' | 'today' | 'date'
+    let selectedDateKey = '';  // YYYY-MM-DD
+    let calendarOpen = false;
+    let calendarMode = 'jalali'; // 'jalali' | 'greg'
+    let calViewJY = 1405, calViewJM = 10;
+    let calViewGY = 2026, calViewGM = 12;
 
     // تایمرها
     let breathInterval = null;
@@ -1289,7 +1440,96 @@
     let confirmCallback = null;
 
     // =========================================================================
-    // ابزارهای کمکی فارسی، زمان، پاک‌سازی حافظه و صدا
+    // موتور دقیق تبدیل تقویم شمسی (جلالی) ↔ میلادی (آفلاین و بدون کتابخانه)
+    // =========================================================================
+    const JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    const GREG_MONTHS = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'جولای', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+    const WEEKDAYS_FA = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+
+    function gregorianToJalali(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      let jy = (gy <= 1600) ? 0 : 979;
+      gy -= (gy <= 1600) ? 621 : 1600;
+      const gy2 = (gm > 2) ? (gy + 1) : gy;
+      let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+      jy += 33 * Math.floor(days / 12053);
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        jy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+      return { jy, jm, jd };
+    }
+
+    function jalaliToGregorian(jy, jm, jd) {
+      let gy = (jy <= 979) ? 621 : 1600;
+      jy -= (jy <= 979) ? 0 : 979;
+      let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      gy += 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
+      }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 1;
+      for (; gm <= 12; gm++) {
+        if (gd <= sal_a[gm]) break;
+        gd -= sal_a[gm];
+      }
+      return { gy, gm, gd };
+    }
+
+    function isJalaliLeap(jy) {
+      const g1 = jalaliToGregorian(jy, 12, 30);
+      const jCheck = gregorianToJalali(g1.gy, g1.gm, g1.gd);
+      return jCheck.jy === jy && jCheck.jm === 12 && jCheck.jd === 30;
+    }
+
+    function getJalaliMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeap(jy) ? 30 : 29;
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function dateKeyFromG(gy, gm, gd) {
+      return `${gy}-${pad2(gm)}-${pad2(gd)}`;
+    }
+
+    function parseDateKey(dk) {
+      const parts = String(dk || '').split('-').map(Number);
+      if (parts.length === 3 && !parts.some(isNaN)) {
+        return { gy: parts[0], gm: parts[1], gd: parts[2] };
+      }
+      const d = new Date();
+      return { gy: d.getFullYear(), gm: d.getMonth() + 1, gd: d.getDate() };
+    }
+
+    function formatShamsiFromKey(dk, withWeekday = false) {
+      const { gy, gm, gd } = parseDateKey(dk);
+      const { jy, jm, jd } = gregorianToJalali(gy, gm, gd);
+      const base = `${fa(jy)}/${fa(pad2(jm))}/${fa(pad2(jd))}`;
+      if (!withWeekday) return base;
+      const wd = WEEKDAYS_FA[new Date(gy, gm - 1, gd).getDay()];
+      return `${wd} ${fa(jd)} ${JALALI_MONTHS[jm - 1]} ${fa(jy)}`;
+    }
+
+    // =========================================================================
+    // ابزارهای کمکی فارسی، زمان، سشن‌ها و صدا
     // =========================================================================
     function cleanupTempStorage() {
       try {
@@ -1301,17 +1541,40 @@
       return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
     }
 
+    function enDigits(s) {
+      return String(s || '')
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
     function todayKey() {
       const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    }
+
+    function currentTimeStr() {
+      const d = new Date();
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function detectSession(timeStr) {
+      const clean = enDigits(timeStr || '');
+      const m = clean.match(/(\d{1,2}):(\d{2})/);
+      if (!m) return TRADING_SESSIONS[1]; // پیش‌فرض لندن
+      const mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      if (mins < 11 * 60 + 30) return TRADING_SESSIONS[0];      // 00:00 - 11:29 آسیا
+      if (mins < 16 * 60 + 30) return TRADING_SESSIONS[1];      // 11:30 - 16:29 لندن
+      if (mins < 20 * 60 + 30) return TRADING_SESSIONS[2];      // 16:30 - 20:29 هم‌پوشانی
+      return TRADING_SESSIONS[3];                               // 20:30 - 23:59 نیویورک
     }
 
     function formatFaDateTime(ts) {
       try {
         const d = new Date(ts || Date.now());
-        const dateStr = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(d);
-        const timeStr = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
-        return `${dateStr} — ${timeStr}`;
+        const dk = dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        const sh = formatShamsiFromKey(dk, false);
+        const tm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        return `${sh} — ${fa(tm)}`;
       } catch (e) {
         return new Date(ts || Date.now()).toLocaleString();
       }
@@ -1420,16 +1683,26 @@
       }
 
       const d = new Date(ts);
-      const dk = t.dateKey || `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const dk = t.dateKey || dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
 
-      let dateLabel = t.dateLabel;
-      if (!dateLabel) {
-        if (t.dateFa) {
-          dateLabel = `${t.dateFa}${t.timeFa ? ' — ' + t.timeFa : ''}`;
-        } else {
-          dateLabel = formatFaDateTime(ts);
-        }
+      // استخراج ساعت دقیق (HH:MM انگلیسی) برای تشخیص خودکار سشن
+      let timeStr = '';
+      if (t.timeStr && /^\d{1,2}:\d{2}$/.test(enDigits(t.timeStr))) {
+        const p = enDigits(t.timeStr).split(':');
+        timeStr = `${pad2(p[0])}:${pad2(p[1])}`;
+      } else if (t.timeFa) {
+        const m = enDigits(t.timeFa).match(/(\d{1,2}):(\d{2})/);
+        if (m) timeStr = `${pad2(m[1])}:${pad2(m[2])}`;
+      } else if (t.dateLabel) {
+        const m = enDigits(t.dateLabel).match(/(\d{1,2}):(\d{2})/);
+        if (m) timeStr = `${pad2(m[1])}:${pad2(m[2])}`;
       }
+      if (!timeStr) {
+        timeStr = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      const shamsiStr = formatShamsiFromKey(dk, false);
+      const dateLabel = `${shamsiStr} — ${fa(timeStr)}`;
 
       const img = t.image || t.screenshot || t.chartImg || '';
       const postImg = t.postImage || t.afterImage || t.afterScreenshot || '';
@@ -1460,6 +1733,7 @@
         durationSec: dur,
         timestamp: ts,
         dateKey: dk,
+        timeStr: timeStr,
         dateLabel: dateLabel
       };
     }
@@ -1474,7 +1748,6 @@
 
     function mergeSettings(srcSettings, existingSettings) {
       const merged = Object.assign({}, DEFAULT_STATE.settings, existingSettings || {}, srcSettings || {});
-      // نگاشت کلیدهای قدیمی تنظیمات
       if (srcSettings && srcSettings.drawdownFloor !== undefined && srcSettings.dangerFloor === undefined) {
         merged.dangerFloor = Number(srcSettings.drawdownFloor);
       }
@@ -1489,6 +1762,9 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
+          if (!localStorage.getItem(SAFETY_KEY_V33)) {
+            try { localStorage.setItem(SAFETY_KEY_V33, raw); } catch (e) {}
+          }
           const parsed = unwrapSchema(JSON.parse(raw));
           if (parsed) {
             state.settings = mergeSettings(parsed.settings, DEFAULT_STATE.settings);
@@ -1518,7 +1794,7 @@
     }
 
     // =========================================================================
-    // محاسبات داشبورد و رندر هدر
+    // محاسبات داشبورد و رندر هدر (شامل آپدیت زنده عدد گام ۱)
     // =========================================================================
     function getLiveBalance() {
       const sum = state.trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
@@ -1537,6 +1813,10 @@
       const todaySl = todayList.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
 
       document.getElementById('dash-bal').textContent = `$${bal.toFixed(2)}`;
+      // آپدیت خودکار عدد موجودی زنده در تیک دوم گام ۱
+      const s1Bal = document.getElementById('s1-live-bal');
+      if (s1Bal) s1Bal.textContent = `$${bal.toFixed(2)}`;
+
       const bufEl = document.getElementById('dash-buf');
       bufEl.textContent = `سپر $${buf.toFixed(2)}`;
       bufEl.className = `text-[9px] ltr ${buf < 15 ? 'text-red-400 font-bold' : 'text-slate-400'}`;
@@ -1562,7 +1842,7 @@
         return `<div class="text-center"><div class="h-1.5 rounded-full ${barCls} mb-1"></div><div class="text-[9px] ${txtCls}">${lbl}</div></div>`;
       }).join('');
 
-      // نوار قفل‌شده قدرت مارکت (فقط در تب اجرا و از گام ۴ به بعد)
+      // نوار قفل‌شده قدرت مارکت
       const showPowerBar = (currentTab === 'execute' && state.wizard.step >= 4 && state.wizard.lockedPower);
       const pBar = document.getElementById('pinned-power-bar');
       pBar.classList.toggle('hidden', !showPowerBar);
@@ -1608,7 +1888,6 @@
       document.getElementById('main-scroll').scrollTop = 0;
     }
 
-    // گام ۱
     function toggleStep1Check(n) {
       state.wizard.s1Checks[n - 1] = !state.wizard.s1Checks[n - 1];
       renderStep1Checks();
@@ -1627,7 +1906,6 @@
       btn.textContent = all ? 'ادامه به گام ۲: آه فیزیولوژیک ←' : '🔒 ابتدا هر ۳ تیک بالا را بزن';
     }
 
-    // گام ۲: تنفس آه فیزیولوژیک (2s + 1s + 6s)
     function startBreathing() {
       clearInterval(breathInterval);
       const totalCycles = state.settings.fastTestMode ? 1 : 3;
@@ -1682,7 +1960,6 @@
       }, 1000);
     }
 
-    // گام ۳: فیلم ذهنی ۶۰ ثانیه‌ای
     function startMentalMovie() {
       clearInterval(mmInterval);
       const total = state.settings.fastTestMode ? 10 : 60;
@@ -1708,7 +1985,6 @@
       }, 1000);
     }
 
-    // گام ۴: دروازه ورود
     function lockMarketPower(p) {
       state.wizard.lockedPower = p;
       saveState();
@@ -1783,8 +2059,8 @@
       if (!activeStartTime) return;
       const sec = Math.floor((Date.now() - activeStartTime) / 1000);
       capturedDurationSec = sec;
-      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-      const ss = String(sec % 60).padStart(2, '0');
+      const mm = pad2(Math.floor(sec / 60));
+      const ss = pad2(sec % 60);
       const sw = document.getElementById('active-stopwatch');
       const b = document.getElementById('active-40s-badge');
       sw.textContent = `${mm}:${ss}`;
@@ -1876,7 +2152,6 @@
       goToStep(4);
     }
 
-    // قفل ۱۰ دقیقه‌ای SL
     function triggerStopLossLockout() {
       clearInterval(stopwatchInterval);
       const total = state.settings.fastTestMode ? 10 : 600;
@@ -1896,12 +2171,10 @@
       document.getElementById('lk-finish-btn').disabled = true;
       document.getElementById('lk-finish-btn').textContent = '🔒 تا پایان تایمر و ثبت ژورنال قفل است';
 
-      // رندر ۱۲ تله جک
       document.getElementById('lk-traps-list').innerHTML = JACK_TRAPS.map((t, i) =>
         `<button type="button" class="chip lk-trap-chip" data-trap="${t}" onclick="this.classList.toggle('sel-crimson')">${fa(i + 1)}. ${t}</button>`
       ).join('');
 
-      // جمله طلایی تصادفی
       const q = state.quotes[Math.floor(Math.random() * state.quotes.length)] || DEFAULT_QUOTES[0];
       document.getElementById('lock-quote').textContent = `«${q.text}»`;
 
@@ -1922,9 +2195,7 @@
 
     function updateLockoutUI(total) {
       const r = Math.max(0, lockoutRemaining);
-      const mm = String(Math.floor(r / 60)).padStart(2, '0');
-      const ss = String(r % 60).padStart(2, '0');
-      document.getElementById('lock-timer').textContent = `${mm}:${ss}`;
+      document.getElementById('lock-timer').textContent = `${pad2(Math.floor(r / 60))}:${pad2(r % 60)}`;
       document.getElementById('lock-bar').style.width = `${Math.min(100, ((total - r) / total) * 100)}%`;
     }
 
@@ -2018,7 +2289,6 @@
       playChime(432, 0.25);
     }
 
-    // گام ۶
     function renderStep6Summary() {
       const list = getTodayTrades();
       const pnl = list.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
@@ -2036,7 +2306,7 @@
         state.dailyReflections = Array.isArray(state.dailyReflections) ? state.dailyReflections : [];
         state.dailyReflections.unshift({
           dateKey: todayKey(),
-          dateFa: formatFaDateTime(Date.now()).split(' — ')[0],
+          dateFa: formatShamsiFromKey(todayKey(), false),
           text: reflText
         });
         document.getElementById('s6-positive-note').value = '';
@@ -2107,8 +2377,183 @@
     }
 
     // =========================================================================
-    // تب ۲: ژورنال، آمار زمان، پیگیری بعد معامله و ویرایش
+    // فیلتر تاریخ و تقویم تعاملی دوزبانه (شمسی و میلادی)
     // =========================================================================
+    function syncCalendarViewToDate(dk) {
+      const { gy, gm, gd } = parseDateKey(dk);
+      const { jy, jm } = gregorianToJalali(gy, gm, gd);
+      calViewGY = gy; calViewGM = gm;
+      calViewJY = jy; calViewJM = jm;
+    }
+
+    function setJournalFilter(mode, forceOpenCal = false) {
+      journalFilter = mode;
+      if (mode === 'today') {
+        selectedDateKey = todayKey();
+        syncCalendarViewToDate(selectedDateKey);
+        calendarOpen = false;
+      } else if (mode === 'date') {
+        if (!selectedDateKey) selectedDateKey = todayKey();
+        syncCalendarViewToDate(selectedDateKey);
+        calendarOpen = forceOpenCal ? !calendarOpen : true;
+      } else {
+        calendarOpen = false;
+      }
+      renderJournal();
+    }
+
+    function toggleDualCalendar() {
+      calendarOpen = !calendarOpen;
+      if (calendarOpen) syncCalendarViewToDate(selectedDateKey || todayKey());
+      renderCalendarWidget();
+    }
+
+    function setCalendarMode(m) {
+      calendarMode = m;
+      renderCalendarWidget();
+    }
+
+    function shiftCalendarMonth(delta) {
+      if (calendarMode === 'jalali') {
+        calViewJM += delta;
+        if (calViewJM > 12) { calViewJM = 1; calViewJY++; }
+        if (calViewJM < 1) { calViewJM = 12; calViewJY--; }
+      } else {
+        calViewGM += delta;
+        if (calViewGM > 12) { calViewGM = 1; calViewGY++; }
+        if (calViewGM < 1) { calViewGM = 12; calViewGY--; }
+      }
+      renderCalendarWidget();
+    }
+
+    function jumpCalendarToday() {
+      selectedDateKey = todayKey();
+      journalFilter = 'date';
+      syncCalendarViewToDate(selectedDateKey);
+      renderJournal();
+    }
+
+    function shiftSelectedDate(deltaDays) {
+      const { gy, gm, gd } = parseDateKey(selectedDateKey || todayKey());
+      const d = new Date(gy, gm - 1, gd + deltaDays);
+      selectedDateKey = dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      journalFilter = (selectedDateKey === todayKey()) ? 'today' : 'date';
+      syncCalendarViewToDate(selectedDateKey);
+      renderJournal();
+    }
+
+    function selectCalendarDay(dk) {
+      selectedDateKey = dk;
+      journalFilter = 'date';
+      syncCalendarViewToDate(dk);
+      renderJournal();
+    }
+
+    function getTradesByDateMap() {
+      const map = {};
+      state.trades.forEach(t => {
+        if (!map[t.dateKey]) map[t.dateKey] = { count: 0, pnl: 0 };
+        map[t.dateKey].count++;
+        map[t.dateKey].pnl += (Number(t.pnl) || 0);
+      });
+      return map;
+    }
+
+    function renderCalendarWidget() {
+      const wrap = document.getElementById('dual-calendar-wrap');
+      wrap.classList.toggle('hidden', !calendarOpen);
+      if (!calendarOpen) return;
+
+      const btnJ = document.getElementById('cal-mode-jalali');
+      const btnG = document.getElementById('cal-mode-greg');
+      btnJ.className = `text-[11px] font-extrabold py-1.5 rounded-lg ${calendarMode === 'jalali' ? 'bg-amber-500 text-black' : 'text-slate-300'}`;
+      btnG.className = `text-[11px] font-extrabold py-1.5 rounded-lg ${calendarMode === 'greg' ? 'bg-sky-400 text-black' : 'text-slate-300'}`;
+
+      const tk = todayKey();
+      const dayMap = getTradesByDateMap();
+      const hdrEl = document.getElementById('cal-headers');
+      const daysEl = document.getElementById('cal-days');
+
+      const dayNames = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+      hdrEl.innerHTML = dayNames.map(n => `<div class="cal-day-hdr">${n}</div>`).join('');
+
+      let cellsHtml = '';
+
+      if (calendarMode === 'jalali') {
+        const gStart = jalaliToGregorian(calViewJY, calViewJM, 1);
+        const totalDays = getJalaliMonthDays(calViewJY, calViewJM);
+        const gEnd = jalaliToGregorian(calViewJY, calViewJM, totalDays);
+
+        document.getElementById('cal-title-main').textContent = `${JALALI_MONTHS[calViewJM - 1]} ${fa(calViewJY)}`;
+        const subText = (gStart.gm === gEnd.gm)
+          ? `${GREG_MONTHS[gStart.gm - 1]} ${gStart.gy}`
+          : `${GREG_MONTHS[gStart.gm - 1]} – ${GREG_MONTHS[gEnd.gm - 1]} ${gEnd.gy}`;
+        document.getElementById('cal-title-sub').textContent = subText;
+
+        // شنبه = 0 ... جمعه = 6
+        const startOffset = (new Date(gStart.gy, gStart.gm - 1, gStart.gd).getDay() + 1) % 7;
+        for (let i = 0; i < startOffset; i++) cellsHtml += `<div></div>`;
+
+        for (let jd = 1; jd <= totalDays; jd++) {
+          const g = jalaliToGregorian(calViewJY, calViewJM, jd);
+          const dk = dateKeyFromG(g.gy, g.gm, g.gd);
+          const info = dayMap[dk];
+          const isToday = dk === tk;
+          const isSel = (journalFilter === 'date' || journalFilter === 'today') && dk === selectedDateKey;
+          const dotCls = info ? (info.pnl > 0 ? 'bg-emerald-400' : info.pnl < 0 ? 'bg-red-400' : 'bg-sky-400') : '';
+
+          cellsHtml += `
+            <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" onclick="selectCalendarDay('${dk}')">
+              <span class="cal-cell-main">${fa(jd)}</span>
+              <span class="cal-cell-sub ltr mono">${g.gd}</span>
+              ${info ? `<div class="cal-dot-row"><span class="cal-dot ${dotCls}"></span><span class="text-[8px] font-bold text-slate-300">${fa(info.count)}</span></div>` : ''}
+            </button>
+          `;
+        }
+      } else {
+        const totalDays = new Date(calViewGY, calViewGM, 0).getDate();
+        const jStart = gregorianToJalali(calViewGY, calViewGM, 1);
+        const jEnd = gregorianToJalali(calViewGY, calViewGM, totalDays);
+
+        document.getElementById('cal-title-main').textContent = `${GREG_MONTHS[calViewGM - 1]} ${calViewGY}`;
+        const subText = (jStart.jm === jEnd.jm)
+          ? `${JALALI_MONTHS[jStart.jm - 1]} ${fa(jStart.jy)}`
+          : `${JALALI_MONTHS[jStart.jm - 1]} – ${JALALI_MONTHS[jEnd.jm - 1]} ${fa(jEnd.jy)}`;
+        document.getElementById('cal-title-sub').textContent = subText;
+
+        const startOffset = (new Date(calViewGY, calViewGM - 1, 1).getDay() + 1) % 7;
+        for (let i = 0; i < startOffset; i++) cellsHtml += `<div></div>`;
+
+        for (let gd = 1; gd <= totalDays; gd++) {
+          const j = gregorianToJalali(calViewGY, calViewGM, gd);
+          const dk = dateKeyFromG(calViewGY, calViewGM, gd);
+          const info = dayMap[dk];
+          const isToday = dk === tk;
+          const isSel = (journalFilter === 'date' || journalFilter === 'today') && dk === selectedDateKey;
+          const dotCls = info ? (info.pnl > 0 ? 'bg-emerald-400' : info.pnl < 0 ? 'bg-red-400' : 'bg-sky-400') : '';
+
+          cellsHtml += `
+            <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" onclick="selectCalendarDay('${dk}')">
+              <span class="cal-cell-main ltr mono">${gd}</span>
+              <span class="cal-cell-sub">${fa(j.jd)}</span>
+              ${info ? `<div class="cal-dot-row"><span class="cal-dot ${dotCls}"></span><span class="text-[8px] font-bold text-slate-300">${fa(info.count)}</span></div>` : ''}
+            </button>
+          `;
+        }
+      }
+
+      daysEl.innerHTML = cellsHtml;
+    }
+
+    // =========================================================================
+    // تب ۲: ژورنال، آمار زمان، آنالیز خودکار سشن‌ها و ویرایش
+    // =========================================================================
+    function getFilteredJournalTrades() {
+      if (journalFilter === 'today') return state.trades.filter(t => t.dateKey === todayKey());
+      if (journalFilter === 'date' && selectedDateKey) return state.trades.filter(t => t.dateKey === selectedDateKey);
+      return state.trades;
+    }
+
     function computeExecScore(list) {
       if (!list.length) return 100;
       const jacks = list.filter(t => t.outcome === 'sl_jack').length;
@@ -2133,14 +2578,73 @@
       };
     }
 
+    function computeSessionStats(list) {
+      const stats = TRADING_SESSIONS.map(s => ({
+        ...s,
+        count: 0,
+        wins: 0,
+        bes: 0,
+        sls: 0,
+        pnl: 0,
+        durSum: 0,
+        durCount: 0
+      }));
+      const byId = Object.fromEntries(stats.map(s => [s.id, s]));
+
+      list.forEach(t => {
+        const ses = detectSession(t.timeStr);
+        const st = byId[ses.id];
+        st.count++;
+        st.pnl = Number((st.pnl + (Number(t.pnl) || 0)).toFixed(2));
+        if (t.outcome === 'tp') st.wins++;
+        else if (t.outcome === 'be') st.bes++;
+        else st.sls++;
+        if (t.durationSec && t.durationSec > 0) {
+          st.durSum += t.durationSec;
+          st.durCount++;
+        }
+      });
+
+      stats.forEach(st => {
+        const decided = st.wins + st.sls;
+        st.winRate = decided > 0 ? Math.round((st.wins / decided) * 100) : null;
+        st.avgDur = st.durCount > 0 ? Math.round(st.durSum / st.durCount) : null;
+      });
+      return stats;
+    }
+
     function renderJournal() {
-      const list = state.trades;
+      // آپدیت ظاهر دکمه‌های فیلتر
+      document.getElementById('jf-today').className = `chip text-center py-2 ${journalFilter === 'today' ? 'sel-sky' : ''}`;
+      document.getElementById('jf-all').className = `chip text-center py-2 ${journalFilter === 'all' ? 'sel-amber' : ''}`;
+      document.getElementById('jf-date').className = `chip text-center py-2 ${journalFilter === 'date' ? 'sel-emerald' : ''}`;
+
+      const showDateNav = (journalFilter === 'today' || journalFilter === 'date');
+      document.getElementById('j-date-nav').classList.toggle('hidden', !showDateNav);
+      if (showDateNav) {
+        const dk = journalFilter === 'today' ? todayKey() : (selectedDateKey || todayKey());
+        document.getElementById('j-date-shamsi').textContent = formatShamsiFromKey(dk, true);
+        document.getElementById('j-date-greg').textContent = `${dk} (برای تقویم لمس کن)`;
+      }
+      renderCalendarWidget();
+
+      const list = getFilteredJournalTrades();
       const wins = list.filter(t => t.outcome === 'tp').length;
       const bes = list.filter(t => t.outcome === 'be').length;
       const sls = list.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+      const scopePnl = list.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
 
       document.getElementById('j-score').textContent = `${fa(computeExecScore(list))}٪`;
       document.getElementById('j-counts').textContent = `برد ${fa(wins)} | BE ${fa(bes)} | استاپ ${fa(sls)}`;
+      const pnlEl = document.getElementById('j-scope-pnl');
+      pnlEl.textContent = `${scopePnl > 0 ? '+' : ''}$${scopePnl.toFixed(2)}`;
+      pnlEl.className = `text-[11px] font-black ltr mono mt-0.5 ${scopePnl > 0 ? 'text-emerald-400' : scopePnl < 0 ? 'text-red-400' : 'text-slate-300'}`;
+
+      // نشان بازه روی کارت خلاصه
+      const scopeLabel = journalFilter === 'all' ? 'کل ژورنال'
+        : journalFilter === 'today' ? 'امروز'
+        : formatShamsiFromKey(selectedDateKey, false);
+      document.getElementById('summary-scope-badge').textContent = scopeLabel;
 
       // دقت جهت‌یابی بعد معامله
       const tracked = list.filter(t => t.postDirection);
@@ -2170,7 +2674,20 @@
       // لیست کارت‌ها
       const container = document.getElementById('journal-list');
       if (!list.length) {
-        container.innerHTML = `<div class="card text-center text-xs text-slate-400 py-8">هنوز معامله‌ای ثبت نشده است.</div>`;
+        if (journalFilter === 'all') {
+          container.innerHTML = `<div class="card text-center text-xs text-slate-400 py-8">هنوز معامله‌ای ثبت نشده است.</div>`;
+        } else {
+          const dk = journalFilter === 'today' ? todayKey() : selectedDateKey;
+          container.innerHTML = `
+            <div class="card text-center space-y-3 py-6">
+              <div class="text-xs text-slate-300">در تاریخ <strong>${formatShamsiFromKey(dk, false)}</strong> (<span class="ltr mono">${dk}</span>) معامله‌ای ثبت نشده است.</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button class="btn-sm border-amber-500/40 text-amber-300" onclick="setJournalFilter('all')">📚 نمایش کل ژورنال</button>
+                <button class="btn-sm border-emerald-500/40 text-emerald-300" onclick="openTradeFormModal(null)">➕ ثبت برای این روز</button>
+              </div>
+            </div>
+          `;
+        }
       } else {
         container.innerHTML = list.map(e => {
           const pnlColor = e.pnl > 0 ? 'text-emerald-400' : e.pnl < 0 ? 'text-red-400' : 'text-sky-400';
@@ -2181,6 +2698,8 @@
           const powBadge = e.marketPower === 'sell'
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-300">🔴 سلر</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">🟢 بایر</span>';
+          const ses = detectSession(e.timeStr);
+          const sesBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${ses.badgeCls}">${ses.icon} ${ses.name.replace('سشن ', '')}</span>`;
           const durTxt = formatDurFa(e.durationSec);
           const durBadge = durTxt
             ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.durationSec >= 40 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">⏱ ${durTxt}</span>`
@@ -2200,7 +2719,7 @@
           return `
             <div class="card space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">${powBadge}${outBadge}${durBadge}</div>
+                <div class="flex flex-wrap items-center gap-1.5">${powBadge}${outBadge}${sesBadge}${durBadge}</div>
                 <span class="mono ltr text-sm font-black ${pnlColor}">${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}</span>
               </div>
 
@@ -2217,7 +2736,7 @@
               <div class="chart-grid-2">${slot1}${slot2}</div>
 
               <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-slate-800/80">
-                <span class="text-[10.5px] text-slate-400">${e.dateLabel}</span>
+                <span class="text-[10px] text-slate-400">${e.dateLabel} <span class="ltr mono text-slate-500">(${e.dateKey})</span></span>
                 <div class="flex items-center gap-1.5">
                   <button class="btn-sm border-sky-500/40 text-sky-300" onclick="openPostModal('${e.id}')">🔭 پیگیری بعد معامله</button>
                   <button class="btn-sm" onclick="openTradeFormModal('${e.id}')">✏️ ویرایش</button>
@@ -2229,13 +2748,70 @@
         }).join('');
       }
 
-      // آمار زمان معاملات در پایین
+      // آمار زمان معاملات
       const d = computeDurationStats(list);
       document.getElementById('dur-avg-all').textContent = d.avgAll !== null ? formatDurFa(d.avgAll) : 'ثبت نشده';
       document.getElementById('dur-over40').textContent = d.over40Pct !== null ? `${fa(d.over40Pct)}٪` : '—';
       document.getElementById('dur-avg-tp').textContent = d.avgTp !== null ? formatDurFa(d.avgTp) : '—';
       document.getElementById('dur-avg-sl').textContent = d.avgSl !== null ? formatDurFa(d.avgSl) : '—';
       document.getElementById('dur-minmax').textContent = (d.min !== null) ? `${formatDurFa(d.min)} / ${formatDurFa(d.max)}` : '—';
+
+      // آنالیز خودکار سشن‌ها
+      const sesStats = computeSessionStats(list);
+      const maxAbsPnl = Math.max(1, ...sesStats.map(s => Math.abs(s.pnl)));
+      document.getElementById('session-stats-list').innerHTML = sesStats.map(s => {
+        const pCls = s.pnl > 0 ? 'text-emerald-400' : s.pnl < 0 ? 'text-red-400' : 'text-slate-400';
+        const barCls = s.pnl > 0 ? 'bg-emerald-500' : s.pnl < 0 ? 'bg-red-500' : 'bg-slate-700';
+        const barW = s.count > 0 ? Math.max(6, Math.round((Math.abs(s.pnl) / maxAbsPnl) * 100)) : 0;
+        const wrTxt = s.winRate !== null ? `وین‌ریت ${fa(s.winRate)}٪` : '—';
+        const durTxt = s.avgDur !== null ? ` • ⏱ ${formatDurFa(s.avgDur)}` : '';
+        return `
+          <div class="card-inset space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-slate-100">${s.icon} ${s.name}</div>
+                <div class="text-[10px] text-slate-400">${s.range}</div>
+              </div>
+              <div class="text-left">
+                <div class="text-sm font-black mono ltr ${pCls}">${s.pnl > 0 ? '+' : ''}$${s.pnl.toFixed(2)}</div>
+                <div class="text-[10px] text-slate-400">${fa(s.count)} معامله</div>
+              </div>
+            </div>
+            ${s.count > 0 ? `
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barCls}" style="width:${barW}%"></div>
+              </div>
+              <div class="text-[10px] text-slate-400 flex items-center justify-between">
+                <span>برد ${fa(s.wins)} | BE ${fa(s.bes)} | استاپ ${fa(s.sls)}</span>
+                <span>${wrTxt}${durTxt}</span>
+              </div>
+            ` : `<div class="text-[10px] text-slate-500">معامله‌ای در این سشن ثبت نشده</div>`}
+          </div>
+        `;
+      }).join('');
+
+      // سودآورترین و پرضررترین سشن
+      const activeSessions = sesStats.filter(s => s.count > 0);
+      const hiEl = document.getElementById('session-highlights');
+      if (activeSessions.length) {
+        const best = [...activeSessions].sort((a, b) => b.pnl - a.pnl)[0];
+        const worst = [...activeSessions].sort((a, b) => a.pnl - b.pnl)[0];
+        hiEl.classList.remove('hidden');
+        hiEl.innerHTML = `
+          <div class="card-inset border-emerald-500/35 text-center">
+            <div class="text-[10px] text-emerald-300 font-bold">🏆 بهترین سشن</div>
+            <div class="text-[11px] font-black text-white mt-0.5">${best.icon} ${best.name.replace('سشن ', '')}</div>
+            <div class="text-[11px] font-black ltr mono ${best.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${best.pnl >= 0 ? '+' : ''}$${best.pnl.toFixed(2)}</div>
+          </div>
+          <div class="card-inset border-red-500/35 text-center">
+            <div class="text-[10px] text-red-300 font-bold">⚠️ ضعیف‌ترین سشن</div>
+            <div class="text-[11px] font-black text-white mt-0.5">${worst.icon} ${worst.name.replace('سشن ', '')}</div>
+            <div class="text-[11px] font-black ltr mono ${worst.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${worst.pnl >= 0 ? '+' : ''}$${worst.pnl.toFixed(2)}</div>
+          </div>
+        `;
+      } else {
+        hiEl.classList.add('hidden');
+      }
     }
 
     function deleteTrade(id) {
@@ -2254,11 +2830,17 @@
       showToast('کل ژورنال پاک شد');
     }
 
-    // مودال ثبت دستی / ویرایش
+    // مودال ثبت دستی / ویرایش (با تاریخ و ساعت)
     function openTradeFormModal(id) {
       editingTradeId = id;
       const e = id ? state.trades.find(x => x.id === id) : null;
       document.getElementById('tf-title').textContent = e ? '✏️ ویرایش معامله' : '➕ ثبت معامله دستی';
+
+      const defaultDate = e ? e.dateKey : (journalFilter === 'date' && selectedDateKey ? selectedDateKey : todayKey());
+      const defaultTime = e ? (e.timeStr || currentTimeStr()) : currentTimeStr();
+      document.getElementById('tf-date').value = defaultDate;
+      document.getElementById('tf-time').value = defaultTime;
+
       document.getElementById('tf-outcome').value = e ? e.outcome : 'tp';
       document.getElementById('tf-power').value = e ? e.marketPower : (state.wizard.lockedPower || 'buy');
       document.getElementById('tf-pnl').value = e ? e.pnl : '';
@@ -2302,6 +2884,12 @@
         ? Array.from(document.querySelectorAll('.tf-trap-chip.sel-crimson')).map(el => el.dataset.trap)
         : [];
 
+      const dk = document.getElementById('tf-date').value || todayKey();
+      const tm = document.getElementById('tf-time').value || currentTimeStr();
+      const { gy, gm, gd } = parseDateKey(dk);
+      const [hh, mm] = tm.split(':').map(Number);
+      const ts = new Date(gy, gm - 1, gd, hh || 0, mm || 0).getTime();
+
       const data = {
         outcome,
         pnl: Number(pnl.toFixed(2)),
@@ -2314,14 +2902,18 @@
         image: tempImgs.tf || '',
         postDirection: document.getElementById('tf-post-dir').value,
         postNote: document.getElementById('tf-post-note').value.trim(),
-        postImage: tempImgs.tfPost || ''
+        postImage: tempImgs.tfPost || '',
+        dateKey: dk,
+        timeStr: tm,
+        timestamp: ts,
+        dateLabel: `${formatShamsiFromKey(dk, false)} — ${fa(tm)}`
       };
 
       if (editingTradeId) {
         const idx = state.trades.findIndex(x => x.id === editingTradeId);
         if (idx !== -1) state.trades[idx] = Object.assign({}, state.trades[idx], data);
       } else {
-        state.trades.unshift(normalizeTrade(Object.assign(data, { timestamp: Date.now() })));
+        state.trades.unshift(normalizeTrade(data));
       }
 
       if (saveState()) {
@@ -2332,7 +2924,6 @@
       }
     }
 
-    // مودال پیگیری سریع بعد معامله
     function openPostModal(id) {
       const e = state.trades.find(x => x.id === id);
       if (!e) return;
@@ -2370,7 +2961,7 @@
     }
 
     // =========================================================================
-    // لایت‌باکس اصلاح‌شده (بستن با دکمه بالا/پایین، پس‌زمینه، Escape، سوایپ پایین)
+    // لایت‌باکس عکس چارت
     // =========================================================================
     function openLightbox(id, mode = 'entry') {
       const e = state.trades.find(x => x.id === id);
@@ -2415,20 +3006,24 @@
     }, { passive: true });
 
     // =========================================================================
-    // خروجی فایل گزارش کامل HTML برای منتور
+    // خروجی فایل گزارش کامل HTML برای منتور (شامل جدول سود و ضرر سشن‌ها)
     // =========================================================================
     function openMentorModal() {
-      setMentorScope('today');
+      const defScope = (journalFilter === 'date' && selectedDateKey) ? 'date' : (journalFilter === 'all' ? 'all' : 'today');
+      setMentorScope(defScope);
       document.getElementById('modal-mentor').classList.remove('hidden');
     }
 
     function getScopedTrades(scope) {
-      return scope === 'today' ? getTodayTrades() : state.trades;
+      if (scope === 'today') return getTodayTrades();
+      if (scope === 'date') return state.trades.filter(t => t.dateKey === (selectedDateKey || todayKey()));
+      return state.trades;
     }
 
     function setMentorScope(scope) {
       mentorScope = scope;
       document.getElementById('mr-today').className = `chip text-center ${scope === 'today' ? 'sel-sky' : ''}`;
+      document.getElementById('mr-date').className = `chip text-center ${scope === 'date' ? 'sel-sky' : ''}`;
       document.getElementById('mr-all').className = `chip text-center ${scope === 'all' ? 'sel-sky' : ''}`;
       const list = getScopedTrades(scope);
       const imgs = list.reduce((a, t) => a + (t.image ? 1 : 0) + (t.postImage ? 1 : 0), 0);
@@ -2445,19 +3040,35 @@
       const score = computeExecScore(list);
       const d = computeDurationStats(list);
       const scopePnl = list.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
+      const sesStats = computeSessionStats(list);
+
+      const scopeTitle = scope === 'today' ? 'فقط امروز'
+        : scope === 'date' ? `تاریخ ${formatShamsiFromKey(selectedDateKey || todayKey(), false)} (${selectedDateKey || todayKey()})`
+        : 'کل ژورنال';
+
+      const sesRows = sesStats.map(s => `
+        <tr>
+          <td>${s.icon} ${escHtml(s.name)} (${s.range})</td>
+          <td>${fa(s.count)}</td>
+          <td>${fa(s.wins)} / ${fa(s.bes)} / ${fa(s.sls)}</td>
+          <td style="direction:ltr;font-weight:800;color:${s.pnl > 0 ? '#10b981' : s.pnl < 0 ? '#ef4444' : '#94a3b8'}">${s.pnl > 0 ? '+' : ''}$${s.pnl.toFixed(2)}</td>
+        </tr>
+      `).join('');
 
       const trapMap = {};
       list.filter(t => t.outcome === 'sl_jack').forEach(t => (t.traps || []).forEach(tr => trapMap[tr] = (trapMap[tr] || 0) + 1));
       const trapsHtml = Object.entries(trapMap).sort((a, b) => b[1] - a[1])
         .map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${fa(v)} بار</td></tr>`).join('');
 
-      const cards = list.map((t, i) => `
+      const cards = list.map((t, i) => {
+        const ses = detectSession(t.timeStr);
+        return `
         <div class="card">
           <div class="row">
-            <div><strong>#${fa(i + 1)}</strong> | ${t.marketPower === 'sell' ? '🔴 سلر' : '🟢 بایر'} | ${escHtml(t.outcome.toUpperCase())}</div>
+            <div><strong>#${fa(i + 1)}</strong> | ${t.marketPower === 'sell' ? '🔴 سلر' : '🟢 بایر'} | ${escHtml(t.outcome.toUpperCase())} | ${ses.icon} ${escHtml(ses.name)}</div>
             <div style="font-weight:900;direction:ltr;color:${t.pnl >= 0 ? '#10b981' : '#ef4444'}">${t.pnl >= 0 ? '+' : ''}$${Number(t.pnl).toFixed(2)}</div>
           </div>
-          <div class="meta">📅 ${escHtml(t.dateLabel)} | 📍 ${escHtml(t.marketLocation || '—')} | 🧩 میتیگیشن: ${escHtml(t.mitigation || '—')} | ⏱ ${escHtml(formatDurFa(t.durationSec) || 'ثبت نشده')}</div>
+          <div class="meta">📅 ${escHtml(t.dateLabel)} (${escHtml(t.dateKey)}) | 📍 ${escHtml(t.marketLocation || '—')} | 🧩 میتیگیشن: ${escHtml(t.mitigation || '—')} | ⏱ ${escHtml(formatDurFa(t.durationSec) || 'ثبت نشده')}</div>
           ${t.traps.length ? `<div class="meta" style="color:#fda4af">⚠️ تله‌ها: ${escHtml(t.traps.join(' • '))}</div>` : ''}
           ${t.note ? `<div class="box"><strong>یادداشت:</strong> ${escHtml(t.note)}</div>` : ''}
           ${(t.postDirection || t.postNote) ? `<div class="box" style="border-color:#38bdf8"><strong>🔭 بعد معامله:</strong> ${t.postDirection === 'aligned' ? '✅ با جهت من رفت' : t.postDirection === 'opposite' ? '❌ خلاف جهت رفت' : '➖ رنج'} ${t.postNote ? '— ' + escHtml(t.postNote) : ''}</div>` : ''}
@@ -2466,7 +3077,8 @@
             ${t.postImage ? `<figure><figcaption>🔭 بعد از معامله</figcaption><img src="${t.postImage}" onclick="zoom(this.src)" /></figure>` : ''}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>گزارش منتور آتیلا</title>
 <style>
@@ -2481,21 +3093,23 @@ body{background:#090d16;color:#f3f4f6;font-family:Tahoma,sans-serif;padding:16px
 figure{margin:0;background:#0b1120;padding:8px;border-radius:10px;border:1px solid #1e293b}
 figcaption{font-size:11px;margin-bottom:5px;color:#cbd5e1}
 img{width:100%;max-height:280px;object-fit:contain;border-radius:8px;cursor:zoom-in}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
 td,th{border:1px solid #1e293b;padding:6px 10px;text-align:right}
+th{background:#0b1120;color:#f59e0b}
 button{background:#f59e0b;color:#090d16;border:none;padding:8px 14px;border-radius:10px;font-weight:900;cursor:pointer}
 #z{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;align-items:center;justify-content:center;padding:16px}
 #z.on{display:flex}#z img{max-width:95vw;max-height:88vh}
-@media print{body{background:#fff;color:#000}.card,.kpi,.box,figure{background:#fff;color:#000;border-color:#ccc;break-inside:avoid}button,#z{display:none!important}}
+@media print{body{background:#fff;color:#000}.card,.kpi,.box,figure,th{background:#fff;color:#000;border-color:#ccc;break-inside:avoid}button,#z{display:none!important}}
 </style></head><body>
 <div class="card">
-  <div class="row"><h2>📊 گزارش کامل اجرای آتیلا (${scope === 'today' ? 'فقط امروز' : 'کل ژورنال'})</h2><button onclick="window.print()">🖨️ چاپ / PDF</button></div>
+  <div class="row"><h2>📊 گزارش کامل اجرای آتیلا (${escHtml(scopeTitle)})</h2><button onclick="window.print()">🖨️ چاپ / PDF</button></div>
   <div class="grid">
     <div class="kpi"><div>موجودی زنده</div><strong style="color:#f59e0b;direction:ltr">$${bal.toFixed(2)}</strong></div>
     <div class="kpi"><div>سود/زیان بازه</div><strong style="direction:ltr">${scopePnl >= 0 ? '+' : ''}$${scopePnl.toFixed(2)}</strong></div>
     <div class="kpi"><div>نمره اجرا</div><strong style="color:#10b981">${fa(score)}٪</strong></div>
     <div class="kpi"><div>میانگین زمان</div><strong>${escHtml(formatDurFa(d.avgAll) || '—')}</strong></div>
   </div>
+  <table><tr><th>سشن معاملاتی (تهران)</th><th>تعداد</th><th>برد/BE/استاپ</th><th>سود/زیان</th></tr>${sesRows}</table>
   ${trapsHtml ? `<table><tr><th>تله جک</th><th>تکرار</th></tr>${trapsHtml}</table>` : ''}
 </div>
 ${cards || '<div class="card">معامله‌ای در این بازه ثبت نشده است.</div>'}
@@ -2573,7 +3187,7 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
     }
 
     // =========================================================================
-    // تب ۴: تنظیمات و سیستم بازیابی هوشمند (ضدخطای iOS و سازگار با بکاپ قدیمی)
+    // تب ۴: تنظیمات و سیستم بازیابی هوشمند
     // =========================================================================
     function renderSettings() {
       document.getElementById('set-base-bal').value = state.settings.baseBalance;
@@ -2683,21 +3297,15 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
           quotes: (Array.isArray(parsed.quotes) && parsed.quotes.length) ? parsed.quotes : state.quotes
         };
 
-        // پاک‌سازی کلیدهای موقت برای آزاد کردن حداکثر فضای localStorage آیفون
         cleanupTempStorage();
 
-        // فشرده‌سازی خودکار مرحله‌ای در صورت بالا بودن حجم یا خطای Quota در iOS
         let serialized = JSON.stringify(nextState);
         let sizeKB = Math.round(new Blob([serialized]).size / 1024);
-
-        const trySave = str => {
-          localStorage.setItem(STORAGE_KEY, str);
-        };
 
         let saved = false;
         if (sizeKB <= 2500) {
           try {
-            trySave(serialized);
+            localStorage.setItem(STORAGE_KEY, serialized);
             saved = true;
           } catch (e) {
             saved = false;
@@ -2725,7 +3333,7 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
             serialized = JSON.stringify(nextState);
             sizeKB = Math.round(new Blob([serialized]).size / 1024);
             try {
-              trySave(serialized);
+              localStorage.setItem(STORAGE_KEY, serialized);
               saved = true;
               break;
             } catch (e) {
@@ -2735,6 +3343,7 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
         }
 
         state = nextState;
+        journalFilter = 'all';
         renderHeaderAndDashboard();
         renderJournal();
         renderSettings();
@@ -2755,9 +3364,7 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
       if (!f) return;
       setRestoreStatus('⏳ در حال خواندن فایل...', 'info');
       const r = new FileReader();
-      r.onload = ev => {
-        applyRestoredData(ev.target.result);
-      };
+      r.onload = ev => applyRestoredData(ev.target.result);
       r.onerror = () => {
         setRestoreStatus('⚠️ خطا در خواندن فایل از گوشی', 'error');
         showToast('⚠️ خطا در خواندن فایل');
@@ -2777,6 +3384,8 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
     // شروع برنامه
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      selectedDateKey = todayKey();
+      syncCalendarViewToDate(selectedDateKey);
       loadState();
       renderStep1Checks();
       renderStep4Checks();
