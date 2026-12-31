@@ -1,10 +1,48 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="dark">
 <head>
-  <script>
+ <script>
 (function () {
-  const STORAGE_KEY = 'motive_choice_atila_v1';
-  const DONE_KEY = 'mc_v1_restore_done';
+  const PENDING_KEY = 'mc_pending_restore_v2';
+  const TARGET_KEY_STORE = 'mc_pending_target_v2';
+  const DEFAULT_KEY = 'motive_choice_atila_v1';
+
+  try {
+    const pending = localStorage.getItem(PENDING_KEY);
+    if (pending) {
+      const targetKey = localStorage.getItem(TARGET_KEY_STORE) || DEFAULT_KEY;
+      localStorage.removeItem(PENDING_KEY);
+      localStorage.removeItem(TARGET_KEY_STORE);
+      localStorage.setItem(targetKey, pending);
+    }
+  } catch (e) {
+    window.__mcRestoreBootErr = e.message;
+  }
+
+  function findAppKey() {
+    if (localStorage.getItem(DEFAULT_KEY)) return DEFAULT_KEY;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.startsWith('mc_') || k.includes('safety')) continue;
+      try {
+        const v = JSON.parse(localStorage.getItem(k) || 'null');
+        if (v && typeof v === 'object' && Array.isArray(v.entries)) return k;
+      } catch (e) {}
+    }
+    return DEFAULT_KEY;
+  }
+
+  function getDiagText() {
+    const key = findAppKey();
+    let count = 0, kb = 0;
+    try {
+      const raw = localStorage.getItem(key) || '';
+      kb = Math.round(raw.length / 1024);
+      const obj = JSON.parse(raw || '{}');
+      if (Array.isArray(obj.entries)) count = obj.entries.length;
+    } catch (e) {}
+    return 'کلید: ' + key + ' | معاملات: ' + count + ' | حجم: ' + kb + 'KB';
+  }
 
   function compressDataUrl(dataUrl, maxDim, quality) {
     return new Promise((resolve) => {
@@ -23,24 +61,22 @@
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
           resolve(c.toDataURL('image/jpeg', quality));
-        } catch (e) {
-          resolve(dataUrl);
-        }
+        } catch (e) { resolve(dataUrl); }
       };
       img.onerror = () => resolve(dataUrl);
       img.src = dataUrl;
     });
   }
 
-  function normalizeBackup(raw) {
+  function normalizeBackup(raw, targetKey) {
     const src = (raw && typeof raw === 'object')
       ? (raw.data && typeof raw.data === 'object' ? raw.data : (raw.state && typeof raw.state === 'object' ? raw.state : raw))
       : null;
     if (!src || !Array.isArray(src.entries)) {
-      throw new Error('ساختار فایل معتبر نیست (لیست entries پیدا نشد).');
+      throw new Error('فایل معتبر نیست (لیست entries پیدا نشد).');
     }
     let existing = {};
-    try { existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) {}
+    try { existing = JSON.parse(localStorage.getItem(targetKey) || '{}') || {}; } catch (e) {}
     const entries = src.entries.map((item) => Object.assign({
       durationSec: null,
       afterImage: null,
@@ -48,27 +84,38 @@
       afterNote: ''
     }, item));
     return Object.assign({}, existing, src, {
+      activeTab: 'journal',
       entries,
       dailyReflections: Array.isArray(src.dailyReflections) ? src.dailyReflections : (existing.dailyReflections || [])
     });
   }
 
   async function restoreFile(file, statusEl) {
+    const targetKey = findAppKey();
     statusEl.textContent = 'در حال خواندن فایل...';
     const text = await file.text();
     const parsed = JSON.parse(text.replace(/^\uFEFF/, '').trim());
-    const merged = normalizeBackup(parsed);
+    const merged = normalizeBackup(parsed, targetKey);
+
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.includes('_safety') || k === 'mc_v1_restore_done' || k === PENDING_KEY) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch (e) {}
 
     const levels = [
-      { maxDim: 900, quality: 0.65 },
-      { maxDim: 650, quality: 0.50 },
-      { maxDim: 480, quality: 0.40 }
+      { maxDim: 800, quality: 0.60 },
+      { maxDim: 600, quality: 0.45 },
+      { maxDim: 420, quality: 0.35 },
+      { maxDim: 300, quality: 0.25 }
     ];
 
     let finalKB = 0;
     for (let i = 0; i < levels.length; i++) {
       const { maxDim, quality } = levels[i];
-      statusEl.textContent = 'فشرده‌سازی عکس‌ها (مرحله ' + (i + 1) + ')...';
+      statusEl.textContent = 'فشرده‌سازی عکس‌ها (' + (i + 1) + '/' + levels.length + ')...';
       const compressed = [];
       for (const e of merged.entries) {
         const copy = Object.assign({}, e);
@@ -80,9 +127,10 @@
       const serialized = JSON.stringify(merged);
       finalKB = Math.round(serialized.length / 1024);
       try {
-        localStorage.setItem(STORAGE_KEY, serialized);
-        localStorage.setItem(DONE_KEY, '1');
-        alert('✅ بازیابی موفق!\n' + merged.entries.length + ' معامله و ' + merged.dailyReflections.length + ' یادداشت بازیابی شد.\nحجم نهایی: ' + finalKB + ' کیلوبایت');
+        localStorage.removeItem(targetKey);
+        localStorage.setItem(TARGET_KEY_STORE, targetKey);
+        localStorage.setItem(PENDING_KEY, serialized);
+        alert('✅ آماده برای اعمال!\nتعداد معاملات: ' + merged.entries.length + '\nحجم نهایی: ' + finalKB + ' KB\nکلید مقصد: ' + targetKey + '\n\nOK را بزن و صبر کن صفحه خودش رفرش شود.');
         location.reload();
         return;
       } catch (err) {
@@ -94,13 +142,16 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem(DONE_KEY) === '1') return;
+    if (localStorage.getItem('mc_bar_hidden_v2') === '1') return;
     const bar = document.createElement('div');
-    bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,12px) + 8px);left:12px;right:12px;z-index:99999;background:#1e293b;border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);direction:rtl;';
+    bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,12px) + 8px);left:10px;right:10px;z-index:99999;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.6);direction:rtl;font-family:inherit;';
+
+    const topRow = document.createElement('div');
+    topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
 
     const label = document.createElement('label');
-    label.style.cssText = 'background:#0284c7;color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;';
-    label.textContent = '🛠️ بازیابی بکاپ v1';
+    label.style.cssText = 'background:#0284c7;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
+    label.textContent = '🛠️ بازیابی بکاپ v2';
 
     const input = document.createElement('input');
     input.type = 'file';
@@ -108,14 +159,19 @@
     label.appendChild(input);
 
     const status = document.createElement('span');
-    status.style.cssText = 'color:#e2e8f0;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;';
-    status.textContent = 'انتخاب فایل json بکاپ';
+    status.style.cssText = 'color:#e2e8f0;font-size:11px;flex:1;';
+    status.textContent = window.__mcRestoreBootErr ? ('خطای بوت: ' + window.__mcRestoreBootErr) : getDiagText();
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = '✕';
-    closeBtn.style.cssText = 'background:transparent;border:none;color:#94a3b8;font-size:16px;padding:4px 6px;cursor:pointer;';
-    closeBtn.onclick = () => bar.remove();
+    closeBtn.textContent = 'بستن دائم ✕';
+    closeBtn.style.cssText = 'background:#334155;border:none;color:#cbd5e1;font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;';
+    closeBtn.onclick = () => {
+      if (confirm('وقتی ژورنال برگشت این نوار را ببند. مطمئنی؟')) {
+        localStorage.setItem('mc_bar_hidden_v2', '1');
+        bar.remove();
+      }
+    };
 
     input.onchange = async (ev) => {
       const f = ev.target.files && ev.target.files[0];
@@ -124,13 +180,14 @@
         await restoreFile(f, status);
       } catch (err) {
         status.textContent = 'خطا: ' + err.message;
-        alert('❌ خطا در بازیابی:\n' + err.message);
+        alert('❌ خطا:\n' + err.message);
       } finally {
         input.value = '';
       }
     };
 
-    bar.append(label, status, closeBtn);
+    topRow.append(label, closeBtn);
+    bar.append(topRow, status);
     document.body.appendChild(bar);
   });
 })();
