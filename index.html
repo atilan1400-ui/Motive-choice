@@ -114,7 +114,7 @@
     })();
   </script>
 
-  <!-- استایل‌های پایه و فالبک کامل برای کارکرد بی‌نقص روی iOS -->
+  <!-- استایل‌های پایه و فالبک کامل برای کارکرد بی‌نقص روی iOS و آفلاین -->
   <style>
     :root {
       --bg: #090d16;
@@ -135,7 +135,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* قفل کامل App Shell برای جلوگیری از بالا آمدن نوار پایین در اسکرول iOS */
     html, body {
       height: 100%;
       width: 100%;
@@ -201,6 +200,7 @@
       background: transparent;
       cursor: pointer;
       transition: all 0.15s ease;
+      font-family: inherit;
     }
     .nav-btn.active {
       color: var(--amber);
@@ -276,7 +276,7 @@
     .field:focus { border-color: var(--amber); }
 
     .chip {
-      padding: 8px 11px;
+      padding: 9px 11px;
       border-radius: 11px;
       font-size: 11.5px;
       font-weight: 700;
@@ -409,7 +409,7 @@
     }
     .cal-cell {
       position: relative;
-      min-height: 46px;
+      min-height: 48px;
       border-radius: 11px;
       border: 1px solid #1e293b;
       background: #0b1120;
@@ -425,7 +425,7 @@
     .cal-cell:active { transform: scale(0.94); }
     .cal-cell.is-today {
       border-color: rgba(245, 158, 11, 0.65);
-      background: rgba(245, 158, 11, 0.09);
+      background: rgba(245, 158, 11, 0.1);
     }
     .cal-cell.is-selected {
       border-color: #38bdf8;
@@ -433,7 +433,7 @@
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
     }
     .cal-cell-main {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #f1f5f9;
       line-height: 1.1;
@@ -535,7 +535,7 @@
         <div class="bg-[#0d1321] border border-slate-800 rounded-xl p-1.5 text-center">
           <div class="text-[9.5px] text-slate-400">استاپ امروز</div>
           <div id="dash-sl" class="text-xs font-black text-white">۰ از ۲</div>
-          <div id="dash-sl-sub" class="text-[9px] text-slate-400">حالت احیا</div>
+          <div id="dash-sl-sub" class="text-[8.5px] text-slate-400">سقف سشن ۲ | کل ۳</div>
         </div>
         <div class="bg-[#0d1321] border border-slate-800 rounded-xl p-1.5 text-center">
           <div class="text-[9.5px] text-slate-400">معاملات</div>
@@ -587,6 +587,7 @@
           </div>
 
           <button id="s1-next-btn" class="btn btn-amber" disabled onclick="goToStep(2)">🔒 ابتدا هر ۳ تیک بالا را بزن</button>
+          <button class="btn btn-ghost text-xs border-sky-500/35 text-sky-300" onclick="openPauseModal(false)">⏸️ الان حالم خوب نیست — وقفه چندساعته</button>
         </div>
 
         <!-- گام ۲: تنفس آه فیزیولوژیک -->
@@ -647,72 +648,112 @@
           </div>
         </div>
 
-        <!-- گام ۴: دروازه ورود -->
-        <div id="step-4" class="card space-y-3 hidden">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[11px] font-bold text-emerald-400">گام ۴ از ۶</div>
-              <h2 class="text-base font-black text-white">دروازه ورود (چک‌لیست قفل)</h2>
+        <!-- گام ۴: دروازه ورود (+ پنل وقفه چندساعته و آزمون حساب خالی از گذشته) -->
+        <div id="step-4" class="space-y-3 hidden">
+          <!-- پنل جایگزین در حالت وقفه چندساعته -->
+          <div id="s4-pause-panel" class="card border-sky-500/50 bg-sky-950/20 space-y-3 text-center hidden">
+            <div class="inline-block text-[11px] font-black px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">⏸️ الان وقتش نیست — حالت استراحت چندساعته</div>
+            <div id="pause-reason-badge" class="text-xs font-extrabold text-amber-300"></div>
+            <div id="pause-countdown" class="text-4xl font-black mono text-white ltr py-2">02:00:00</div>
+            <div class="card-inset text-xs text-slate-200 leading-6">
+              ممنوع نیستی؛ فقط الان وقتش نیست. وقتی تایمر تموم شد، اگر حالت خوب بود و ستاپ تمیز دیدی با ذهنِ سرد و <strong>«حسابِ خالی از گذشته»</strong> برمی‌گردی.
             </div>
-            <button onclick="openHelloJackModal()" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-red-500/20 text-red-300 border border-red-500/40">🚨 آژیر «سلام جک»</button>
+            <button class="btn btn-sky text-xs min-h-[40px]" onclick="quickSighInPause()">🌬️ آه فیزیولوژیک (آرام‌سازی سریع)</button>
+            <div id="pause-sigh-txt" class="text-xs font-bold text-sky-300 hidden"></div>
+            <button id="pause-return-btn" class="btn btn-emerald hidden" onclick="completePauseAndReturn()">✅ تایمر تمام شد — بررسی حالِ درونی و بازگشت به دروازه</button>
+            <button id="pause-cancel-btn" class="btn btn-ghost text-xs text-slate-400" onclick="confirmCancelPause()">لغو زودهنگام وقفه</button>
           </div>
 
-          <!-- ۱. انتخاب قدرت مارکت -->
-          <div id="s4-power-picker" class="card-inset space-y-2">
-            <div class="text-xs font-extrabold text-amber-300">۱. قدرت دست کیه؟ (تا اثبات عکسش قفل می‌ماند)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" class="btn btn-ghost border-emerald-500/40 text-emerald-300" onclick="lockMarketPower('buy')">🟢 بایر (BUY)</button>
-              <button type="button" class="btn btn-ghost border-red-500/40 text-red-300" onclick="lockMarketPower('sell')">🔴 سلر (SELL)</button>
+          <!-- فرم اصلی دروازه ورود -->
+          <div id="s4-main-form" class="card space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold text-emerald-400">گام ۴ از ۶</div>
+                <h2 class="text-base font-black text-white">دروازه ورود (چک‌لیست قفل)</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openPauseModal(false)" class="text-[10.5px] font-extrabold px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40">⏸️ وقفه چندساعته</button>
+                <button onclick="openHelloJackModal()" class="text-[10.5px] font-extrabold px-2.5 py-1.5 rounded-xl bg-red-500/20 text-red-300 border border-red-500/40">🚨 سلام جک</button>
+              </div>
             </div>
-          </div>
 
-          <!-- ۲. کجای مارکت هستم؟ -->
-          <div class="card-inset space-y-2">
-            <div class="text-xs font-extrabold text-slate-200">۲. کجای مارکت هستم؟</div>
-            <div class="grid grid-cols-1 gap-1.5" id="s4-loc-list">
-              <button type="button" class="chip" data-loc="اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)" onclick="selectLocation(this)">✅ اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)</button>
-              <button type="button" class="chip" data-loc="میانه حرکت / لگ فعال" onclick="selectLocation(this)">⚡ میانه حرکت / لگ فعال</button>
-              <button type="button" class="chip" data-loc="رنج / بی‌جهت (هشدار)" onclick="selectLocation(this)">⚠️ رنج / بی‌جهت (هشدار)</button>
-              <button type="button" class="chip" data-loc="تاچ تارگت اصلی / نقدینگی (هشدار)" onclick="selectLocation(this)">🛑 تاچ تارگت اصلی / نقدینگی (هشدار)</button>
+            <!-- ۱. انتخاب قدرت مارکت -->
+            <div id="s4-power-picker" class="card-inset space-y-2">
+              <div class="text-xs font-extrabold text-amber-300">۱. قدرت دست کیه؟ (تا اثبات عکسش قفل می‌ماند)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" class="btn btn-ghost border-emerald-500/40 text-emerald-300" onclick="lockMarketPower('buy')">🟢 بایر (BUY)</button>
+                <button type="button" class="btn btn-ghost border-red-500/40 text-red-300" onclick="lockMarketPower('sell')">🔴 سلر (SELL)</button>
+              </div>
             </div>
-            <input id="s4-price-level" type="text" class="field text-xs" placeholder="سطح قیمت اختیاری (مثلاً: 2645.50 یا لبه FVG)..." />
-          </div>
 
-          <!-- ۳. وضعیت میتیگیشن -->
-          <div class="card-inset space-y-2">
-            <div class="text-xs font-extrabold text-slate-200">۳. وضعیت میتیگیشن؟</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="mit-yes" class="chip text-center" onclick="selectMitigation('بله')">✅ بله - میتیگیشن زده</button>
-              <button type="button" id="mit-no" class="chip text-center" onclick="selectMitigation('خیر')">⚠️ خیر - بدون میتیگیشن</button>
+            <!-- ۲. کجای مارکت هستم؟ -->
+            <div class="card-inset space-y-2">
+              <div class="text-xs font-extrabold text-slate-200">۲. کجای مارکت هستم؟</div>
+              <div class="grid grid-cols-1 gap-1.5" id="s4-loc-list">
+                <button type="button" class="chip" data-loc="اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)" onclick="selectLocation(this)">✅ اصلاح ۵۰٪ لگ / لبه‌ی ورود (ایده‌آل)</button>
+                <button type="button" class="chip" data-loc="میانه حرکت / لگ فعال" onclick="selectLocation(this)">⚡ میانه حرکت / لگ فعال</button>
+                <button type="button" class="chip" data-loc="رنج / بی‌جهت (هشدار)" onclick="selectLocation(this)">⚠️ رنج / بی‌جهت (هشدار)</button>
+                <button type="button" class="chip" data-loc="تاچ تارگت اصلی / نقدینگی (هشدار)" onclick="selectLocation(this)">🛑 تاچ تارگت اصلی / نقدینگی (هشدار)</button>
+              </div>
+              <input id="s4-price-level" type="text" class="field text-xs" placeholder="سطح قیمت اختیاری (مثلاً: 2645.50 یا لبه FVG)..." />
             </div>
-            <div id="mit-warn" class="hidden text-[11px] font-bold text-red-300 bg-red-500/15 border border-red-500/40 rounded-lg p-2">
-              ⚠️ هشدار: ورود بدون میتیگیشن پرریسک است! مطمئن شو روی فومو کلیک نمی‌کنی.
-            </div>
-          </div>
 
-          <!-- ۴. چهار تیک اجباری -->
-          <div class="space-y-2">
-            <div class="text-xs font-extrabold text-amber-300">۴. تیک‌های اجباری قبل از کلیک:</div>
-            <div class="check-row" id="s4-c1" onclick="toggleStep4Check(1)">
-              <div class="check-box"></div>
-              <div class="text-xs leading-5 text-slate-200">۱. طبقِ پلن و روی لبه‌ی ورود (۵۰٪ لگ / 0.01 لات / SL-TP قفل) دارم معامله می‌کنم؟</div>
+            <!-- ۳. وضعیت میتیگیشن -->
+            <div class="card-inset space-y-2">
+              <div class="text-xs font-extrabold text-slate-200">۳. وضعیت میتیگیشن؟</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="mit-yes" class="chip text-center" onclick="selectMitigation('بله')">✅ بله - میتیگیشن زده</button>
+                <button type="button" id="mit-no" class="chip text-center" onclick="selectMitigation('خیر')">⚠️ خیر - بدون میتیگیشن</button>
+              </div>
+              <div id="mit-warn" class="hidden text-[11px] font-bold text-red-300 bg-red-500/15 border border-red-500/40 rounded-lg p-2">
+                ⚠️ هشدار: ورود بدون میتیگیشن پرریسک است! مطمئن شو روی فومو کلیک نمی‌کنی.
+              </div>
             </div>
-            <div class="check-row" id="s4-c2" onclick="toggleStep4Check(2)">
-              <div class="check-box"></div>
-              <div class="text-xs leading-5 text-slate-200">۲. با آگاهیِ کامل و کاملاً جدا از نتیجه‌ی معامله‌ی قبلی (چه ضرر، چه سود) وارد می‌شم؟</div>
-            </div>
-            <div class="check-row" id="s4-c3" onclick="toggleStep4Check(3)">
-              <div class="check-box"></div>
-              <div class="text-xs leading-5 text-slate-200">۳. حجم دقیقاً 0.01 لات و SL/TP همون ثانیه قفل می‌شه (تک‌پوزیشن)؟</div>
-            </div>
-            <div class="check-row" id="s4-c4" onclick="toggleStep4Check(4)">
-              <div class="check-box"></div>
-              <div class="text-xs leading-5 text-slate-200">۴. هم‌جهت با قدرت قفل‌شده‌ی مارکت هستم؟</div>
-            </div>
-          </div>
 
-          <button id="s4-enter-btn" class="btn btn-emerald" disabled onclick="enterActiveTrade()">🔒 تکمیل چک‌لیست برای شلیک</button>
-          <button class="btn btn-ghost text-xs" onclick="goToStep(6)">🌙 پایان شیفت امروز</button>
+            <!-- ۴. چهار تیک اجباری -->
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-amber-300">۴. تیک‌های اجباری قبل از کلیک:</div>
+              <div class="check-row" id="s4-c1" onclick="toggleStep4Check(1)">
+                <div class="check-box"></div>
+                <div class="text-xs leading-5 text-slate-200">۱. طبقِ پلن و روی لبه‌ی ورود (۵۰٪ لگ / 0.01 لات / SL-TP قفل) دارم معامله می‌کنم؟</div>
+              </div>
+              <div class="check-row" id="s4-c2" onclick="toggleStep4Check(2)">
+                <div class="check-box"></div>
+                <div class="text-xs leading-5 text-slate-200">۲. با آگاهیِ کامل و کاملاً جدا از نتیجه‌ی معامله‌ی قبلی (چه ضرر، چه سود) وارد می‌شم؟</div>
+              </div>
+              <div class="check-row" id="s4-c3" onclick="toggleStep4Check(3)">
+                <div class="check-box"></div>
+                <div class="text-xs leading-5 text-slate-200">۳. حجم دقیقاً 0.01 لات و SL/TP همون ثانیه قفل می‌شه (تک‌پوزیشن)؟</div>
+              </div>
+              <div class="check-row" id="s4-c4" onclick="toggleStep4Check(4)">
+                <div class="check-box"></div>
+                <div class="text-xs leading-5 text-slate-200">۴. هم‌جهت با قدرت قفل‌شده‌ی مارکت هستم؟</div>
+              </div>
+            </div>
+
+            <!-- جدید v3.4: آزمون شرطی «حسابِ خالی از گذشته» (فقط بعد از استاپ یا بازگشت از وقفه) -->
+            <div id="s4-clean-slate-card" class="hidden card-inset border-amber-500/50 bg-amber-950/20 space-y-2.5">
+              <div class="text-xs font-black text-amber-300">🧠 آزمون «حسابِ خالی از گذشته» (الزامی بعد از استاپ/وقفه)</div>
+              <p class="text-xs text-slate-100 leading-6">
+                «اگر امروز اولین معامله‌م بود و اصلاً هیچ ضرری قبلش نکرده بودم، با همین کیفیتِ چارت واقعاً اینجا کلیک می‌کردم؟»
+              </p>
+              <div class="grid grid-cols-1 gap-2">
+                <button type="button" id="cs-yes-btn" class="chip text-center" onclick="answerCleanSlate(true)">✅ بله‌ی قاطع — ستاپ کاملاً مستقله</button>
+                <button type="button" id="cs-no-btn" class="chip text-center border-red-500/40 text-red-300" onclick="answerCleanSlate(false)">🛑 نه، شک دارم / بوی جبران میاد</button>
+              </div>
+            </div>
+
+            <!-- قفل سقف سخت روزانه (وقتی به hardDailySl رسید) -->
+            <div id="s4-hard-cap-lock" class="hidden card-inset border-red-500/50 bg-red-950/30 text-center space-y-2.5">
+              <div class="text-xs font-black text-red-300 leading-6" id="s4-hard-cap-msg">
+                🛑 سقف سخت روزانه (۳ استاپ) پر شده است — برای حفظ سپر پراپ امروز فقط پایان شیفت مجاز است.
+              </div>
+              <button class="btn btn-amber text-xs" onclick="goToStep(6)">🌙 رفتن به آیین پایان شیفت</button>
+            </div>
+
+            <button id="s4-enter-btn" class="btn btn-emerald" disabled onclick="enterActiveTrade()">🔒 تکمیل چک‌لیست برای شلیک</button>
+            <button class="btn btn-ghost text-xs" onclick="goToStep(6)">🌙 پایان شیفت امروز</button>
+          </div>
         </div>
 
         <!-- گام ۵: معامله فعال -->
@@ -754,7 +795,7 @@
 
           <div class="space-y-1.5">
             <label class="text-xs font-extrabold text-emerald-300">ژورنال ۲ خطی مثبت (امروز کدام قانون را درست اجرا کردی؟):</label>
-            <textarea id="s6-positive-note" rows="3" class="field text-xs" placeholder="مثلاً: امروز حجم رو روی 0.01 نگه داشتم و بعد استاپ ۱۰ دقیقه صبر کردم..."></textarea>
+            <textarea id="s6-positive-note" rows="3" class="field text-xs" placeholder="مثلاً: امروز حجم رو روی 0.01 نگه داشتم و وقتی حالم خوب نبود وقفه گرفتم..."></textarea>
           </div>
 
           <div class="check-row" id="s6-c1" onclick="this.classList.toggle('checked'); this.querySelector('.check-box').textContent = this.classList.contains('checked') ? '✓' : '';">
@@ -769,59 +810,28 @@
 
       <!-- ==================== تب ۲: ژورنال + تقویم دوزبانه + آنالیز سشن‌ها ==================== -->
       <section id="tab-journal" class="space-y-3 hidden">
-        <!-- کارت فیلتر تاریخ و تقویم دوزبانه شمسی/میلادی -->
-        <div class="card space-y-2.5">
+        <!-- نوار فیلتر تاریخ -->
+        <div class="card space-y-2">
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" id="jf-today" class="chip text-center py-2" onclick="setJournalFilter('today')">📅 امروز</button>
             <button type="button" id="jf-all" class="chip sel-amber text-center py-2" onclick="setJournalFilter('all')">📚 همه</button>
-            <button type="button" id="jf-date" class="chip text-center py-2" onclick="setJournalFilter('date', true)">🗓️ انتخاب تاریخ</button>
+            <button type="button" id="jf-date" class="chip text-center py-2" onclick="openCalendarModal()">🗓️ انتخاب تاریخ</button>
           </div>
 
-          <!-- نوار تاریخ انتخاب‌شده با دکمه روز قبل/بعد -->
-          <div id="j-date-nav" class="hidden flex items-center justify-between gap-2 bg-[#0d1321] border border-slate-800 rounded-xl px-2.5 py-2">
-            <button type="button" class="btn-sm px-2.5" onclick="shiftSelectedDate(-1)" title="روز قبل">◀</button>
-            <button type="button" class="flex-1 text-center cursor-pointer bg-transparent border-none text-inherit font-inherit" onclick="toggleDualCalendar()">
+          <!-- نمایشگر تاریخ انتخاب‌شده -->
+          <div id="j-date-pill" class="hidden flex items-center justify-between gap-2 bg-[#0d1321] border border-sky-500/40 rounded-xl px-3 py-2">
+            <div class="text-right">
               <div id="j-date-shamsi" class="text-xs font-black text-amber-300">—</div>
               <div id="j-date-greg" class="text-[10px] text-slate-400 ltr mono">—</div>
-            </button>
-            <button type="button" class="btn-sm px-2.5" onclick="shiftSelectedDate(1)" title="روز بعد">▶</button>
-          </div>
-
-          <!-- ویجت تقویم تعاملی دوزبانه (شمسی و میلادی) -->
-          <div id="dual-calendar-wrap" class="hidden pt-1 border-t border-slate-800 space-y-2.5">
-            <!-- سوییچ نوع تقویم -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="grid grid-cols-2 gap-1 flex-1 bg-[#0b1120] p-1 rounded-xl border border-slate-800">
-                <button type="button" id="cal-mode-jalali" class="text-[11px] font-extrabold py-1.5 rounded-lg bg-amber-500 text-black" onclick="setCalendarMode('jalali')">تقویم شمسی</button>
-                <button type="button" id="cal-mode-greg" class="text-[11px] font-extrabold py-1.5 rounded-lg text-slate-300" onclick="setCalendarMode('greg')">تقویم میلادی</button>
-              </div>
-              <button type="button" class="btn-sm text-[10.5px] border-sky-500/40 text-sky-300" onclick="jumpCalendarToday()">امروز</button>
             </div>
-
-            <!-- هدر ماه و سال -->
-            <div class="flex items-center justify-between gap-2">
-              <button type="button" class="btn-sm px-3" onclick="shiftCalendarMonth(-1)">‹</button>
-              <div class="text-center">
-                <div id="cal-title-main" class="text-xs font-black text-white">—</div>
-                <div id="cal-title-sub" class="text-[10px] text-slate-400">—</div>
-              </div>
-              <button type="button" class="btn-sm px-3" onclick="shiftCalendarMonth(1)">›</button>
-            </div>
-
-            <!-- شبکه ۷ ستونه روزهای ماه -->
-            <div id="cal-headers" class="cal-grid"></div>
-            <div id="cal-days" class="cal-grid"></div>
-
-            <!-- راهنمای نقاط رنگی -->
-            <div class="flex items-center justify-center gap-3 text-[10px] text-slate-400 pt-1">
-              <span class="flex items-center gap-1"><span class="cal-dot bg-emerald-400"></span>سود</span>
-              <span class="flex items-center gap-1"><span class="cal-dot bg-red-400"></span>ضرر</span>
-              <span class="flex items-center gap-1"><span class="cal-dot bg-sky-400"></span>سربه‌سر</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="btn-sm text-[10.5px] border-sky-500/40 text-sky-300" onclick="openCalendarModal()">تقویم</button>
+              <button type="button" class="btn-sm text-[10.5px]" onclick="setJournalFilter('all')">✕ همه</button>
             </div>
           </div>
         </div>
 
-        <!-- کارت‌های آمار بالا (هماهنگ با فیلتر فعال) -->
+        <!-- کارت‌های آمار بالا -->
         <div class="grid grid-cols-2 gap-2">
           <div class="card text-center py-3">
             <div class="text-[10.5px] text-slate-400">نمره اجرای قوانین</div>
@@ -845,23 +855,23 @@
         <!-- دکمه‌های عملیاتی ژورنال -->
         <div class="space-y-2">
           <button class="btn btn-emerald" onclick="openTradeFormModal(null)">➕ ثبت معامله دستی / اضافه بر سازمان</button>
-          <div class="grid grid-cols-2 gap-2">
-            <button class="btn btn-sky text-xs" onclick="openMentorModal()">📤 گزارش برای منتور</button>
-            <button class="btn btn-ghost text-xs text-red-300 border-red-500/35" onclick="askConfirm('کل ژورنال پاک شود و موجودی به مقدار پایه برگردد؟', clearAllJournal)">🗑️ پاک کردن کل ژورنال</button>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button class="btn btn-amber text-[11px] min-h-[40px]" onclick="openMt5ImportSection()">📥 ایمپورت MT5</button>
+            <button class="btn btn-sky text-[11px] min-h-[40px]" onclick="openMentorModal()">📤 گزارش منتور</button>
+            <button class="btn btn-ghost text-[11px] min-h-[40px] text-red-300 border-red-500/35" onclick="askConfirm('کل ژورنال پاک شود و موجودی به مقدار پایه برگردد؟', clearAllJournal)">🗑️ پاک کردن کل</button>
           </div>
         </div>
 
         <!-- لیست کارت‌های معاملات -->
         <div id="journal-list" class="space-y-3"></div>
 
-        <!-- کارت جامع خلاصه تایم معاملات و عملکرد سشن‌ها -->
+        <!-- کارت جامع خلاصه تایم معاملات و آنالیز سشن‌ها -->
         <div class="card space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-black text-sky-300">📊 خلاصه تایم معاملات و عملکرد سشن‌ها</div>
+            <div class="text-xs font-black text-sky-300">📊 خلاصه تایم معاملات و آنالیز سشن‌ها</div>
             <span id="summary-scope-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">کل ژورنال</span>
           </div>
 
-          <!-- بخش الف: میانگین تایم معاملات -->
           <div class="grid grid-cols-2 gap-2 text-center">
             <div class="card-inset">
               <div class="text-[10px] text-slate-400">میانگین کل معاملات</div>
@@ -885,13 +895,13 @@
             </div>
           </div>
 
-          <!-- بخش ب: سود و زیان خودکار سشن‌ها (بر اساس ساعت تهران) -->
+          <!-- آنالیز سشن‌ها به وقت تهران -->
           <div class="pt-2 border-t border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
-              <div class="text-xs font-black text-amber-300">🌍 سود و ضرر هر سشن (خودکار)</div>
-              <span class="text-[9.5px] text-slate-400">به وقت تهران</span>
+              <div class="text-xs font-black text-amber-300">🌍 آنالیز سشن‌ها و سود/زیان هر سشن</div>
+              <span class="text-[9.5px] text-slate-400">ساعت تهران</span>
             </div>
-            <div id="session-stats-list" class="space-y-2"></div>
+            <div id="session-stats-grid" class="grid grid-cols-2 gap-2"></div>
             <div id="session-highlights" class="hidden grid grid-cols-2 gap-2 pt-1"></div>
           </div>
         </div>
@@ -909,31 +919,59 @@
 
       <!-- ==================== تب ۴: تنظیمات ==================== -->
       <section id="tab-settings" class="space-y-3 hidden">
-        <!-- نشان نسخه برای تایید دیپلوی -->
         <div class="flex items-center justify-between bg-amber-500/10 border border-amber-500/35 rounded-2xl px-3.5 py-2.5">
-          <span class="text-xs font-black text-amber-300">نسخه 3.3 • تقویم و سشن‌ها</span>
+          <span class="text-xs font-black text-amber-300">نسخه 3.6 • PWA پایدار</span>
           <span class="text-[10.5px] font-bold text-emerald-300">حافظه متصل ✓</span>
         </div>
 
-        <!-- تنظیمات حساب -->
+        <!-- تنظیمات حساب و سقف‌های استاپ -->
         <div class="card space-y-3">
           <h3 class="text-sm font-black text-white">⚙️ تنظیمات حساب و قوانین</h3>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">موجودی پایه ($)</label>
-              <input id="set-base-bal" type="number" step="0.01" class="field ltr mono" />
+              <input id="set-base-bal" type="text" inputmode="decimal" class="field ltr mono" placeholder="917.37" oninput="onBaseBalanceInput(this.value)" onchange="onBaseBalanceInput(this.value)" />
             </div>
             <div>
-              <label class="text-[11px] text-slate-400 block mb-1">سقف معامله روزانه</label>
-              <input id="set-max-trades" type="number" min="1" max="20" class="field ltr mono" />
+              <label class="text-[11px] text-slate-400 block mb-1">کف دراودان ($)</label>
+              <input id="set-danger-floor" type="text" inputmode="decimal" class="field ltr mono" placeholder="880" />
+            </div>
+          </div>
+
+          <!-- پیش‌نمایش لحظه‌ای موجودی زنده صفحه اول -->
+          <div id="set-live-preview" class="flex items-center justify-between bg-[#0d1321] border border-amber-500/35 rounded-xl px-3 py-2 text-xs">
+            <span class="text-slate-300 font-bold">موجودی زنده در صفحه اول:</span>
+            <span id="set-live-preview-val" class="font-black text-amber-400 ltr mono">$899.40</span>
+          </div>
+
+          <!-- همگام‌سازی مستقیم با موجودی متاتریدر -->
+          <div class="card-inset border-sky-500/35 space-y-2">
+            <div class="text-[11px] font-extrabold text-sky-300">🔄 همگام‌سازی مستقیم با موجودی متاتریدر (MT5)</div>
+            <div class="flex items-center gap-2">
+              <input id="set-mt5-bal" type="text" inputmode="decimal" class="field ltr mono text-xs flex-1" placeholder="مثلاً 932.07" />
+              <button type="button" class="btn-sm border-sky-500/50 text-sky-300 px-3 min-h-[42px] whitespace-nowrap" onclick="syncMt5LiveBalance()">همگام‌سازی</button>
+            </div>
+            <div class="text-[10px] text-slate-400 leading-4">عدد دقیق Balance متاتریدر را بزن تا موجودی پایه طوری تنظیم شود که صفحه اول دقیقاً همین عدد را نشان دهد.</div>
+          </div>
+
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">سقف معامله روزانه</label>
+            <input id="set-max-trades" type="text" inputmode="numeric" class="field ltr mono" />
+          </div>
+
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1.5">سقف سشن / نرم (وقفه چندساعته یا پایان)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="slcap-2" class="chip text-center" onclick="setSlCap(2)">۲ استاپ — وقفه چندساعته یا پایان</button>
+              <button type="button" id="slcap-3" class="chip text-center" onclick="setSlCap(3)">۳ استاپ (عادی)</button>
             </div>
           </div>
 
           <div>
-            <label class="text-[11px] text-slate-400 block mb-1.5">سقف استاپ روزانه</label>
+            <label class="text-[11px] text-slate-400 block mb-1.5">سقف سخت روزانه (جلوگیری از چرخه بی‌نهایت)</label>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="slcap-2" class="chip text-center" onclick="setSlCap(2)">۲ استاپ (احیا تا $930)</button>
-              <button type="button" id="slcap-3" class="chip text-center" onclick="setSlCap(3)">۳ استاپ (عادی)</button>
+              <button type="button" id="hardcap-2" class="chip text-center" onclick="setHardCap(2)">حداکثر ۲ استاپ در کل روز</button>
+              <button type="button" id="hardcap-3" class="chip text-center" onclick="setHardCap(3)">حداکثر ۳ استاپ در کل روز</button>
             </div>
           </div>
 
@@ -944,12 +982,42 @@
         <div class="card flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-black text-amber-300">⚡ حالت تست سریع</div>
-            <div class="text-[11px] text-slate-400">تایمرهای ۶۰ث، ۴۵ث و ۱۰د موقتاً روی ۱۰ ثانیه می‌شوند</div>
+            <div class="text-[11px] text-slate-400">تایمرهای ۶۰ث، ۴۵ث، ۱۰د و وقفه چندساعته روی ۱۰–۱۵ ثانیه می‌شوند</div>
           </div>
           <input id="set-fast-test" type="checkbox" class="w-6 h-6 accent-amber-500 cursor-pointer" onchange="toggleFastTest(this.checked)" />
         </div>
 
-        <!-- پشتیبان‌گیری و بازیابی (با فشرده‌سازی خودکار و سازگار با iOS) -->
+        <!-- جدید v3.6: ایمپورت گزارش متاتریدر ۵ ویندوز (HTML / CSV) -->
+        <div id="mt5-import-card" class="card space-y-2.5 border-amber-500/35">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-amber-300">📊 ایمپورت گزارش متاتریدر ۵ (MT5)</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">HTML / CSV</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-5">
+            در متاتریدر ۵ ویندوز: تب <span class="ltr font-bold text-white">History</span> ← کلیک راست ← <span class="ltr font-bold text-white">Report</span> ← <span class="ltr font-bold text-white">HTML</span> (یا CSV) ذخیره کن و فایل را اینجا انتخاب کن.
+          </p>
+          <div class="card-inset space-y-2">
+            <div>
+              <label class="text-[10.5px] text-slate-400 block mb-1">🕒 اختلاف ساعت سرور بروکر تا تهران:</label>
+              <select id="mt5-offset-sel" class="field text-xs">
+                <option value="1.5">+۱.۵ ساعت (سرور UTC+2 زمستانی ← تهران — پیش‌فرض)</option>
+                <option value="0.5">+۰.۵ ساعت (سرور UTC+3 تابستانی ← تهران)</option>
+                <option value="3.5">+۳.۵ ساعت (سرور UTC+0 ← تهران)</option>
+                <option value="0">۰ ساعت (بدون اختلاف — ساعت تهران)</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer pt-1">
+              <input id="mt5-net-pnl-chk" type="checkbox" checked class="w-4 h-4 accent-amber-500" />
+              <span>محاسبه سود/زیان خالص با کسر کمیسیون و سواپ (توصیه‌شده)</span>
+            </label>
+          </div>
+          <label for="mt5-file-in" class="btn btn-amber text-xs cursor-pointer">
+            📂 انتخاب فایل گزارش MT5 (.html / .csv)
+            <input type="file" id="mt5-file-in" accept=".html,.htm,.csv,.txt" style="display:none" onchange="handleMt5FileUpload(this)" />
+          </label>
+        </div>
+
+        <!-- پشتیبان‌گیری و بازیابی -->
         <div class="card space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-black text-sky-300">💾 پشتیبان‌گیری و بازیابی</h3>
@@ -983,12 +1051,11 @@
           </p>
         </div>
 
-        <!-- ریست کامل -->
         <button class="btn btn-crimson text-xs" onclick="askConfirm('تمام ژورنال‌ها پاک شود؟ (توصیه: قبلش بکاپ بگیر)', clearAllJournal)">🗑️ پاک کردن کل دیتای ژورنال</button>
       </section>
     </main>
 
-    <!-- نوار ۴ تب پایین (کاملاً قفل‌شده در پایین App Shell) -->
+    <!-- نوار ۴ تب پایین -->
     <nav id="bottom-nav">
       <button class="nav-btn active" id="nav-execute" onclick="switchTab('execute')">
         <span class="text-lg">🎯</span><span>اجرا</span>
@@ -1019,6 +1086,14 @@
         </div>
         <button class="btn btn-sky text-xs min-h-[38px]" onclick="quickSighInLockout()">🌬️ یک آه فیزیولوژیک فوری (۲ث دم + ۱ث دم + ۶ث بازدم)</button>
         <div id="lock-sigh-txt" class="text-xs font-bold text-sky-300 hidden"></div>
+      </div>
+
+      <!-- جدید v3.4: کارت یادآور حساب خالی از گذشته داخل قفل -->
+      <div class="card-inset border-sky-500/40 bg-sky-950/20 space-y-1">
+        <div class="text-[11px] font-black text-sky-300">🧠 یادآور «حسابِ خالی از گذشته» (تونل ایگو)</div>
+        <p class="text-[11.5px] text-slate-200 leading-6">
+          استاپِ الان به دستِ لاستیکی خورده نه به تو؛ بعد از پایان تایمر فقط وقتی حقِ کلیک داری که اگر اولین معامله‌ی روزت هم بود دقیقاً همین‌جا وارد می‌شدی.
+        </p>
       </div>
 
       <div class="card-inset border-amber-500/35 text-xs text-amber-100 leading-6 text-center" id="lock-quote"></div>
@@ -1066,6 +1141,88 @@
       </div>
 
       <button id="lk-finish-btn" class="btn btn-emerald" disabled onclick="finishLockout()">🔒 تا پایان تایمر و ثبت ژورنال قفل است</button>
+    </div>
+  </div>
+
+  <!-- ==================== جدید v3.4: مودال موضع انتخاب بعد از ۲ استاپ ==================== -->
+  <div id="modal-after-2sl" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 border-amber-500/50 text-center">
+      <div class="text-3xl">🧭</div>
+      <h3 class="text-base font-black text-amber-400">موضع انتخاب بعد از ۲ استاپ</h3>
+      <p class="text-xs text-slate-200 leading-6">
+        سقف سشن (۲ استاپ) پر شد. برای جلوگیری از داغیِ مغز و چرخه‌ی بی‌نهایت، ادامه‌ی فوری قفل است. دو انتخابِ هوشمندانه داری:
+      </p>
+      <div class="space-y-2 pt-1">
+        <button class="btn btn-emerald text-xs" onclick="closeModal('modal-after-2sl'); goToStep(6);">🌙 پایان شیفت امروز (پیشنهادی — حفظ کامل سپر پراپ)</button>
+        <button class="btn btn-sky text-xs" onclick="closeModal('modal-after-2sl'); openPauseModal(true);">⏸️ الان وقتش نیست — وقفه‌ی ۲ تا ۳ ساعته (حداکثر ۱ استاپ دیگر)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== جدید v3.4: مودال تنظیم وقفه چندساعته ==================== -->
+  <div id="modal-pause" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 border-sky-500/45">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-sky-400">⏸️ الان وقتش نیست — وقفه چندساعته</h3>
+        <button onclick="closeModal('modal-pause')" class="text-slate-400 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-5">به مغزت بگو ممنوع نیستی؛ فقط الان وقتش نیست. مدت استراحت و دلیلش را انتخاب کن:</p>
+
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold text-slate-300">مدت وقفه:</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="pd-1" class="chip text-center" onclick="selectPauseHours(1)">۱ ساعت</button>
+          <button type="button" id="pd-2" class="chip sel-sky text-center" onclick="selectPauseHours(2)">۲ ساعت</button>
+          <button type="button" id="pd-3" class="chip text-center" onclick="selectPauseHours(3)">۳ ساعت</button>
+        </div>
+        <div id="pause-min2h-note" class="hidden text-[10.5px] text-amber-300">بعد از ۲ استاپ، حداقل وقفه ۲ ساعت است تا مغز کامل خنک شود.</div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold text-slate-300">علت وقفه:</div>
+        <div class="grid grid-cols-1 gap-1.5" id="pause-reasons-list">
+          <button type="button" class="chip sel-amber" data-reason="حالم خوب نیست / خستگی" onclick="selectPauseReason(this)">😴 حالم خوب نیست / خستگی</button>
+          <button type="button" class="chip" data-reason="بعد از استاپ و داغی ذهن" onclick="selectPauseReason(this)">🔥 بعد از استاپ و داغی ذهن</button>
+          <button type="button" class="chip" data-reason="بوی جبران و عجله" onclick="selectPauseReason(this)">⚡ بوی جبران و عجله</button>
+          <button type="button" class="chip" data-reason="بازار رنج و بی‌کیفیت" onclick="selectPauseReason(this)">🌫️ بازار رنج و بی‌کیفیت</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button class="btn btn-ghost" onclick="closeModal('modal-pause')">انصراف</button>
+        <button class="btn btn-sky" onclick="startMultiHourPause()">⏸️ شروع وقفه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال تقویم دوزبانه (شمسی و میلادی) ==================== -->
+  <div id="modal-calendar" class="modal-backdrop hidden" onclick="if (event.target === this) closeModal('modal-calendar');">
+    <div class="modal-box space-y-3 border-sky-500/40" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-amber-400">🗓️ تقویم دوزبانه (شمسی / میلادی)</h3>
+        <button onclick="closeModal('modal-calendar')" class="text-slate-400 text-lg">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" class="btn-sm px-3" onclick="shiftCalendarMonth(-1)">‹ ماه قبل</button>
+        <div class="text-center">
+          <div id="cal-title-main" class="text-xs font-black text-white">—</div>
+          <div id="cal-title-sub" class="text-[10px] text-slate-400 ltr">—</div>
+        </div>
+        <button type="button" class="btn-sm px-3" onclick="shiftCalendarMonth(1)">ماه بعد ›</button>
+      </div>
+
+      <div id="cal-headers" class="cal-grid"></div>
+      <div id="cal-days" class="cal-grid"></div>
+
+      <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+        <div class="flex items-center gap-2.5 text-[10px] text-slate-400">
+          <span class="flex items-center gap-1"><span class="cal-dot bg-emerald-400"></span>سود</span>
+          <span class="flex items-center gap-1"><span class="cal-dot bg-red-400"></span>ضرر</span>
+          <span class="flex items-center gap-1"><span class="cal-dot bg-sky-400"></span>BE</span>
+        </div>
+        <button type="button" class="btn-sm border-amber-500/40 text-amber-300" onclick="jumpCalendarToday()">برو به امروز</button>
+      </div>
     </div>
   </div>
 
@@ -1121,14 +1278,13 @@
         <button onclick="closeModal('modal-trade-form')" class="text-slate-400 text-lg">✕</button>
       </div>
 
-      <!-- انتخاب تاریخ و ساعت معامله (برای تقویم و سشن خودکار) -->
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-[10.5px] text-slate-400 block mb-1">📅 تاریخ معامله (میلادی)</label>
           <input id="tf-date" type="date" class="field ltr mono text-xs" />
         </div>
         <div>
-          <label class="text-[10.5px] text-slate-400 block mb-1">⏰ ساعت (تشخیص سشن)</label>
+          <label class="text-[10.5px] text-slate-400 block mb-1">⏰ ساعت (تهران)</label>
           <input id="tf-time" type="time" class="field ltr mono text-xs" />
         </div>
       </div>
@@ -1263,8 +1419,8 @@
       </div>
       <p class="text-xs text-slate-300 leading-5">یک فایل HTML آفلاین همراه با تمام آمار، جدول <strong>سود و ضرر هر سشن</strong>، تله‌های جک و تمام اسکرین‌شات‌ها ساخته می‌شود.</p>
       <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" id="mr-today" class="chip sel-sky text-center" onclick="setMentorScope('today')">📅 امروز</button>
-        <button type="button" id="mr-date" class="chip text-center" onclick="setMentorScope('date')">🗓️ تاریخ فعلی</button>
+        <button type="button" id="mr-today" class="chip sel-sky text-center" onclick="setMentorScope('today')">📅 فقط امروز</button>
+        <button type="button" id="mr-date" class="chip text-center" onclick="setMentorScope('date')">🗓️ روز انتخابی</button>
         <button type="button" id="mr-all" class="chip text-center" onclick="setMentorScope('all')">📚 کل ژورنال</button>
       </div>
       <div id="mr-preview" class="card-inset text-xs text-center text-slate-200"></div>
@@ -1310,6 +1466,28 @@
     </div>
   </div>
 
+  <!-- ==================== جدید v3.6: مودال پیش‌نمایش و تأیید ایمپورت MT5 ==================== -->
+  <div id="modal-mt5-import" class="modal-backdrop hidden">
+    <div class="modal-box space-y-3 border-amber-500/45">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-amber-400">📊 پیش‌نمایش ایمپورت گزارش MT5</h3>
+        <button onclick="closeModal('modal-mt5-import')" class="text-slate-400 text-lg">✕</button>
+      </div>
+      <div id="mt5-summary-banner" class="card-inset text-xs text-slate-200 space-y-1"></div>
+      <div id="mt5-balance-sync-wrap" class="hidden card-inset border-sky-500/35">
+        <label class="flex items-center gap-2 text-[11px] text-sky-200 cursor-pointer">
+          <input id="mt5-sync-bal-chk" type="checkbox" checked class="w-4 h-4 accent-sky-400" />
+          <span id="mt5-sync-bal-lbl">همگام‌سازی خودکار موجودی پایه با Balance گزارش</span>
+        </label>
+      </div>
+      <div id="mt5-preview-list" class="space-y-2 max-h-[42vh] overflow-y-auto pr-0.5"></div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button class="btn btn-ghost" onclick="closeModal('modal-mt5-import')">انصراف</button>
+        <button class="btn btn-emerald text-xs" onclick="confirmMt5Import()">✅ افزودن انتخاب‌شده‌ها</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== لایت‌باکس پیشرفته عکس چارت ==================== -->
   <div id="modal-lightbox" class="hidden fixed inset-0 z-[200] bg-black/95 flex flex-col" onclick="if (event.target === this) closeLightbox();">
     <div class="flex items-center justify-between px-4 pb-2 border-b border-slate-800 shrink-0" style="padding-top: max(18px, env(safe-area-inset-top));">
@@ -1337,11 +1515,11 @@
 
   <script>
     // =========================================================================
-    // کلیدهای ذخیره‌سازی و مقادیر پیش‌فرض (سازگار ۱۰۰٪ با تمام نسخه‌های قبلی)
+    // کلیدهای ذخیره‌سازی و مقادیر پیش‌فرض (سازگار ۱۰۰٪ با نسخه‌های قبلی)
     // =========================================================================
     const STORAGE_KEY = 'motive_choice_atila_v1';
-    const SAFETY_KEY_V33 = 'motive_choice_atila_v1_pre_v33_safety';
-    const TEMP_KEYS_TO_CLEAN = [
+    const SAFETY_KEY_V3 = 'motive_choice_atila_v1_pre_v3_safety';
+    const LEGACY_TEMP_KEYS = [
       'mc_pending_restore_v2',
       'mc_pending_target_v2',
       'mc_bar_hidden_v2',
@@ -1363,11 +1541,12 @@
       'شکستن تایمر ۱۰ دقیقه‌ای'
     ];
 
+    // سشن‌های معاملاتی به وقت تهران (UTC+3:30)
     const TRADING_SESSIONS = [
-      { id: 'asia', name: 'سشن آسیا', icon: '🌏', range: '۰۰:۰۰ تا ۱۱:۲۹', badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35' },
-      { id: 'london', name: 'سشن لندن', icon: '🇬🇧', range: '۱۱:۳۰ تا ۱۶:۲۹', badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
-      { id: 'overlap', name: 'هم‌پوشانی لندن–نیویورک', icon: '⚡', range: '۱۶:۳۰ تا ۲۰:۲۹', badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
-      { id: 'ny', name: 'سشن نیویورک', icon: '🇺🇸', range: '۲۰:۳۰ تا ۲۳:۵۹', badgeCls: 'bg-purple-500/15 text-purple-300 border-purple-500/35' }
+      { id: 'asia', name: 'آسیا', icon: '🌏', range: '۰۰:۰۰ – ۰۹:۵۹', badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35' },
+      { id: 'london', name: 'لندن', icon: '🇬🇧', range: '۱۰:۰۰ – ۱۵:۲۹', badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+      { id: 'overlap', name: 'هم‌پوشانی لندن–نیویورک', icon: '⚡', range: '۱۵:۳۰ – ۱۹:۵۹', badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
+      { id: 'ny', name: 'نیویورک', icon: '🇺🇸', range: '۲۰:۰۰ – ۲۳:۵۹', badgeCls: 'bg-purple-500/15 text-purple-300 border-purple-500/35' }
     ];
 
     const DEFAULT_QUOTES = [
@@ -1378,7 +1557,11 @@
       { id: 'q5', text: 'هر معامله یک احتمال مستقل ۵۰/۵۰ است؛ پرونده‌ی معامله‌ی قبلی (چه سود چه ضرر) کاملاً بسته شده است.', pinned: false, custom: false },
       { id: 'q6', text: 'تغییر عادت دست در ۱۵ روز اول ذاتاً حس سختی و بی‌حوصلگی دارد؛ این حس یعنی دارم درست می‌روم.', pinned: false, custom: false },
       { id: 'q7', text: 'ساختن ابزار هیچ امتیازی ندارد؛ امتیاز واقعی با اجرای بی‌بهانه در بازار زنده شروع می‌شود.', pinned: false, custom: false },
-      { id: 'q8', text: 'آتیلا، تا ویبره‌ی ساعت و پایان تایمر ۱۰ دقیقه‌ای هیچ کلیکی وجود ندارد.', pinned: false, custom: false }
+      { id: 'q8', text: 'آتیلا، تا ویبره‌ی ساعت و پایان تایمر ۱۰ دقیقه‌ای هیچ کلیکی وجود ندارد.', pinned: false, custom: false },
+      { id: 'q9', text: 'استاپِ الان به دستِ لاستیکی خورده نه به من؛ این ترس فقط رندرِ مغزه، نه خطرِ واقعی.', pinned: false, custom: false },
+      { id: 'q10', text: 'تحلیلِ قبلی فقط یک نسخه‌ی قدیمی با یک باگ بود؛ برای دفاع از باگِ ۵ دقیقه پیش، امروزِ حسابم رو نابود نمی‌کنم.', pinned: false, custom: false },
+      { id: 'q11', text: '«نقدینگی شدم، پس الان جای درسته» شیک‌ترین لباسِ جک برای تریدِ انتقامیه؛ حرکتی که بعد از استاپِ من راه بیفته، نوشِ جانِ بازار.', pinned: false, custom: false },
+      { id: 'q12', text: 'الان وقتش نیست یعنی ممنوعیت نیست؛ وقتی حالم خوب نیست چند ساعت فاصله می‌گیرم و فقط با ذهنِ سرد و «حسابِ خالی از گذشته» برمی‌گردم.', pinned: false, custom: false }
     ];
 
     const DEFAULT_STATE = {
@@ -1386,6 +1569,7 @@
         baseBalance: 899.40,
         dangerFloor: 880,
         maxDailySl: 2,
+        hardDailySl: 3,
         maxDailyTrades: 5,
         fastTestMode: false,
         soundEnabled: true,
@@ -1398,8 +1582,11 @@
         s4Checks: [false, false, false, false],
         location: '',
         priceLevel: '',
-        mitigation: ''
+        mitigation: '',
+        returnedFromPause: false
       },
+      cooldownUntil: null,
+      cooldownReason: '',
       trades: [],
       dailyReflections: [],
       quotes: DEFAULT_QUOTES
@@ -1409,13 +1596,17 @@
     let currentTab = 'execute';
     let tempImgs = { mo: null, lk: null, tf: null, tfPost: null, mp: null };
 
+    // وضعیت آزمون حساب خالی از گذشته و وقفه چندساعته
+    let cleanSlatePassed = false;
+    let pauseTimerInterval = null;
+    let selectedPauseHours = 2;
+    let selectedPauseReason = 'حالم خوب نیست / خستگی';
+    let pauseRequireMin2h = false;
+
     // وضعیت فیلتر ژورنال و تقویم دوزبانه
     let journalFilter = 'all'; // 'all' | 'today' | 'date'
-    let selectedDateKey = '';  // YYYY-MM-DD
-    let calendarOpen = false;
-    let calendarMode = 'jalali'; // 'jalali' | 'greg'
+    let selectedDateKey = '';
     let calViewJY = 1405, calViewJM = 10;
-    let calViewGY = 2026, calViewGM = 12;
 
     // تایمرها
     let breathInterval = null;
@@ -1438,12 +1629,12 @@
     let lbTradeId = null;
     let lbMode = 'entry';
     let confirmCallback = null;
-
-    // =========================================================================
-    // موتور دقیق تبدیل تقویم شمسی (جلالی) ↔ میلادی (آفلاین و بدون کتابخانه)
+    let mt5ParsedItems = [];
+    let mt5DetectedBalance = null;
+    // موتور دقیق تبدیل تقویم شمسی (جلالی) ↔ میلادی (آفلاین و خالص)
     // =========================================================================
     const JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
-    const GREG_MONTHS = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'جولای', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+    const GREG_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const WEEKDAYS_FA = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
 
     function gregorianToJalali(gy, gm, gd) {
@@ -1529,12 +1720,10 @@
     }
 
     // =========================================================================
-    // ابزارهای کمکی فارسی، زمان، سشن‌ها و صدا
+    // ابزارهای کمکی فارسی، ساعت تهران، سشن‌ها و صدا
     // =========================================================================
-    function cleanupTempStorage() {
-      try {
-        TEMP_KEYS_TO_CLEAN.forEach(k => localStorage.removeItem(k));
-      } catch (e) {}
+    function cleanupLegacyStorage() {
+      try { LEGACY_TEMP_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {}
     }
 
     function fa(n) {
@@ -1547,37 +1736,57 @@
         .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     }
 
+    // مبدل جامع اعداد فارسی/عربی و ممیزهای غیرانگلیسی برای iOS
+    function parseNum(val) {
+      if (typeof val === 'number') return isNaN(val) ? NaN : val;
+      const cleaned = enDigits(val)
+        .replace(/[\u066B\u060C,،\/]/g, '.')
+        .replace(/[^\d.\-+]/g, '')
+        .trim();
+      if (!cleaned || cleaned === '-' || cleaned === '+' || cleaned === '.') return NaN;
+      return parseFloat(cleaned);
+    }
+
     function todayKey() {
       const d = new Date();
       return dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
     }
 
-    function currentTimeStr() {
-      const d = new Date();
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    function getTehranTimeStr(ts) {
+      try {
+        const d = new Date(ts || Date.now());
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Tehran',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(d);
+        const h = parts.find(p => p.type === 'hour')?.value || '12';
+        const m = parts.find(p => p.type === 'minute')?.value || '00';
+        return `${pad2(h === '24' ? '00' : h)}:${pad2(m)}`;
+      } catch (e) {
+        const d = new Date(ts || Date.now());
+        return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
     }
 
     function detectSession(timeStr) {
       const clean = enDigits(timeStr || '');
       const m = clean.match(/(\d{1,2}):(\d{2})/);
-      if (!m) return TRADING_SESSIONS[1]; // پیش‌فرض لندن
+      if (!m) return TRADING_SESSIONS[1];
       const mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-      if (mins < 11 * 60 + 30) return TRADING_SESSIONS[0];      // 00:00 - 11:29 آسیا
-      if (mins < 16 * 60 + 30) return TRADING_SESSIONS[1];      // 11:30 - 16:29 لندن
-      if (mins < 20 * 60 + 30) return TRADING_SESSIONS[2];      // 16:30 - 20:29 هم‌پوشانی
-      return TRADING_SESSIONS[3];                               // 20:30 - 23:59 نیویورک
+      if (mins < 10 * 60) return TRADING_SESSIONS[0];        // 00:00 - 09:59 آسیا
+      if (mins < 15 * 60 + 30) return TRADING_SESSIONS[1];   // 10:00 - 15:29 لندن
+      if (mins < 20 * 60) return TRADING_SESSIONS[2];        // 15:30 - 19:59 هم‌پوشانی
+      return TRADING_SESSIONS[3];                            // 20:00 - 23:59 نیویورک
     }
 
     function formatFaDateTime(ts) {
-      try {
-        const d = new Date(ts || Date.now());
-        const dk = dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
-        const sh = formatShamsiFromKey(dk, false);
-        const tm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-        return `${sh} — ${fa(tm)}`;
-      } catch (e) {
-        return new Date(ts || Date.now()).toLocaleString();
-      }
+      const d = new Date(ts || Date.now());
+      const dk = dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      const sh = formatShamsiFromKey(dk, false);
+      const tm = getTehranTimeStr(ts);
+      return `${sh} — ${fa(tm)}`;
     }
 
     function formatDurFa(sec) {
@@ -1645,7 +1854,7 @@
     });
 
     // =========================================================================
-    // بارگذاری و نرمال‌سازی امن دیتا (سازگار با تمام نسخه‌های قبلی از جمله entries)
+    // بارگذاری و نرمال‌سازی امن دیتا (سازگار ۱۰۰٪ با فرمت‌های trades/entries/journal)
     // =========================================================================
     function unwrapSchema(raw) {
       if (!raw || typeof raw !== 'object') return null;
@@ -1671,7 +1880,6 @@
     function normalizeTrade(t) {
       if (!t || typeof t !== 'object') t = {};
 
-      // استخراج امن timestamp
       let ts = Date.now();
       if (t.timestamp !== undefined && t.timestamp !== null && !isNaN(Number(t.timestamp))) {
         ts = Number(t.timestamp);
@@ -1685,7 +1893,6 @@
       const d = new Date(ts);
       const dk = t.dateKey || dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
 
-      // استخراج ساعت دقیق (HH:MM انگلیسی) برای تشخیص خودکار سشن
       let timeStr = '';
       if (t.timeStr && /^\d{1,2}:\d{2}$/.test(enDigits(t.timeStr))) {
         const p = enDigits(t.timeStr).split(':');
@@ -1697,20 +1904,15 @@
         const m = enDigits(t.dateLabel).match(/(\d{1,2}):(\d{2})/);
         if (m) timeStr = `${pad2(m[1])}:${pad2(m[2])}`;
       }
-      if (!timeStr) {
-        timeStr = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-      }
+      if (!timeStr) timeStr = getTehranTimeStr(ts);
 
-      const shamsiStr = formatShamsiFromKey(dk, false);
-      const dateLabel = `${shamsiStr} — ${fa(timeStr)}`;
-
+      const dateLabel = t.dateLabel || (t.dateFa && t.timeFa ? `${t.dateFa} — ${t.timeFa}` : `${formatShamsiFromKey(dk, false)} — ${fa(timeStr)}`);
       const img = t.image || t.screenshot || t.chartImg || '';
       const postImg = t.postImage || t.afterImage || t.afterScreenshot || '';
       const postDir = t.postDirection || t.afterDirection || '';
       const postNote = t.postNote || t.afterNote || '';
       const power = t.marketPower || t.power || t.bias || 'buy';
-      const rawLoc = t.marketLocation || t.marketPos || t.zone || '';
-      const loc = mapOldZone(rawLoc);
+      const loc = mapOldZone(t.marketLocation || t.marketPos || t.zone || '');
       const mit = mapOldMitigation(t.mitigation);
       const dur = (t.durationSec !== undefined && t.durationSec !== null && t.durationSec !== '' && !isNaN(Number(t.durationSec)))
         ? Number(t.durationSec)
@@ -1734,7 +1936,9 @@
         timestamp: ts,
         dateKey: dk,
         timeStr: timeStr,
-        dateLabel: dateLabel
+        dateLabel: dateLabel,
+        mt5Id: t.mt5Id || '',
+        importedFromMt5: Boolean(t.importedFromMt5)
       };
     }
 
@@ -1748,22 +1952,44 @@
 
     function mergeSettings(srcSettings, existingSettings) {
       const merged = Object.assign({}, DEFAULT_STATE.settings, existingSettings || {}, srcSettings || {});
+      if (srcSettings && srcSettings.baseBalance !== undefined) {
+        const b = parseNum(srcSettings.baseBalance);
+        if (!isNaN(b)) merged.baseBalance = Number(b.toFixed(2));
+      }
       if (srcSettings && srcSettings.drawdownFloor !== undefined && srcSettings.dangerFloor === undefined) {
-        merged.dangerFloor = Number(srcSettings.drawdownFloor);
+        const df = parseNum(srcSettings.drawdownFloor);
+        if (!isNaN(df)) merged.dangerFloor = df;
+      } else if (srcSettings && srcSettings.dangerFloor !== undefined) {
+        const df = parseNum(srcSettings.dangerFloor);
+        if (!isNaN(df)) merged.dangerFloor = df;
       }
       if (srcSettings && srcSettings.maxDailyStops !== undefined && srcSettings.maxDailySl === undefined) {
-        merged.maxDailySl = Number(srcSettings.maxDailyStops);
+        const ms = parseNum(srcSettings.maxDailyStops);
+        if (!isNaN(ms)) merged.maxDailySl = Math.round(ms);
+      }
+      if (!merged.hardDailySl || merged.hardDailySl < merged.maxDailySl) {
+        merged.hardDailySl = Math.max(3, merged.maxDailySl || 2);
       }
       return merged;
     }
 
+    // ادغام خودکار جملات جدید (q9 تا q12) بدون حذف جملات شخصی یا پین‌های قبلی
+    function mergeDefaultQuotes(existingQuotes) {
+      const base = (Array.isArray(existingQuotes) && existingQuotes.length) ? [...existingQuotes] : [];
+      const ids = new Set(base.map(q => q.id));
+      DEFAULT_QUOTES.forEach(dq => {
+        if (!ids.has(dq.id)) base.push(Object.assign({}, dq));
+      });
+      return base;
+    }
+
     function loadState() {
-      cleanupTempStorage();
+      cleanupLegacyStorage();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          if (!localStorage.getItem(SAFETY_KEY_V33)) {
-            try { localStorage.setItem(SAFETY_KEY_V33, raw); } catch (e) {}
+          if (!localStorage.getItem(SAFETY_KEY_V3)) {
+            try { localStorage.setItem(SAFETY_KEY_V3, raw); } catch (e) {}
           }
           const parsed = unwrapSchema(JSON.parse(raw));
           if (parsed) {
@@ -1772,10 +1998,11 @@
               state.settings.lastBackup = parsed.lastBackupAt;
             }
             state.wizard = Object.assign({}, DEFAULT_STATE.wizard, parsed.wizard || {});
-            const rawTrades = extractTradesList(parsed);
-            state.trades = rawTrades.map(normalizeTrade);
+            state.cooldownUntil = parsed.cooldownUntil || null;
+            state.cooldownReason = parsed.cooldownReason || '';
+            state.trades = extractTradesList(parsed).map(normalizeTrade);
             state.dailyReflections = Array.isArray(parsed.dailyReflections) ? parsed.dailyReflections : [];
-            state.quotes = (Array.isArray(parsed.quotes) && parsed.quotes.length) ? parsed.quotes : DEFAULT_QUOTES;
+            state.quotes = mergeDefaultQuotes(parsed.quotes);
           }
         }
       } catch (e) {
@@ -1794,11 +2021,19 @@
     }
 
     // =========================================================================
-    // محاسبات داشبورد و رندر هدر (شامل آپدیت زنده عدد گام ۱)
+    // محاسبات داشبورد و رندر هدر
     // =========================================================================
+    function getTradesPnlSum() {
+      return state.trades.reduce((acc, t) => {
+        const p = parseNum(t.pnl);
+        return acc + (isNaN(p) ? 0 : p);
+      }, 0);
+    }
+
     function getLiveBalance() {
-      const sum = state.trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
-      return Number((Number(state.settings.baseBalance) + sum).toFixed(2));
+      const base = parseNum(state.settings.baseBalance);
+      const safeBase = isNaN(base) ? 899.40 : base;
+      return Number((safeBase + getTradesPnlSum()).toFixed(2));
     }
 
     function getTodayTrades() {
@@ -1806,14 +2041,17 @@
       return state.trades.filter(t => t.dateKey === tk);
     }
 
+    function getTodayStopCount() {
+      return getTodayTrades().filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+    }
+
     function renderHeaderAndDashboard() {
       const bal = getLiveBalance();
       const buf = Number((bal - Number(state.settings.dangerFloor || 880)).toFixed(2));
       const todayList = getTodayTrades();
-      const todaySl = todayList.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+      const todaySl = getTodayStopCount();
 
       document.getElementById('dash-bal').textContent = `$${bal.toFixed(2)}`;
-      // آپدیت خودکار عدد موجودی زنده در تیک دوم گام ۱
       const s1Bal = document.getElementById('s1-live-bal');
       if (s1Bal) s1Bal.textContent = `$${bal.toFixed(2)}`;
 
@@ -1823,17 +2061,15 @@
 
       const slEl = document.getElementById('dash-sl');
       slEl.textContent = `${fa(todaySl)} از ${fa(state.settings.maxDailySl)}`;
-      slEl.className = `text-xs font-black ${todaySl >= state.settings.maxDailySl ? 'text-red-400' : 'text-white'}`;
-      document.getElementById('dash-sl-sub').textContent = state.settings.maxDailySl === 2 ? 'حالت احیا' : 'حالت عادی';
+      slEl.className = `text-xs font-black ${todaySl >= state.settings.hardDailySl ? 'text-red-400' : todaySl >= state.settings.maxDailySl ? 'text-amber-400' : 'text-white'}`;
+      document.getElementById('dash-sl-sub').textContent = `سشن ${fa(state.settings.maxDailySl)} | کل ${fa(state.settings.hardDailySl)}`;
 
       document.getElementById('dash-tr').textContent = `${fa(todayList.length)} از ${fa(state.settings.maxDailyTrades)}`;
       document.getElementById('hdr-sound-btn').textContent = state.settings.soundEnabled ? '🔊' : '🔇';
       document.getElementById('hdr-fast-badge').classList.toggle('hidden', !state.settings.fastTestMode);
 
-      // استپر ۶ گام
       const labels = ['۱.سرد', '۲.تنفس', '۳.فیلم', '۴.دروازه', '۵.معامله', '۶.پایان'];
-      const stepper = document.getElementById('exec-stepper');
-      stepper.innerHTML = labels.map((lbl, idx) => {
+      document.getElementById('exec-stepper').innerHTML = labels.map((lbl, idx) => {
         const s = idx + 1;
         const active = state.wizard.step === s;
         const done = state.wizard.step > s;
@@ -1842,8 +2078,7 @@
         return `<div class="text-center"><div class="h-1.5 rounded-full ${barCls} mb-1"></div><div class="text-[9px] ${txtCls}">${lbl}</div></div>`;
       }).join('');
 
-      // نوار قفل‌شده قدرت مارکت
-      const showPowerBar = (currentTab === 'execute' && state.wizard.step >= 4 && state.wizard.lockedPower);
+      const showPowerBar = (currentTab === 'execute' && state.wizard.step >= 4 && state.wizard.lockedPower && !isInMultiHourPause());
       const pBar = document.getElementById('pinned-power-bar');
       pBar.classList.toggle('hidden', !showPowerBar);
       if (showPowerBar) {
@@ -1860,6 +2095,117 @@
     }
 
     // =========================================================================
+    // وقفه چندساعته اختیاری (ماندگار با Timestamp در PWA)
+    // =========================================================================
+    function isInMultiHourPause() {
+      return Boolean(state.cooldownUntil && Number(state.cooldownUntil) > Date.now());
+    }
+
+    function openPauseModal(minTwoHours = false) {
+      pauseRequireMin2h = minTwoHours;
+      document.getElementById('pd-1').classList.toggle('hidden', minTwoHours);
+      document.getElementById('pause-min2h-note').classList.toggle('hidden', !minTwoHours);
+      selectPauseHours(minTwoHours ? 2 : selectedPauseHours);
+      document.getElementById('modal-pause').classList.remove('hidden');
+    }
+
+    function selectPauseHours(h) {
+      selectedPauseHours = h;
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`pd-${n}`);
+        if (el) el.className = `chip text-center ${n === h ? 'sel-sky' : ''} ${pauseRequireMin2h && n === 1 ? 'hidden' : ''}`;
+      });
+    }
+
+    function selectPauseReason(btn) {
+      selectedPauseReason = btn.dataset.reason;
+      document.querySelectorAll('#pause-reasons-list .chip').forEach(b => b.classList.remove('sel-amber'));
+      btn.classList.add('sel-amber');
+    }
+
+    function startMultiHourPause() {
+      const durationMs = state.settings.fastTestMode ? 15000 : (selectedPauseHours * 3600 * 1000);
+      state.cooldownUntil = Date.now() + durationMs;
+      state.cooldownReason = selectedPauseReason;
+      state.wizard.step = 4;
+      cleanSlatePassed = false;
+      saveState();
+      closeModal('modal-pause');
+      switchTab('execute');
+      goToStep(4);
+      showToast(`⏸️ وقفه‌ی ${state.settings.fastTestMode ? '۱۵ ثانیه‌ای (تست)' : fa(selectedPauseHours) + ' ساعته'} فعال شد`);
+    }
+
+    function renderStep4PauseState() {
+      clearInterval(pauseTimerInterval);
+      const pausePanel = document.getElementById('s4-pause-panel');
+      const mainForm = document.getElementById('s4-main-form');
+
+      if (!state.cooldownUntil) {
+        pausePanel.classList.add('hidden');
+        mainForm.classList.remove('hidden');
+        renderStep4GateState();
+        return;
+      }
+
+      pausePanel.classList.remove('hidden');
+      mainForm.classList.add('hidden');
+      document.getElementById('pause-reason-badge').textContent = `علت: ${state.cooldownReason || 'استراحت ذهن'}`;
+      document.getElementById('pause-sigh-txt').classList.add('hidden');
+
+      function tickPause() {
+        const remMs = Number(state.cooldownUntil) - Date.now();
+        const retBtn = document.getElementById('pause-return-btn');
+        const canBtn = document.getElementById('pause-cancel-btn');
+        if (remMs <= 0) {
+          clearInterval(pauseTimerInterval);
+          document.getElementById('pause-countdown').textContent = '00:00:00';
+          retBtn.classList.remove('hidden');
+          canBtn.classList.add('hidden');
+          playChime(660, 0.35);
+          return;
+        }
+        const totalSec = Math.ceil(remMs / 1000);
+        const hh = pad2(Math.floor(totalSec / 3600));
+        const mm = pad2(Math.floor((totalSec % 3600) / 60));
+        const ss = pad2(totalSec % 60);
+        document.getElementById('pause-countdown').textContent = `${hh}:${mm}:${ss}`;
+        retBtn.classList.add('hidden');
+        canBtn.classList.remove('hidden');
+      }
+
+      tickPause();
+      pauseTimerInterval = setInterval(tickPause, 1000);
+    }
+
+    function completePauseAndReturn() {
+      state.cooldownUntil = null;
+      state.cooldownReason = '';
+      state.wizard.returnedFromPause = true;
+      cleanSlatePassed = false;
+      saveState();
+      renderHeaderAndDashboard();
+      renderStep4PauseState();
+      showToast('خوش برگشتی! آزمون «حسابِ خالی از گذشته» را بررسی کن 🧠');
+    }
+
+    function confirmCancelPause() {
+      askConfirm('مطمئنی این عجله صدای «جک» نیست؟ اگر واقعاً در حالت سرد هستی تایید کن (آزمون حساب خالی از گذشته الزامی خواهد بود).', () => {
+        completePauseAndReturn();
+      });
+    }
+
+    function quickSighInPause() {
+      const el = document.getElementById('pause-sigh-txt');
+      el.classList.remove('hidden');
+      el.textContent = 'دم اول (۲ ثانیه)...';
+      playChime(528, 0.15);
+      setTimeout(() => { el.textContent = 'دم دوم یهویی! (۱ ثانیه)...'; playChime(620, 0.15); }, 2000);
+      setTimeout(() => { el.textContent = 'بازدم آرام از دهان (۶ ثانیه)...'; playChime(432, 0.25); }, 3000);
+      setTimeout(() => { el.textContent = '✅ عالی، شانه را رها کن.'; }, 9000);
+    }
+
+    // =========================================================================
     // ناوبری تب‌ها و ویزارد ۶ مرحله‌ای
     // =========================================================================
     function switchTab(tab) {
@@ -1871,6 +2217,7 @@
       document.getElementById('exec-dashboard').classList.toggle('hidden', tab !== 'execute');
       document.getElementById('exec-stepper').classList.toggle('hidden', tab !== 'execute');
       renderHeaderAndDashboard();
+      if (tab === 'execute' && state.wizard.step === 4) renderStep4PauseState();
       if (tab === 'journal') renderJournal();
       if (tab === 'quotes') renderQuotes();
       if (tab === 'settings') renderSettings();
@@ -1882,6 +2229,7 @@
       for (let i = 1; i <= 6; i++) {
         document.getElementById(`step-${i}`).classList.toggle('hidden', i !== step);
       }
+      if (step === 4) renderStep4PauseState();
       if (step === 6) renderStep6Summary();
       saveState();
       renderHeaderAndDashboard();
@@ -1985,6 +2333,42 @@
       }, 1000);
     }
 
+    // گام ۴: دروازه ورود و آزمون شرطی حسابِ خالی از گذشته
+    function isCleanSlateRequired() {
+      return getTodayStopCount() >= 1 || Boolean(state.wizard.returnedFromPause);
+    }
+
+    function renderStep4GateState() {
+      const todaySl = getTodayStopCount();
+      const hardReached = todaySl >= state.settings.hardDailySl;
+      const reqCS = isCleanSlateRequired();
+
+      document.getElementById('s4-clean-slate-card').classList.toggle('hidden', !reqCS || hardReached);
+      document.getElementById('cs-yes-btn').className = `chip text-center ${cleanSlatePassed ? 'sel-emerald' : ''}`;
+      document.getElementById('cs-no-btn').className = 'chip text-center border-red-500/40 text-red-300';
+
+      document.getElementById('s4-hard-cap-lock').classList.toggle('hidden', !hardReached);
+      document.getElementById('s4-hard-cap-msg').textContent = `🛑 سقف سخت روزانه (${fa(state.settings.hardDailySl)} استاپ) پر شده است — برای حفظ سپر پراپ امروز فقط پایان شیفت مجاز است.`;
+      document.getElementById('s4-enter-btn').classList.toggle('hidden', hardReached);
+
+      validateStep4();
+    }
+
+    function answerCleanSlate(passed) {
+      if (passed) {
+        cleanSlatePassed = true;
+        document.getElementById('cs-yes-btn').className = 'chip text-center sel-emerald';
+        validateStep4();
+        showToast('✅ تایید شد — ذهن در حالت حسابِ خالی از گذشته');
+      } else {
+        cleanSlatePassed = false;
+        document.getElementById('cs-yes-btn').className = 'chip text-center';
+        validateStep4();
+        showToast('آفرین! مچِ جک رو گرفتی 👏');
+        openPauseModal(getTodayStopCount() >= state.settings.maxDailySl);
+      }
+    }
+
     function lockMarketPower(p) {
       state.wizard.lockedPower = p;
       saveState();
@@ -2031,14 +2415,22 @@
 
     function validateStep4() {
       const checksOk = state.wizard.s4Checks.every(Boolean);
-      const ok = Boolean(state.wizard.lockedPower && state.wizard.location && state.wizard.mitigation && checksOk);
+      const csOk = !isCleanSlateRequired() || cleanSlatePassed;
+      const hardOk = getTodayStopCount() < state.settings.hardDailySl;
+      const ok = Boolean(state.wizard.lockedPower && state.wizard.location && state.wizard.mitigation && checksOk && csOk && hardOk);
       const btn = document.getElementById('s4-enter-btn');
       btn.disabled = !ok;
-      btn.textContent = ok ? '🚀 شلیک طبق پلن (شروع کرنومتر)' : '🔒 تکمیل چک‌لیست برای شلیک';
+      if (!csOk && checksOk) {
+        btn.textContent = '🧠 ابتدا آزمون «حساب خالی از گذشته» را تایید کن';
+      } else {
+        btn.textContent = ok ? '🚀 شلیک طبق پلن (شروع کرنومتر)' : '🔒 تکمیل چک‌لیست برای شلیک';
+      }
     }
 
     function enterActiveTrade() {
       state.wizard.priceLevel = document.getElementById('s4-price-level').value.trim();
+      state.wizard.returnedFromPause = false;
+      cleanSlatePassed = false;
       activeStartTime = Date.now();
       capturedDurationSec = 0;
 
@@ -2090,8 +2482,10 @@
     }
 
     function saveOutcomeTrade() {
-      const pnl = parseFloat(document.getElementById('mo-pnl').value) || 0;
-      const dur = parseInt(document.getElementById('mo-dur').value, 10) || 0;
+      const pnlRaw = parseNum(document.getElementById('mo-pnl').value);
+      const pnl = isNaN(pnlRaw) ? 0 : pnlRaw;
+      const durRaw = parseNum(document.getElementById('mo-dur').value);
+      const dur = isNaN(durRaw) ? 0 : Math.round(durRaw);
       const note = document.getElementById('mo-note').value.trim();
 
       const entry = normalizeTrade({
@@ -2211,9 +2605,10 @@
         showToast('ابتدا «استاپ پلن» یا «استاپ جک» را انتخاب کن');
         return;
       }
-      const pnlVal = parseFloat(document.getElementById('lk-pnl').value);
+      const pnlVal = parseNum(document.getElementById('lk-pnl').value);
       const pnl = isNaN(pnlVal) ? -2.56 : -Math.abs(pnlVal);
-      const dur = parseInt(document.getElementById('lk-dur').value, 10) || 0;
+      const durVal = parseNum(document.getElementById('lk-dur').value);
+      const dur = isNaN(durVal) ? 0 : Math.round(durVal);
       const note = document.getElementById('lk-note').value.trim();
       const traps = lockoutSlType === 'sl_jack'
         ? Array.from(document.querySelectorAll('.lk-trap-chip.sel-crimson')).map(el => el.dataset.trap)
@@ -2250,19 +2645,23 @@
       const btn = document.getElementById('lk-finish-btn');
       if (lockoutRemaining <= 0 && lockoutSaved) {
         btn.disabled = false;
-        btn.textContent = '✅ پایان قفل — بازگشت با ذهن سرد';
+        btn.textContent = '✅ پایان قفل — تصمیم هوشمندانه بعدی';
       } else if (lockoutRemaining <= 0 && !lockoutSaved) {
         btn.textContent = '📝 تایمر تمام شد — فقط ژورنال بالا را ثبت کن';
       }
     }
 
+    // جدید v3.4: مسیریابی هوشمند بعد از پایان قفل ۱۰ دقیقه‌ای
     function finishLockout() {
       document.getElementById('lockout-overlay').classList.add('hidden');
-      const todaySl = getTodayTrades().filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
-      if (todaySl >= state.settings.maxDailySl) {
-        showToast('سقف استاپ روزانه پر شد — پایان شیفت 🌙');
+      const todaySl = getTodayStopCount();
+      if (todaySl >= state.settings.hardDailySl) {
+        showToast('سقف سخت روزانه پر شد — پایان شیفت برای حفظ سپر پراپ 🌙');
         goToStep(6);
+      } else if (todaySl >= state.settings.maxDailySl) {
+        document.getElementById('modal-after-2sl').classList.remove('hidden');
       } else {
+        cleanSlatePassed = false;
         goToStep(4);
       }
     }
@@ -2292,7 +2691,7 @@
     function renderStep6Summary() {
       const list = getTodayTrades();
       const pnl = list.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
-      const sls = list.filter(t => t.outcome === 'sl_plan' || t.outcome === 'sl_jack').length;
+      const sls = getTodayStopCount();
       document.getElementById('s6-summary').innerHTML = `
         <div><strong>معاملات امروز:</strong> ${fa(list.length)} معامله (استاپ: ${fa(sls)})</div>
         <div><strong>سود/زیان خالص امروز:</strong> <span class="ltr mono font-black ${pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</span></div>
@@ -2317,6 +2716,10 @@
       state.wizard.lockedPower = null;
       state.wizard.location = '';
       state.wizard.mitigation = '';
+      state.wizard.returnedFromPause = false;
+      state.cooldownUntil = null;
+      state.cooldownReason = '';
+      cleanSlatePassed = false;
       renderStep1Checks();
       renderStep4Checks();
       goToStep(1);
@@ -2343,9 +2746,7 @@
             c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
             resolve(c.toDataURL('image/jpeg', quality));
-          } catch (e) {
-            resolve(dataUrl);
-          }
+          } catch (e) { resolve(dataUrl); }
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -2357,7 +2758,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        compressDataUrl(ev.target.result, 900, 0.72).then(dataUrl => {
+        compressDataUrl(ev.target.result, 850, 0.70).then(dataUrl => {
           tempImgs[key] = dataUrl;
           const prefix = key === 'tfPost' ? 'tf-post' : key;
           document.getElementById(`${prefix}-img-prev`).src = dataUrl;
@@ -2379,73 +2780,47 @@
     // =========================================================================
     // فیلتر تاریخ و تقویم تعاملی دوزبانه (شمسی و میلادی)
     // =========================================================================
-    function syncCalendarViewToDate(dk) {
+    function syncCalViewToDate(dk) {
       const { gy, gm, gd } = parseDateKey(dk);
       const { jy, jm } = gregorianToJalali(gy, gm, gd);
-      calViewGY = gy; calViewGM = gm;
-      calViewJY = jy; calViewJM = jm;
+      calViewJY = jy;
+      calViewJM = jm;
     }
 
-    function setJournalFilter(mode, forceOpenCal = false) {
+    function setJournalFilter(mode) {
       journalFilter = mode;
       if (mode === 'today') {
         selectedDateKey = todayKey();
-        syncCalendarViewToDate(selectedDateKey);
-        calendarOpen = false;
-      } else if (mode === 'date') {
-        if (!selectedDateKey) selectedDateKey = todayKey();
-        syncCalendarViewToDate(selectedDateKey);
-        calendarOpen = forceOpenCal ? !calendarOpen : true;
-      } else {
-        calendarOpen = false;
+        syncCalViewToDate(selectedDateKey);
       }
       renderJournal();
     }
 
-    function toggleDualCalendar() {
-      calendarOpen = !calendarOpen;
-      if (calendarOpen) syncCalendarViewToDate(selectedDateKey || todayKey());
-      renderCalendarWidget();
-    }
-
-    function setCalendarMode(m) {
-      calendarMode = m;
-      renderCalendarWidget();
+    function openCalendarModal() {
+      syncCalViewToDate(selectedDateKey || todayKey());
+      renderCalendarModal();
+      document.getElementById('modal-calendar').classList.remove('hidden');
     }
 
     function shiftCalendarMonth(delta) {
-      if (calendarMode === 'jalali') {
-        calViewJM += delta;
-        if (calViewJM > 12) { calViewJM = 1; calViewJY++; }
-        if (calViewJM < 1) { calViewJM = 12; calViewJY--; }
-      } else {
-        calViewGM += delta;
-        if (calViewGM > 12) { calViewGM = 1; calViewGY++; }
-        if (calViewGM < 1) { calViewGM = 12; calViewGY--; }
-      }
-      renderCalendarWidget();
+      calViewJM += delta;
+      if (calViewJM > 12) { calViewJM = 1; calViewJY++; }
+      if (calViewJM < 1) { calViewJM = 12; calViewJY--; }
+      renderCalendarModal();
     }
 
     function jumpCalendarToday() {
       selectedDateKey = todayKey();
       journalFilter = 'date';
-      syncCalendarViewToDate(selectedDateKey);
-      renderJournal();
-    }
-
-    function shiftSelectedDate(deltaDays) {
-      const { gy, gm, gd } = parseDateKey(selectedDateKey || todayKey());
-      const d = new Date(gy, gm - 1, gd + deltaDays);
-      selectedDateKey = dateKeyFromG(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      journalFilter = (selectedDateKey === todayKey()) ? 'today' : 'date';
-      syncCalendarViewToDate(selectedDateKey);
+      syncCalViewToDate(selectedDateKey);
+      closeModal('modal-calendar');
       renderJournal();
     }
 
     function selectCalendarDay(dk) {
       selectedDateKey = dk;
       journalFilter = 'date';
-      syncCalendarViewToDate(dk);
+      closeModal('modal-calendar');
       renderJournal();
     }
 
@@ -2459,94 +2834,46 @@
       return map;
     }
 
-    function renderCalendarWidget() {
-      const wrap = document.getElementById('dual-calendar-wrap');
-      wrap.classList.toggle('hidden', !calendarOpen);
-      if (!calendarOpen) return;
-
-      const btnJ = document.getElementById('cal-mode-jalali');
-      const btnG = document.getElementById('cal-mode-greg');
-      btnJ.className = `text-[11px] font-extrabold py-1.5 rounded-lg ${calendarMode === 'jalali' ? 'bg-amber-500 text-black' : 'text-slate-300'}`;
-      btnG.className = `text-[11px] font-extrabold py-1.5 rounded-lg ${calendarMode === 'greg' ? 'bg-sky-400 text-black' : 'text-slate-300'}`;
-
+    function renderCalendarModal() {
       const tk = todayKey();
       const dayMap = getTradesByDateMap();
-      const hdrEl = document.getElementById('cal-headers');
-      const daysEl = document.getElementById('cal-days');
+      const gStart = jalaliToGregorian(calViewJY, calViewJM, 1);
+      const totalDays = getJalaliMonthDays(calViewJY, calViewJM);
+      const gEnd = jalaliToGregorian(calViewJY, calViewJM, totalDays);
+
+      document.getElementById('cal-title-main').textContent = `${JALALI_MONTHS[calViewJM - 1]} ${fa(calViewJY)}`;
+      document.getElementById('cal-title-sub').textContent = (gStart.gm === gEnd.gm)
+        ? `${GREG_SHORT[gStart.gm - 1]} ${gStart.gy}`
+        : `${GREG_SHORT[gStart.gm - 1]} – ${GREG_SHORT[gEnd.gm - 1]} ${gEnd.gy}`;
 
       const dayNames = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-      hdrEl.innerHTML = dayNames.map(n => `<div class="cal-day-hdr">${n}</div>`).join('');
+      document.getElementById('cal-headers').innerHTML = dayNames.map(n => `<div class="cal-day-hdr">${n}</div>`).join('');
 
-      let cellsHtml = '';
+      const startOffset = (new Date(gStart.gy, gStart.gm - 1, gStart.gd).getDay() + 1) % 7;
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += '<div></div>';
 
-      if (calendarMode === 'jalali') {
-        const gStart = jalaliToGregorian(calViewJY, calViewJM, 1);
-        const totalDays = getJalaliMonthDays(calViewJY, calViewJM);
-        const gEnd = jalaliToGregorian(calViewJY, calViewJM, totalDays);
+      for (let jd = 1; jd <= totalDays; jd++) {
+        const g = jalaliToGregorian(calViewJY, calViewJM, jd);
+        const dk = dateKeyFromG(g.gy, g.gm, g.gd);
+        const info = dayMap[dk];
+        const isToday = dk === tk;
+        const isSel = journalFilter === 'date' && dk === selectedDateKey;
+        const dotCls = info ? (info.pnl > 0 ? 'bg-emerald-400' : info.pnl < 0 ? 'bg-red-400' : 'bg-sky-400') : '';
 
-        document.getElementById('cal-title-main').textContent = `${JALALI_MONTHS[calViewJM - 1]} ${fa(calViewJY)}`;
-        const subText = (gStart.gm === gEnd.gm)
-          ? `${GREG_MONTHS[gStart.gm - 1]} ${gStart.gy}`
-          : `${GREG_MONTHS[gStart.gm - 1]} – ${GREG_MONTHS[gEnd.gm - 1]} ${gEnd.gy}`;
-        document.getElementById('cal-title-sub').textContent = subText;
-
-        // شنبه = 0 ... جمعه = 6
-        const startOffset = (new Date(gStart.gy, gStart.gm - 1, gStart.gd).getDay() + 1) % 7;
-        for (let i = 0; i < startOffset; i++) cellsHtml += `<div></div>`;
-
-        for (let jd = 1; jd <= totalDays; jd++) {
-          const g = jalaliToGregorian(calViewJY, calViewJM, jd);
-          const dk = dateKeyFromG(g.gy, g.gm, g.gd);
-          const info = dayMap[dk];
-          const isToday = dk === tk;
-          const isSel = (journalFilter === 'date' || journalFilter === 'today') && dk === selectedDateKey;
-          const dotCls = info ? (info.pnl > 0 ? 'bg-emerald-400' : info.pnl < 0 ? 'bg-red-400' : 'bg-sky-400') : '';
-
-          cellsHtml += `
-            <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" onclick="selectCalendarDay('${dk}')">
-              <span class="cal-cell-main">${fa(jd)}</span>
-              <span class="cal-cell-sub ltr mono">${g.gd}</span>
-              ${info ? `<div class="cal-dot-row"><span class="cal-dot ${dotCls}"></span><span class="text-[8px] font-bold text-slate-300">${fa(info.count)}</span></div>` : ''}
-            </button>
-          `;
-        }
-      } else {
-        const totalDays = new Date(calViewGY, calViewGM, 0).getDate();
-        const jStart = gregorianToJalali(calViewGY, calViewGM, 1);
-        const jEnd = gregorianToJalali(calViewGY, calViewGM, totalDays);
-
-        document.getElementById('cal-title-main').textContent = `${GREG_MONTHS[calViewGM - 1]} ${calViewGY}`;
-        const subText = (jStart.jm === jEnd.jm)
-          ? `${JALALI_MONTHS[jStart.jm - 1]} ${fa(jStart.jy)}`
-          : `${JALALI_MONTHS[jStart.jm - 1]} – ${JALALI_MONTHS[jEnd.jm - 1]} ${fa(jEnd.jy)}`;
-        document.getElementById('cal-title-sub').textContent = subText;
-
-        const startOffset = (new Date(calViewGY, calViewGM - 1, 1).getDay() + 1) % 7;
-        for (let i = 0; i < startOffset; i++) cellsHtml += `<div></div>`;
-
-        for (let gd = 1; gd <= totalDays; gd++) {
-          const j = gregorianToJalali(calViewGY, calViewGM, gd);
-          const dk = dateKeyFromG(calViewGY, calViewGM, gd);
-          const info = dayMap[dk];
-          const isToday = dk === tk;
-          const isSel = (journalFilter === 'date' || journalFilter === 'today') && dk === selectedDateKey;
-          const dotCls = info ? (info.pnl > 0 ? 'bg-emerald-400' : info.pnl < 0 ? 'bg-red-400' : 'bg-sky-400') : '';
-
-          cellsHtml += `
-            <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" onclick="selectCalendarDay('${dk}')">
-              <span class="cal-cell-main ltr mono">${gd}</span>
-              <span class="cal-cell-sub">${fa(j.jd)}</span>
-              ${info ? `<div class="cal-dot-row"><span class="cal-dot ${dotCls}"></span><span class="text-[8px] font-bold text-slate-300">${fa(info.count)}</span></div>` : ''}
-            </button>
-          `;
-        }
+        html += `
+          <button type="button" class="cal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''}" onclick="selectCalendarDay('${dk}')">
+            <span class="cal-cell-main">${fa(jd)}</span>
+            <span class="cal-cell-sub ltr mono">${g.gd} ${GREG_SHORT[g.gm - 1]}</span>
+            ${info ? `<div class="cal-dot-row"><span class="cal-dot ${dotCls}"></span><span class="text-[8px] font-bold text-slate-300">${fa(info.count)}</span></div>` : ''}
+          </button>
+        `;
       }
-
-      daysEl.innerHTML = cellsHtml;
+      document.getElementById('cal-days').innerHTML = html;
     }
 
     // =========================================================================
-    // تب ۲: ژورنال، آمار زمان، آنالیز خودکار سشن‌ها و ویرایش
+    // تب ۲: ژورنال، آمار زمان، آنالیز سشن‌ها و ویرایش
     // =========================================================================
     function getFilteredJournalTrades() {
       if (journalFilter === 'today') return state.trades.filter(t => t.dateKey === todayKey());
@@ -2579,16 +2906,7 @@
     }
 
     function computeSessionStats(list) {
-      const stats = TRADING_SESSIONS.map(s => ({
-        ...s,
-        count: 0,
-        wins: 0,
-        bes: 0,
-        sls: 0,
-        pnl: 0,
-        durSum: 0,
-        durCount: 0
-      }));
+      const stats = TRADING_SESSIONS.map(s => ({ ...s, count: 0, wins: 0, bes: 0, sls: 0, pnl: 0 }));
       const byId = Object.fromEntries(stats.map(s => [s.id, s]));
 
       list.forEach(t => {
@@ -2599,34 +2917,26 @@
         if (t.outcome === 'tp') st.wins++;
         else if (t.outcome === 'be') st.bes++;
         else st.sls++;
-        if (t.durationSec && t.durationSec > 0) {
-          st.durSum += t.durationSec;
-          st.durCount++;
-        }
       });
 
       stats.forEach(st => {
         const decided = st.wins + st.sls;
         st.winRate = decided > 0 ? Math.round((st.wins / decided) * 100) : null;
-        st.avgDur = st.durCount > 0 ? Math.round(st.durSum / st.durCount) : null;
       });
       return stats;
     }
 
     function renderJournal() {
-      // آپدیت ظاهر دکمه‌های فیلتر
       document.getElementById('jf-today').className = `chip text-center py-2 ${journalFilter === 'today' ? 'sel-sky' : ''}`;
       document.getElementById('jf-all').className = `chip text-center py-2 ${journalFilter === 'all' ? 'sel-amber' : ''}`;
       document.getElementById('jf-date').className = `chip text-center py-2 ${journalFilter === 'date' ? 'sel-emerald' : ''}`;
 
-      const showDateNav = (journalFilter === 'today' || journalFilter === 'date');
-      document.getElementById('j-date-nav').classList.toggle('hidden', !showDateNav);
-      if (showDateNav) {
-        const dk = journalFilter === 'today' ? todayKey() : (selectedDateKey || todayKey());
-        document.getElementById('j-date-shamsi').textContent = formatShamsiFromKey(dk, true);
-        document.getElementById('j-date-greg').textContent = `${dk} (برای تقویم لمس کن)`;
+      const showPill = journalFilter === 'date' && Boolean(selectedDateKey);
+      document.getElementById('j-date-pill').classList.toggle('hidden', !showPill);
+      if (showPill) {
+        document.getElementById('j-date-shamsi').textContent = formatShamsiFromKey(selectedDateKey, true);
+        document.getElementById('j-date-greg').textContent = selectedDateKey;
       }
-      renderCalendarWidget();
 
       const list = getFilteredJournalTrades();
       const wins = list.filter(t => t.outcome === 'tp').length;
@@ -2640,13 +2950,11 @@
       pnlEl.textContent = `${scopePnl > 0 ? '+' : ''}$${scopePnl.toFixed(2)}`;
       pnlEl.className = `text-[11px] font-black ltr mono mt-0.5 ${scopePnl > 0 ? 'text-emerald-400' : scopePnl < 0 ? 'text-red-400' : 'text-slate-300'}`;
 
-      // نشان بازه روی کارت خلاصه
       const scopeLabel = journalFilter === 'all' ? 'کل ژورنال'
         : journalFilter === 'today' ? 'امروز'
         : formatShamsiFromKey(selectedDateKey, false);
       document.getElementById('summary-scope-badge').textContent = scopeLabel;
 
-      // دقت جهت‌یابی بعد معامله
       const tracked = list.filter(t => t.postDirection);
       const aligned = tracked.filter(t => t.postDirection === 'aligned').length;
       const opp = tracked.filter(t => t.postDirection === 'opposite').length;
@@ -2655,7 +2963,6 @@
       document.getElementById('j-post-acc').textContent = decided ? `${fa(Math.round((aligned / decided) * 100))}٪` : '—';
       document.getElementById('j-post-sub').textContent = tracked.length ? `✅ ${fa(aligned)} | ❌ ${fa(opp)} | ➖ ${fa(rng)}` : 'هنوز پیگیری ثبت نشده';
 
-      // پرتکرارترین تله‌های جک
       const trapMap = {};
       list.filter(t => t.outcome === 'sl_jack').forEach(t => (t.traps || []).forEach(tr => trapMap[tr] = (trapMap[tr] || 0) + 1));
       const sortedTraps = Object.entries(trapMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -2671,7 +2978,6 @@
         `).join('');
       }
 
-      // لیست کارت‌ها
       const container = document.getElementById('journal-list');
       if (!list.length) {
         if (journalFilter === 'all') {
@@ -2699,10 +3005,13 @@
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-300">🔴 سلر</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">🟢 بایر</span>';
           const ses = detectSession(e.timeStr);
-          const sesBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${ses.badgeCls}">${ses.icon} ${ses.name.replace('سشن ', '')}</span>`;
+          const sesBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${ses.badgeCls}">${ses.icon} ${ses.name}</span>`;
           const durTxt = formatDurFa(e.durationSec);
           const durBadge = durTxt
             ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.durationSec >= 40 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">⏱ ${durTxt}</span>`
+            : '';
+          const mt5Badge = e.importedFromMt5
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700/80 text-slate-200 border border-slate-600">📊 MT5</span>`
             : '';
 
           const postDirBadge = e.postDirection === 'aligned' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">✅ با جهت من رفت</span>'
@@ -2719,7 +3028,7 @@
           return `
             <div class="card space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-1.5">${powBadge}${outBadge}${sesBadge}${durBadge}</div>
+                <div class="flex flex-wrap items-center gap-1.5">${powBadge}${outBadge}${sesBadge}${durBadge}${mt5Badge}</div>
                 <span class="mono ltr text-sm font-black ${pnlColor}">${e.pnl > 0 ? '+' : ''}$${Number(e.pnl).toFixed(2)}</span>
               </div>
 
@@ -2748,7 +3057,6 @@
         }).join('');
       }
 
-      // آمار زمان معاملات
       const d = computeDurationStats(list);
       document.getElementById('dur-avg-all').textContent = d.avgAll !== null ? formatDurFa(d.avgAll) : 'ثبت نشده';
       document.getElementById('dur-over40').textContent = d.over40Pct !== null ? `${fa(d.over40Pct)}٪` : '—';
@@ -2756,41 +3064,20 @@
       document.getElementById('dur-avg-sl').textContent = d.avgSl !== null ? formatDurFa(d.avgSl) : '—';
       document.getElementById('dur-minmax').textContent = (d.min !== null) ? `${formatDurFa(d.min)} / ${formatDurFa(d.max)}` : '—';
 
-      // آنالیز خودکار سشن‌ها
       const sesStats = computeSessionStats(list);
-      const maxAbsPnl = Math.max(1, ...sesStats.map(s => Math.abs(s.pnl)));
-      document.getElementById('session-stats-list').innerHTML = sesStats.map(s => {
+      document.getElementById('session-stats-grid').innerHTML = sesStats.map(s => {
         const pCls = s.pnl > 0 ? 'text-emerald-400' : s.pnl < 0 ? 'text-red-400' : 'text-slate-400';
-        const barCls = s.pnl > 0 ? 'bg-emerald-500' : s.pnl < 0 ? 'bg-red-500' : 'bg-slate-700';
-        const barW = s.count > 0 ? Math.max(6, Math.round((Math.abs(s.pnl) / maxAbsPnl) * 100)) : 0;
         const wrTxt = s.winRate !== null ? `وین‌ریت ${fa(s.winRate)}٪` : '—';
-        const durTxt = s.avgDur !== null ? ` • ⏱ ${formatDurFa(s.avgDur)}` : '';
         return `
-          <div class="card-inset space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-extrabold text-slate-100">${s.icon} ${s.name}</div>
-                <div class="text-[10px] text-slate-400">${s.range}</div>
-              </div>
-              <div class="text-left">
-                <div class="text-sm font-black mono ltr ${pCls}">${s.pnl > 0 ? '+' : ''}$${s.pnl.toFixed(2)}</div>
-                <div class="text-[10px] text-slate-400">${fa(s.count)} معامله</div>
-              </div>
-            </div>
-            ${s.count > 0 ? `
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${barCls}" style="width:${barW}%"></div>
-              </div>
-              <div class="text-[10px] text-slate-400 flex items-center justify-between">
-                <span>برد ${fa(s.wins)} | BE ${fa(s.bes)} | استاپ ${fa(s.sls)}</span>
-                <span>${wrTxt}${durTxt}</span>
-              </div>
-            ` : `<div class="text-[10px] text-slate-500">معامله‌ای در این سشن ثبت نشده</div>`}
+          <div class="card-inset space-y-1 text-center">
+            <div class="text-[11px] font-black text-slate-100">${s.icon} ${s.name}</div>
+            <div class="text-[9.5px] text-slate-400">${s.range}</div>
+            <div class="text-sm font-black mono ltr ${pCls}">${s.pnl > 0 ? '+' : ''}$${s.pnl.toFixed(2)}</div>
+            <div class="text-[9.5px] text-slate-400">${fa(s.count)} معامله • ${wrTxt}</div>
           </div>
         `;
       }).join('');
 
-      // سودآورترین و پرضررترین سشن
       const activeSessions = sesStats.filter(s => s.count > 0);
       const hiEl = document.getElementById('session-highlights');
       if (activeSessions.length) {
@@ -2800,12 +3087,12 @@
         hiEl.innerHTML = `
           <div class="card-inset border-emerald-500/35 text-center">
             <div class="text-[10px] text-emerald-300 font-bold">🏆 بهترین سشن</div>
-            <div class="text-[11px] font-black text-white mt-0.5">${best.icon} ${best.name.replace('سشن ', '')}</div>
+            <div class="text-[11px] font-black text-white mt-0.5">${best.icon} ${best.name}</div>
             <div class="text-[11px] font-black ltr mono ${best.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${best.pnl >= 0 ? '+' : ''}$${best.pnl.toFixed(2)}</div>
           </div>
           <div class="card-inset border-red-500/35 text-center">
             <div class="text-[10px] text-red-300 font-bold">⚠️ ضعیف‌ترین سشن</div>
-            <div class="text-[11px] font-black text-white mt-0.5">${worst.icon} ${worst.name.replace('سشن ', '')}</div>
+            <div class="text-[11px] font-black text-white mt-0.5">${worst.icon} ${worst.name}</div>
             <div class="text-[11px] font-black ltr mono ${worst.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${worst.pnl >= 0 ? '+' : ''}$${worst.pnl.toFixed(2)}</div>
           </div>
         `;
@@ -2830,14 +3117,13 @@
       showToast('کل ژورنال پاک شد');
     }
 
-    // مودال ثبت دستی / ویرایش (با تاریخ و ساعت)
     function openTradeFormModal(id) {
       editingTradeId = id;
       const e = id ? state.trades.find(x => x.id === id) : null;
       document.getElementById('tf-title').textContent = e ? '✏️ ویرایش معامله' : '➕ ثبت معامله دستی';
 
       const defaultDate = e ? e.dateKey : (journalFilter === 'date' && selectedDateKey ? selectedDateKey : todayKey());
-      const defaultTime = e ? (e.timeStr || currentTimeStr()) : currentTimeStr();
+      const defaultTime = e ? (e.timeStr || getTehranTimeStr()) : getTehranTimeStr();
       document.getElementById('tf-date').value = defaultDate;
       document.getElementById('tf-time').value = defaultTime;
 
@@ -2876,16 +3162,19 @@
 
     function saveTradeForm() {
       const outcome = document.getElementById('tf-outcome').value;
-      const pnl = parseFloat(document.getElementById('tf-pnl').value) || 0;
-      const mins = parseInt(document.getElementById('tf-dur-min').value, 10) || 0;
-      const secs = parseInt(document.getElementById('tf-dur-sec').value, 10) || 0;
+      const pnlRaw = parseNum(document.getElementById('tf-pnl').value);
+      const pnl = isNaN(pnlRaw) ? 0 : pnlRaw;
+      const minsRaw = parseNum(document.getElementById('tf-dur-min').value);
+      const secsRaw = parseNum(document.getElementById('tf-dur-sec').value);
+      const mins = isNaN(minsRaw) ? 0 : Math.round(minsRaw);
+      const secs = isNaN(secsRaw) ? 0 : Math.round(secsRaw);
       const dur = mins * 60 + secs;
       const traps = outcome === 'sl_jack'
         ? Array.from(document.querySelectorAll('.tf-trap-chip.sel-crimson')).map(el => el.dataset.trap)
         : [];
 
       const dk = document.getElementById('tf-date').value || todayKey();
-      const tm = document.getElementById('tf-time').value || currentTimeStr();
+      const tm = document.getElementById('tf-time').value || getTehranTimeStr();
       const { gy, gm, gd } = parseDateKey(dk);
       const [hh, mm] = tm.split(':').map(Number);
       const ts = new Date(gy, gm - 1, gd, hh || 0, mm || 0).getTime();
@@ -3006,7 +3295,7 @@
     }, { passive: true });
 
     // =========================================================================
-    // خروجی فایل گزارش کامل HTML برای منتور (شامل جدول سود و ضرر سشن‌ها)
+    // خروجی فایل گزارش کامل HTML برای منتور
     // =========================================================================
     function openMentorModal() {
       const defScope = (journalFilter === 'date' && selectedDateKey) ? 'date' : (journalFilter === 'all' ? 'all' : 'today');
@@ -3190,10 +3479,14 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
     // تب ۴: تنظیمات و سیستم بازیابی هوشمند
     // =========================================================================
     function renderSettings() {
-      document.getElementById('set-base-bal').value = state.settings.baseBalance;
+      document.getElementById('set-base-bal').value = Number(state.settings.baseBalance).toFixed(2);
+      const dfEl = document.getElementById('set-danger-floor');
+      if (dfEl) dfEl.value = state.settings.dangerFloor;
       document.getElementById('set-max-trades').value = state.settings.maxDailyTrades;
       document.getElementById('set-fast-test').checked = Boolean(state.settings.fastTestMode);
       setSlCapUI(state.settings.maxDailySl);
+      setHardCapUI(state.settings.hardDailySl);
+      updateSettingsLivePreview();
 
       const raw = localStorage.getItem(STORAGE_KEY) || '';
       const kb = (new Blob([raw]).size / 1024).toFixed(1);
@@ -3201,33 +3494,83 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
       document.getElementById('backup-meta').textContent = `حجم: ${fa(kb)} KB${lb}`;
     }
 
+    function updateSettingsLivePreview() {
+      const el = document.getElementById('set-live-preview-val');
+      if (el) el.textContent = `$${getLiveBalance().toFixed(2)}`;
+    }
+
+    function onBaseBalanceInput(val) {
+      const b = parseNum(val);
+      if (isNaN(b)) return;
+      state.settings.baseBalance = Number(b.toFixed(2));
+      saveState();
+      renderHeaderAndDashboard();
+      updateSettingsLivePreview();
+    }
+
+    function syncMt5LiveBalance() {
+      const inp = document.getElementById('set-mt5-bal');
+      const targetBal = parseNum(inp.value);
+      if (isNaN(targetBal)) {
+        showToast('⚠️ لطفاً عدد معتبر متاتریدر را وارد کن');
+        return;
+      }
+      const newBase = Number((targetBal - getTradesPnlSum()).toFixed(2));
+      state.settings.baseBalance = newBase;
+      document.getElementById('set-base-bal').value = newBase.toFixed(2);
+      inp.value = '';
+      saveState();
+      renderHeaderAndDashboard();
+      updateSettingsLivePreview();
+      showToast(`✅ همگام‌سازی شد | موجودی زنده: $${getLiveBalance().toFixed(2)}`);
+    }
+
     function setSlCapUI(v) {
       document.getElementById('slcap-2').className = `chip text-center ${v === 2 ? 'sel-amber' : ''}`;
       document.getElementById('slcap-3').className = `chip text-center ${v === 3 ? 'sel-emerald' : ''}`;
     }
 
+    function setHardCapUI(v) {
+      document.getElementById('hardcap-2').className = `chip text-center ${v === 2 ? 'sel-crimson' : ''}`;
+      document.getElementById('hardcap-3').className = `chip text-center ${v === 3 ? 'sel-sky' : ''}`;
+    }
+
     function setSlCap(v) {
       state.settings.maxDailySl = v;
+      if (state.settings.hardDailySl < v) state.settings.hardDailySl = v;
       setSlCapUI(v);
+      setHardCapUI(state.settings.hardDailySl);
+      saveState();
+      renderHeaderAndDashboard();
+    }
+
+    function setHardCap(v) {
+      state.settings.hardDailySl = v;
+      if (state.settings.maxDailySl > v) state.settings.maxDailySl = v;
+      setSlCapUI(state.settings.maxDailySl);
+      setHardCapUI(v);
       saveState();
       renderHeaderAndDashboard();
     }
 
     function saveAccountSettings() {
-      const b = parseFloat(document.getElementById('set-base-bal').value);
-      const m = parseInt(document.getElementById('set-max-trades').value, 10);
-      if (!isNaN(b)) state.settings.baseBalance = b;
-      if (!isNaN(m) && m >= 1) state.settings.maxDailyTrades = m;
+      const b = parseNum(document.getElementById('set-base-bal').value);
+      const df = parseNum(document.getElementById('set-danger-floor').value);
+      const m = parseNum(document.getElementById('set-max-trades').value);
+      if (!isNaN(b)) state.settings.baseBalance = Number(b.toFixed(2));
+      if (!isNaN(df)) state.settings.dangerFloor = Number(df.toFixed(2));
+      if (!isNaN(m) && m >= 1) state.settings.maxDailyTrades = Math.round(m);
       saveState();
       renderHeaderAndDashboard();
-      showToast('تنظیمات ذخیره شد ✅');
+      renderSettings();
+      showToast(`✅ ذخیره شد | موجودی زنده: $${getLiveBalance().toFixed(2)}`);
     }
 
     function toggleFastTest(checked) {
       state.settings.fastTestMode = checked;
       saveState();
       renderHeaderAndDashboard();
-      showToast(checked ? '⚡ حالت تست سریع (۱۰ ثانیه‌ای) روشن شد' : 'حالت عادی فعال شد');
+      showToast(checked ? '⚡ حالت تست سریع روشن شد' : 'حالت عادی فعال شد');
     }
 
     function toggleSound() {
@@ -3276,40 +3619,33 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
       try {
         setRestoreStatus('⏳ در حال خواندن و بررسی بکاپ...', 'info');
         const cleaned = String(jsonStr || '').replace(/^\uFEFF/, '').trim();
-        const rawParsed = JSON.parse(cleaned);
-        const parsed = unwrapSchema(rawParsed);
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error('ساختار فایل معتبر نیست');
-        }
-
-        const rawTrades = extractTradesList(parsed);
-        const normalizedTrades = rawTrades.map(normalizeTrade);
-        const mergedSettings = mergeSettings(parsed.settings, state.settings);
-        if (parsed.lastBackupAt && !mergedSettings.lastBackup) {
-          mergedSettings.lastBackup = parsed.lastBackupAt;
-        }
+        const parsed = unwrapSchema(JSON.parse(cleaned));
+        if (!parsed || typeof parsed !== 'object') throw new Error('ساختار فایل معتبر نیست');
 
         const nextState = {
-          settings: mergedSettings,
+          settings: mergeSettings(parsed.settings, state.settings),
           wizard: Object.assign({}, DEFAULT_STATE.wizard, parsed.wizard || {}),
-          trades: normalizedTrades,
+          cooldownUntil: parsed.cooldownUntil || null,
+          cooldownReason: parsed.cooldownReason || '',
+          trades: extractTradesList(parsed).map(normalizeTrade),
           dailyReflections: Array.isArray(parsed.dailyReflections) ? parsed.dailyReflections : (state.dailyReflections || []),
-          quotes: (Array.isArray(parsed.quotes) && parsed.quotes.length) ? parsed.quotes : state.quotes
+          quotes: mergeDefaultQuotes(parsed.quotes)
         };
+        if (parsed.lastBackupAt && !nextState.settings.lastBackup) {
+          nextState.settings.lastBackup = parsed.lastBackupAt;
+        }
 
-        cleanupTempStorage();
+        cleanupLegacyStorage();
 
         let serialized = JSON.stringify(nextState);
         let sizeKB = Math.round(new Blob([serialized]).size / 1024);
-
         let saved = false;
+
         if (sizeKB <= 2500) {
           try {
             localStorage.setItem(STORAGE_KEY, serialized);
             saved = true;
-          } catch (e) {
-            saved = false;
-          }
+          } catch (e) { saved = false; }
         }
 
         if (!saved) {
@@ -3323,12 +3659,8 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
             const { maxDim, q } = levels[i];
             setRestoreStatus(`🗜️ فشرده‌سازی هوشمند عکس‌ها (مرحله ${fa(i + 1)} از ${fa(levels.length)})...`, 'info');
             for (let j = 0; j < nextState.trades.length; j++) {
-              if (nextState.trades[j].image) {
-                nextState.trades[j].image = await compressDataUrl(nextState.trades[j].image, maxDim, q);
-              }
-              if (nextState.trades[j].postImage) {
-                nextState.trades[j].postImage = await compressDataUrl(nextState.trades[j].postImage, maxDim, q);
-              }
+              if (nextState.trades[j].image) nextState.trades[j].image = await compressDataUrl(nextState.trades[j].image, maxDim, q);
+              if (nextState.trades[j].postImage) nextState.trades[j].postImage = await compressDataUrl(nextState.trades[j].postImage, maxDim, q);
             }
             serialized = JSON.stringify(nextState);
             sizeKB = Math.round(new Blob([serialized]).size / 1024);
@@ -3381,11 +3713,391 @@ ${cards || '<div class="card">معامله‌ای در این بازه ثبت ن
     }
 
     // =========================================================================
+    // جدید v3.6: پارسر آفلاین گزارش متاتریدر ۵ ویندوز (HTML & CSV)
+    // =========================================================================
+    function openMt5ImportSection() {
+      switchTab('settings');
+      setTimeout(() => {
+        const card = document.getElementById('mt5-import-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+
+    function decodeMt5Buffer(buffer) {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return new TextDecoder('utf-16le').decode(bytes);
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return new TextDecoder('utf-16be').decode(bytes);
+      }
+      let nullCount = 0;
+      const sample = Math.min(bytes.length, 400);
+      for (let i = 1; i < sample; i += 2) {
+        if (bytes[i] === 0) nullCount++;
+      }
+      if (sample > 20 && nullCount > sample * 0.25) {
+        return new TextDecoder('utf-16le').decode(bytes);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function parseMt5DateTime(str) {
+      const m = enDigits(str || '').trim().match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return null;
+      const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+      const hh = parseInt(m[4], 10), mm = parseInt(m[5], 10), ss = parseInt(m[6] || '0', 10);
+      return Date.UTC(y, mo - 1, d, hh, mm, ss);
+    }
+
+    function parseMt5Num(str) {
+      const s = enDigits(str || '').replace(/\u00A0/g, '').replace(/\s+/g, '').replace(/,/g, '');
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function buildParsedMt5Item(raw, offsetHours, includeCommSwap) {
+      const closeMs = raw.closeMs || raw.openMs;
+      const openMs = raw.openMs || closeMs;
+      if (!closeMs) return null;
+
+      const offsetMs = Math.round((Number(offsetHours) || 0) * 3600 * 1000);
+      const tehranMs = closeMs + offsetMs;
+      const d = new Date(tehranMs);
+      const dk = dateKeyFromG(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+      const tm = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+      const durSec = Math.max(0, Math.round((closeMs - openMs) / 1000));
+
+      const gross = Number((raw.profit || 0).toFixed(2));
+      const comm = Number((raw.commission || 0).toFixed(2));
+      const swap = Number((raw.swap || 0).toFixed(2));
+      const net = includeCommSwap ? Number((gross + comm + swap).toFixed(2)) : gross;
+
+      const outcome = net > 0.15 ? 'tp' : (net < -0.15 ? 'sl_plan' : 'be');
+      const priceLevel = (raw.openPrice && raw.closePrice)
+        ? `${raw.symbol} • ${raw.openPrice} → ${raw.closePrice}`
+        : (raw.symbol || 'MT5');
+
+      const item = {
+        mt5Id: String(raw.ticket || '').trim(),
+        symbol: raw.symbol || 'XAUUSD',
+        marketPower: raw.type === 'sell' ? 'sell' : 'buy',
+        volume: raw.volume || '0.01',
+        openPrice: raw.openPrice || '',
+        closePrice: raw.closePrice || '',
+        priceLevel,
+        grossPnl: gross,
+        commission: comm,
+        swap: swap,
+        pnl: net,
+        outcome,
+        durationSec: durSec > 0 ? durSec : null,
+        timestamp: tehranMs,
+        dateKey: dk,
+        timeStr: tm,
+        dateLabel: `${formatShamsiFromKey(dk, false)} — ${fa(tm)}`,
+        duplicate: false,
+        selected: true
+      };
+
+      item.duplicate = isDuplicateMt5Trade(item);
+      item.selected = !item.duplicate;
+      return item;
+    }
+
+    function isDuplicateMt5Trade(item) {
+      return state.trades.some(t => {
+        if (item.mt5Id && t.mt5Id && String(t.mt5Id) === String(item.mt5Id)) return true;
+        const samePower = t.marketPower === item.marketPower;
+        const closeTime = Math.abs((Number(t.timestamp) || 0) - item.timestamp) <= 120000;
+        const closePnl = Math.abs((Number(t.pnl) || 0) - item.pnl) <= 0.05 || Math.abs((Number(t.pnl) || 0) - item.grossPnl) <= 0.05;
+        if (samePower && closeTime && closePnl) return true;
+        if (item.openPrice && item.closePrice && t.priceLevel && t.priceLevel.includes(item.openPrice) && t.priceLevel.includes(item.closePrice) && t.dateKey === item.dateKey) return true;
+        return false;
+      });
+    }
+
+    function parseMt5Html(htmlText, offsetHours, includeCommSwap) {
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const rows = Array.from(doc.querySelectorAll('tr'));
+      let inPositions = false;
+      let inDeals = false;
+      let detectedBalance = null;
+      const results = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const cells = Array.from(rows[i].querySelectorAll('td, th')).map(c => c.textContent.replace(/\s+/g, ' ').trim());
+        if (!cells.length) continue;
+        const rowJoined = cells.join(' ').toLowerCase();
+
+        // تشخیص Balance نهایی در بخش خلاصه گزارش
+        if (cells.length >= 2 && /\bbalance\b/i.test(cells[0]) && !/credit/i.test(cells[0])) {
+          const bVal = parseMt5Num(cells[1]);
+          if (bVal > 0) detectedBalance = bVal;
+        } else {
+          const balIdx = cells.findIndex(c => /^balance:?$/i.test(c));
+          if (balIdx !== -1 && cells[balIdx + 1]) {
+            const bVal = parseMt5Num(cells[balIdx + 1]);
+            if (bVal > 0) detectedBalance = bVal;
+          }
+        }
+
+        if (cells.length <= 3) {
+          if (/^positions$|پوزیشن/.test(rowJoined)) { inPositions = true; inDeals = false; continue; }
+          if (/^orders$|سفارش/.test(rowJoined)) { inPositions = false; inDeals = false; continue; }
+          if (/^deals$|معاملات/.test(rowJoined)) { inPositions = false; inDeals = true; continue; }
+          if (/^results$|^summary$|نتایج/.test(rowJoined)) { inPositions = false; inDeals = false; continue; }
+        }
+
+        // پارس کردن ردیف‌های Positions در گزارش MT5
+        if (inPositions && cells.length >= 12) {
+          const openMs = parseMt5DateTime(cells[0]);
+          const typeStr = (cells[3] || '').toLowerCase();
+          if (openMs && (typeStr === 'buy' || typeStr === 'sell')) {
+            const closeMs = parseMt5DateTime(cells[8]) || parseMt5DateTime(cells[7]);
+            const is13 = cells.length >= 13;
+            const closePrice = is13 ? cells[9] : cells[8];
+            const comm = is13 ? parseMt5Num(cells[10]) : 0;
+            const swap = is13 ? parseMt5Num(cells[11]) : parseMt5Num(cells[9]);
+            const profit = parseMt5Num(cells[cells.length - 1]);
+            const built = buildParsedMt5Item({
+              openMs,
+              closeMs: closeMs || openMs,
+              ticket: cells[1],
+              symbol: cells[2],
+              type: typeStr,
+              volume: cells[4],
+              openPrice: cells[5],
+              closePrice,
+              commission: comm,
+              swap,
+              profit
+            }, offsetHours, includeCommSwap);
+            if (built) results.push(built);
+          }
+        }
+      }
+
+      // فالبک: اگر بخش Positions نبود، ردیف‌های بسته (out) در Deals را بخوان
+      if (!results.length) {
+        for (let i = 0; i < rows.length; i++) {
+          const cells = Array.from(rows[i].querySelectorAll('td')).map(c => c.textContent.replace(/\s+/g, ' ').trim());
+          if (cells.length >= 11) {
+            const tMs = parseMt5DateTime(cells[0]);
+            const typeStr = (cells[3] || '').toLowerCase();
+            const dirStr = (cells[4] || '').toLowerCase();
+            if (tMs && (typeStr === 'buy' || typeStr === 'sell') && (dirStr === 'out' || dirStr === 'in/out')) {
+              const built = buildParsedMt5Item({
+                openMs: tMs,
+                closeMs: tMs,
+                ticket: cells[1],
+                symbol: cells[2],
+                type: typeStr === 'buy' ? 'sell' : 'buy',
+                volume: cells[5],
+                openPrice: '',
+                closePrice: cells[6],
+                commission: parseMt5Num(cells[8]),
+                swap: parseMt5Num(cells[9]),
+                profit: parseMt5Num(cells[10])
+              }, offsetHours, includeCommSwap);
+              if (built) results.push(built);
+            }
+          }
+        }
+      }
+
+      return { items: results, balance: detectedBalance };
+    }
+
+    function parseMt5Csv(csvText, offsetHours, includeCommSwap) {
+      const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return { items: [], balance: null };
+      const firstLine = lines[0];
+      const delim = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') ? ';' : ',');
+      const headers = firstLine.split(delim).map(h => h.replace(/^"|"$/g, '').trim().toLowerCase());
+
+      const idxOpenTime = headers.findIndex(h => h.includes('open') && h.includes('time'));
+      const idxCloseTime = headers.findIndex(h => h.includes('close') && h.includes('time'));
+      const idxTime = headers.findIndex(h => h === 'time' || h.includes('date'));
+      const idxTicket = headers.findIndex(h => h.includes('position') || h.includes('ticket') || h.includes('deal') || h.includes('order'));
+      const idxSymbol = headers.findIndex(h => h.includes('symbol'));
+      const idxType = headers.findIndex(h => h === 'type');
+      const idxVol = headers.findIndex(h => h.includes('volume') || h.includes('lot'));
+      const idxOpenP = headers.findIndex(h => h.includes('open') && h.includes('price'));
+      const idxCloseP = headers.findIndex(h => h.includes('close') && h.includes('price'));
+      const idxPrice = headers.findIndex(h => h === 'price');
+      const idxComm = headers.findIndex(h => h.includes('commission'));
+      const idxSwap = headers.findIndex(h => h.includes('swap'));
+      const idxProfit = headers.findIndex(h => h.includes('profit'));
+
+      const results = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(delim).map(c => c.replace(/^"|"$/g, '').trim());
+        if (cols.length < 4) continue;
+        const typeStr = (idxType >= 0 ? cols[idxType] : '').toLowerCase();
+        if (typeStr !== 'buy' && typeStr !== 'sell') continue;
+
+        const openMs = parseMt5DateTime(idxOpenTime >= 0 ? cols[idxOpenTime] : (idxTime >= 0 ? cols[idxTime] : ''));
+        const closeMs = parseMt5DateTime(idxCloseTime >= 0 ? cols[idxCloseTime] : '') || openMs;
+        if (!closeMs) continue;
+
+        const built = buildParsedMt5Item({
+          openMs,
+          closeMs,
+          ticket: idxTicket >= 0 ? cols[idxTicket] : '',
+          symbol: idxSymbol >= 0 ? cols[idxSymbol] : 'XAUUSD',
+          type: typeStr,
+          volume: idxVol >= 0 ? cols[idxVol] : '0.01',
+          openPrice: idxOpenP >= 0 ? cols[idxOpenP] : (idxPrice >= 0 ? cols[idxPrice] : ''),
+          closePrice: idxCloseP >= 0 ? cols[idxCloseP] : '',
+          commission: idxComm >= 0 ? parseMt5Num(cols[idxComm]) : 0,
+          swap: idxSwap >= 0 ? parseMt5Num(cols[idxSwap]) : 0,
+          profit: idxProfit >= 0 ? parseMt5Num(cols[idxProfit]) : 0
+        }, offsetHours, includeCommSwap);
+        if (built) results.push(built);
+      }
+
+      return { items: results, balance: null };
+    }
+
+    function handleMt5FileUpload(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const offsetHours = parseFloat(document.getElementById('mt5-offset-sel').value) || 0;
+      const includeCommSwap = document.getElementById('mt5-net-pnl-chk').checked;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const text = decodeMt5Buffer(ev.target.result);
+          const isHtml = /<html|<table|<tr/i.test(text) || /\.html?$/i.test(f.name);
+          const parsed = isHtml
+            ? parseMt5Html(text, offsetHours, includeCommSwap)
+            : parseMt5Csv(text, offsetHours, includeCommSwap);
+
+          if (!parsed.items.length) {
+            showToast('⚠️ معامله‌ی بسته‌ای در این فایل پیدا نشد');
+            return;
+          }
+          mt5ParsedItems = parsed.items;
+          mt5DetectedBalance = parsed.balance;
+          renderMt5PreviewModal();
+          document.getElementById('modal-mt5-import').classList.remove('hidden');
+        } catch (err) {
+          showToast('⚠️ خطا در خواندن فایل گزارش MT5');
+        }
+      };
+      reader.readAsArrayBuffer(f);
+      inp.value = '';
+    }
+
+    function renderMt5PreviewModal() {
+      const total = mt5ParsedItems.length;
+      const newCnt = mt5ParsedItems.filter(x => !x.duplicate).length;
+      const dupCnt = total - newCnt;
+      const netSum = mt5ParsedItems.filter(x => x.selected).reduce((a, b) => a + b.pnl, 0);
+      const commSum = mt5ParsedItems.filter(x => x.selected).reduce((a, b) => a + b.commission + b.swap, 0);
+
+      document.getElementById('mt5-summary-banner').innerHTML = `
+        <div>پیدا شده: <strong>${fa(total)}</strong> معامله | جدید: <strong class="text-emerald-400">${fa(newCnt)}</strong> | تکراری: <strong class="text-amber-300">${fa(dupCnt)}</strong></div>
+        <div>سود/زیان خالص انتخاب‌شده: <span class="ltr mono font-black ${netSum >= 0 ? 'text-emerald-400' : 'text-red-400'}">${netSum >= 0 ? '+' : ''}$${netSum.toFixed(2)}</span> (کمیسیون/سواپ: <span class="ltr mono text-slate-400">$${commSum.toFixed(2)}</span>)</div>
+      `;
+
+      const balWrap = document.getElementById('mt5-balance-sync-wrap');
+      if (mt5DetectedBalance !== null && mt5DetectedBalance > 0) {
+        balWrap.classList.remove('hidden');
+        document.getElementById('mt5-sync-bal-lbl').textContent = `همگام‌سازی خودکار موجودی پایه با Balance گزارش ($${mt5DetectedBalance.toFixed(2)})`;
+      } else {
+        balWrap.classList.add('hidden');
+      }
+
+      document.getElementById('mt5-preview-list').innerHTML = mt5ParsedItems.map((it, idx) => `
+        <div class="card-inset space-y-1.5 ${it.duplicate ? 'opacity-65 border-amber-500/30' : 'border-slate-700'}">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-white">
+              <input type="checkbox" ${it.selected ? 'checked' : ''} onchange="toggleMt5RowCheck(${idx}, this.checked)" class="w-4 h-4 accent-emerald-500" />
+              <span>${it.marketPower === 'sell' ? '🔴 سل' : '🟢 بای'} ${escHtml(it.symbol)} (${it.volume})</span>
+              ${it.duplicate ? '<span class="text-[9.5px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">تکراری</span>' : ''}
+            </label>
+            <span class="ltr mono text-xs font-black ${it.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">${it.pnl >= 0 ? '+' : ''}$${it.pnl.toFixed(2)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+            <span>${it.dateLabel}${it.durationSec ? ' • ⏱ ' + formatDurFa(it.durationSec) : ''}</span>
+            <select class="bg-[#090d16] border border-slate-700 rounded-lg px-1.5 py-0.5 text-[10.5px] text-slate-200" onchange="changeMt5RowOutcome(${idx}, this.value)">
+              <option value="tp" ${it.outcome === 'tp' ? 'selected' : ''}>✅ TP</option>
+              <option value="be" ${it.outcome === 'be' ? 'selected' : ''}>🛡️ BE</option>
+              <option value="sl_plan" ${it.outcome === 'sl_plan' ? 'selected' : ''}>✅ استاپ پلن</option>
+              <option value="sl_jack" ${it.outcome === 'sl_jack' ? 'selected' : ''}>⚠️ استاپ جک</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleMt5RowCheck(idx, checked) {
+      if (mt5ParsedItems[idx]) {
+        mt5ParsedItems[idx].selected = checked;
+        renderMt5PreviewModal();
+      }
+    }
+
+    function changeMt5RowOutcome(idx, val) {
+      if (mt5ParsedItems[idx]) mt5ParsedItems[idx].outcome = val;
+    }
+
+    function confirmMt5Import() {
+      const chosen = mt5ParsedItems.filter(x => x.selected);
+      if (!chosen.length) {
+        showToast('هیچ معامله‌ای انتخاب نشده است');
+        return;
+      }
+
+      chosen.forEach(it => {
+        const commTxt = (it.commission || it.swap) ? ` (ناخالص: $${it.grossPnl.toFixed(2)} | کمیسیون/سواپ: $${(it.commission + it.swap).toFixed(2)})` : '';
+        state.trades.push(normalizeTrade({
+          id: it.mt5Id ? `tr_mt5_${it.mt5Id}` : `tr_${it.timestamp}_${Math.random().toString(36).slice(2, 5)}`,
+          mt5Id: it.mt5Id,
+          importedFromMt5: true,
+          outcome: it.outcome,
+          pnl: it.pnl,
+          marketPower: it.marketPower,
+          marketLocation: '',
+          priceLevel: it.priceLevel,
+          mitigation: '',
+          traps: [],
+          note: `ایمپورت خودکار از گزارش MT5 — حجم ${it.volume}${commTxt}`,
+          image: '',
+          durationSec: it.durationSec,
+          timestamp: it.timestamp,
+          dateKey: it.dateKey,
+          timeStr: it.timeStr,
+          dateLabel: it.dateLabel
+        }));
+      });
+
+      state.trades.sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+
+      const syncChk = document.getElementById('mt5-sync-bal-chk');
+      if (mt5DetectedBalance !== null && mt5DetectedBalance > 0 && syncChk && syncChk.checked) {
+        state.settings.baseBalance = Number((mt5DetectedBalance - getTradesPnlSum()).toFixed(2));
+      }
+
+      saveState();
+      closeModal('modal-mt5-import');
+      journalFilter = 'all';
+      renderHeaderAndDashboard();
+      renderJournal();
+      renderSettings();
+      switchTab('journal');
+      showToast(`✅ ${fa(chosen.length)} معامله از گزارش MT5 به ژورنال اضافه شد`);
+    }
+
+    // =========================================================================
     // شروع برنامه
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       selectedDateKey = todayKey();
-      syncCalendarViewToDate(selectedDateKey);
+      syncCalViewToDate(selectedDateKey);
       loadState();
       renderStep1Checks();
       renderStep4Checks();
